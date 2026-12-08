@@ -30,28 +30,28 @@ export default function Hero() {
   }, [currentProgress]);
 
   return (
-    <div className="w-full mt-15 h-full rounded-2xl bg-linear-to-r from-primary/15 to-secondary/10 p-4 flex gap-4">
+    <div className="w-full mt-15 h-full rounded-2xl bg-linear-to-r from-primary/15 to-secondary/10 bg-card text-card-foreground p-4 flex gap-4">
       <div className="flex justify-between items-start gap-4 w-full h-full">
         <div className="h-full flex flex-col gap-2 w-full">
           <div className="flex gap-0.5 items-center justify-between">
-            <h2 className="text-xl font-medium tracking-[0.2em] text-white w-1/2">
+            <h2 className="text-xl font-medium tracking-[0.2em] text-card-foreground w-1/2">
               {t("home.analysis.eyebrow", "Your progress")}
             </h2>
-            <div className="text-white/70 text-sm border rounded-lg px-2 py-0.5 w-auto">
+            <div className="text-muted-foreground text-sm border rounded-lg px-2 py-0.5 w-auto">
               {t("home.analysis.eyebrow", "15/08 - 23/08")}
             </div>
           </div>
           <div className="flex gap-1 items-center justify-between">
-            <p className="text-xl text-white/90">
+            <p className="text-xl text-card-foreground">
               {t("home.hero.goalProgress.prefix")}{" "}
-              <span className="text-4xl text-white/95 font-semibold">
+              <span className="text-4xl text-card-foreground font-semibold">
                 {displayPercent}%
               </span>{" "}
               {t("home.hero.goalProgress.suffix")}{" "}
-              <span className="text-white/50">
+              <span className="text-muted-foreground">
                 {t("home.hero.goalProgress.separator", "-")}
               </span>{" "}
-              <span className="text-primary text-xl font-medium">{goal}</span>
+              <span className="text-primary-text text-xl font-medium">{goal}</span>
             </p>
             <BodyStatsCard />
             <StreakCard />

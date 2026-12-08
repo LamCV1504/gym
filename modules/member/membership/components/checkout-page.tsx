@@ -49,9 +49,9 @@ export default function CheckoutPage() {
       {/* PLAN SUMMARY */}
       <div className="border rounded-2xl p-5 space-y-3">
         <h2 className="text-lg font-medium">{selectedPlan.name}</h2>
-        <p className="text-gray-500">{selectedPlan.price}</p>
+        <p className="text-muted-foreground">{selectedPlan.price}</p>
 
-        <ul className="text-sm text-gray-600 space-y-1">
+        <ul className="text-sm text-muted-foreground space-y-1">
           {selectedPlan.features.map((f, i) => (
             <li key={i}>✔ {f}</li>
           ))}
@@ -63,7 +63,7 @@ export default function CheckoutPage() {
         <h3 className="font-medium">Promotion</h3>
 
         {selectedPlan.discount && (
-          <p className="text-green-600 text-sm">🎉 Plan discount applied</p>
+          <p className="text-success text-sm">🎉 Plan discount applied</p>
         )}
 
         <input
@@ -75,7 +75,7 @@ export default function CheckoutPage() {
         />
 
         {coupon === "SAVE10" && (
-          <p className="text-green-600 text-sm">Coupon applied (-10%)</p>
+          <p className="text-success text-sm">Coupon applied (-10%)</p>
         )}
       </div>
 

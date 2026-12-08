@@ -11,7 +11,7 @@ function InfoItem({
 }) {
   return (
     <div className="flex justify-between items-center py-2 border-b">
-      <span className="text-sm text-gray-500">{label}</span>
+      <span className="text-sm text-muted-foreground">{label}</span>
       <span className="font-medium">{value || "--"}</span>
     </div>
   );
@@ -25,7 +25,7 @@ export function PersonalInfo() {
   return (
     <div className="space-y-6">
       {/* 👤 Personal Info */}
-      <div className="p-4 rounded-xl border bg-white">
+      <div className="p-4 rounded-xl border bg-card text-card-foreground">
         <h3 className="font-semibold mb-3">Personal Info</h3>
 
         <InfoItem label="Name" value={profile.name} />
@@ -35,7 +35,7 @@ export function PersonalInfo() {
       </div>
 
       {/* 💪 Body & Fitness */}
-      <div className="p-4 rounded-xl border bg-white">
+      <div className="p-4 rounded-xl border bg-card text-card-foreground">
         <h3 className="font-semibold mb-3">Body Metrics</h3>
 
         <InfoItem label="Height" value={`${profile.height || "--"} cm`} />
@@ -44,7 +44,7 @@ export function PersonalInfo() {
       </div>
 
       {/* 🏋️ Measurements */}
-      <div className="p-4 rounded-xl border bg-white">
+      <div className="p-4 rounded-xl border bg-card text-card-foreground">
         <h3 className="font-semibold mb-3">Measurements</h3>
 
         <InfoItem label="Chest" value={`${profile.chest || "--"} cm`} />

@@ -18,7 +18,7 @@ export function ExerciseModal({ item, onClose, onSelect }: any) {
 
   return (
     <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
-      <div className="bg-white w-[90%] h-[80%] rounded-2xl flex overflow-hidden">
+      <div className="bg-popover text-popover-foreground w-[90%] h-[80%] rounded-2xl flex overflow-hidden">
         {/* LEFT */}
         <div className="flex-1 p-4 overflow-y-auto">
 <div
@@ -36,7 +36,7 @@ export function ExerciseModal({ item, onClose, onSelect }: any) {
 </div>
 
           <h2 className="text-xl font-bold mt-3">{item.name}</h2>
-          <p className="text-gray-600">{item.description}</p>
+          <p className="text-muted-foreground">{item.description}</p>
           <p className="text-sm mt-2">
             Muscles: {item.muscles.join(", ")}
           </p>
@@ -50,8 +50,9 @@ export function ExerciseModal({ item, onClose, onSelect }: any) {
 
 <Button
         onClick={onClose}
+        variant="secondary"
       
-        className="absolute top-4 right-4 bg-white-500 px-3 py-1 rounded"
+        className="absolute top-4 right-4 px-3 py-1 rounded"
       >
         X
       </Button>

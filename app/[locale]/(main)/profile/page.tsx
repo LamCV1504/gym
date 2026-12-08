@@ -14,7 +14,7 @@ export default function ProfilePage() {
   return (
     <div className="w-full mx-auto p-6 space-y-6">
       {/* Header */}
-      <div className="w-full flex justify-between items-end px-6 py-6 bg-black/5 rounded-2xl ">
+      <div className="w-full flex justify-between items-end px-6 py-6 bg-card text-card-foreground rounded-2xl ">
         <div className="flex items-center gap-4">
           <img
             src={profile.avatar}
@@ -23,7 +23,7 @@ export default function ProfilePage() {
 
           <div>
             <h1 className="text-xl font-semibold">{profile.name}</h1>
-            <p className="text-gray-500">{profile.phone}</p>
+            <p className="text-muted-foreground">{profile.phone}</p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -34,18 +34,18 @@ export default function ProfilePage() {
 
       {/* Body Metrics Quick View */}
       {/* <div className="grid grid-cols-3 gap-4 text-center">
-        <div className="p-3 rounded-xl bg-gray-100">
-          <p className="text-sm text-gray-500">Weight</p>
+        <div className="p-3 rounded-xl bg-muted">
+          <p className="text-sm text-muted-foreground">Weight</p>
           <p className="font-semibold">{profile.weight || "--"} kg</p>
         </div>
 
-        <div className="p-3 rounded-xl bg-gray-100">
-          <p className="text-sm text-gray-500">Height</p>
+        <div className="p-3 rounded-xl bg-muted">
+          <p className="text-sm text-muted-foreground">Height</p>
           <p className="font-semibold">{profile.height || "--"} cm</p>
         </div>
 
-        <div className="p-3 rounded-xl bg-gray-100">
-          <p className="text-sm text-gray-500">Goal</p>
+        <div className="p-3 rounded-xl bg-muted">
+          <p className="text-sm text-muted-foreground">Goal</p>
           <p className="font-semibold capitalize">
             {profile.goal?.replace("_", " ") || "--"}
           </p>

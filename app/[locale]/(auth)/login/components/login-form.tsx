@@ -5,8 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { FormInput } from "@/components/common/form/form-input";
 import { Form } from "@/components/common/form/form";
-import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/stores/auth-store";
+import { useParams, useRouter } from "next/navigation";
 import { useLogin } from "../hooks/use-login";
 import { Button } from "@/components/ui/button";
 import { LoginFormValues, loginSchema } from "@/services/schema/login.schema";
@@ -17,8 +16,8 @@ export function LoginForm() {
     resolver: zodResolver(loginSchema),
   });
 
+  const { locale } = useParams<{ locale: string }>();
   const router = useRouter();
-  const setUser = useAuthStore((s) => s.setUser);
 
   const { mutateAsync, isPending } = useLogin();
 
@@ -26,19 +25,17 @@ export function LoginForm() {
     try {
       const res = await mutateAsync(data);
 
-      setUser(res.user);
-
       document.cookie = `accessToken=${res.accessToken}; path=/`;
       document.cookie = `role=${res.user.role}; path=/`;
 
-      router.push("/home");
+      router.replace(`/${locale}/home`);
     } catch (err) {
       console.error(err);
     }
   };
 
   return (
-    <Form form={form} onSubmit={onSubmit} className="flex flex-col gap-6">
+    <Form form={form} method="post" onSubmit={onSubmit} className="flex flex-col gap-6">
       <FormInput name="phone" label="Phone" placeholder="Type your phone" />
 
       <FormInput

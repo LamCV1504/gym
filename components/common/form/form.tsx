@@ -7,6 +7,7 @@ type Props<T extends FieldValues> = {
   onSubmit: (data: T) => void;
   children: React.ReactNode;
   className?: string;
+  method?: "get" | "post";
 };
 
 export function Form<T extends FieldValues>({
@@ -14,10 +15,11 @@ export function Form<T extends FieldValues>({
   onSubmit,
   children,
   className,
+  method,
 }: Props<T>) {
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className={className}>
+      <form method={method} onSubmit={form.handleSubmit(onSubmit)} className={className}>
         {children}
       </form>
     </FormProvider>

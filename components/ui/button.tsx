@@ -12,19 +12,19 @@ const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
         gradient: `
-    bg-gradient-to-r from-amber-400 to-orange-500
+    bg-linear-to-r from-primary to-primary/85
     text-primary-foreground font-semibold
     border-none
     shadow-lg
-    hover:from-amber-300 hover:to-orange-400
+    hover:from-primary/90 hover:to-primary/75
   `,
         "gradient-light": `
-    bg-gradient-to-r from-amber-400/80 to-orange-500/80
+    bg-linear-to-r from-primary/85 to-primary/75
     backdrop-blur-xl
     text-primary-foreground
-    border border-white/10
-    shadow-[0_0_20px_rgba(251,191,36,0.35)]
-    hover:from-amber-300/90 hover:to-orange-400/90
+    border border-border
+    shadow-lg shadow-primary/25
+    hover:from-primary/80 hover:to-primary/70
   `,
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
@@ -34,7 +34,7 @@ const buttonVariants = cva(
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-primary-text underline-offset-4 hover:underline",
       },
       size: {
         default:

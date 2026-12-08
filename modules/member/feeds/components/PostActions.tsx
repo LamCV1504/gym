@@ -19,25 +19,25 @@ export function PostActions({ post, onLike }: PostActionsProps) {
         {/* LIKE */}
         <button
           onClick={() => onLike(post.id)}
-          className="flex items-center gap-2 text-black hover:text-gray-500 transition-transform active:scale-125"
+          className="flex items-center gap-2 text-foreground hover:text-muted-foreground transition-transform active:scale-125"
         >
           <Heart
             className={`w-5 h-5 ${
-              post.isLiked ? "fill-black" : ""
+              post.isLiked ? "fill-current" : ""
             }`}
           />
           <span className="text-sm">{post.likes}</span>
         </button>
 
         {/* COMMENT */}
-        <button className="flex items-center gap-2 text-black hover:text-gray-500 transition">
+        <button className="flex items-center gap-2 text-foreground hover:text-muted-foreground transition">
           <MessageCircle className="w-5 h-5" />
           <span className="text-sm">Comment</span>
         </button>
       </div>
 
       {/* SHARE */}
-      <button className="flex items-center gap-2 text-black hover:text-gray-500 transition">
+      <button className="flex items-center gap-2 text-foreground hover:text-muted-foreground transition">
         <Send className="w-5 h-5" />
         <span className="text-sm">Share</span>
       </button>

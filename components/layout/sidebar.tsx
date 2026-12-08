@@ -102,11 +102,12 @@ export function SidebarRole({ menu, footer }: SidebarProps) {
           <div className="w-full h-full bg-linear-to-b from-primary via-primary/60 to-transparent opacity-80 blur-sm" />
         </div>
 
-        <div className="pointer-events-none absolute -left-10 top-0 h-full w-32 bg-[radial-gradient(circle_at_left,rgba(250,204,21,0.1),transparent_70%)] blur-xl" />
+        <div className="pointer-events-none absolute -left-10 top-0 h-full w-32 bg-[radial-gradient(circle_at_left,color-mix(in_oklab,var(--primary)_10%,transparent),transparent_70%)] blur-xl" />
 
         <Button
           onClick={toggle}
-          className="text-primary absolute -right-3 top-6 z-20 w-7 h-7 rounded-full bg-white/3 backdrop-blur-md shadow-lg flex items-center justify-center hover:scale-110 transition"
+          variant="ghost"
+          className="text-primary-text absolute -right-3 top-6 z-20 w-7 h-7 rounded-full bg-card backdrop-blur-md shadow-lg flex items-center justify-center hover:scale-110 transition"
         >
           {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </Button>
@@ -119,7 +120,7 @@ export function SidebarRole({ menu, footer }: SidebarProps) {
         >
           <LogoLiquid />
           {!collapsed && (
-            <span className="ml-3 font-bold text-lg text-white/80">
+            <span className="ml-3 font-bold text-lg text-muted-foreground">
               Faliz Gym
             </span>
           )}
@@ -154,13 +155,13 @@ export function SidebarRole({ menu, footer }: SidebarProps) {
                 )}
 
                 {isActive && (
-                  <div className="absolute inset-0 rounded-xl bg-[radial-gradient(circle_at_left,rgba(250,204,21,0.05),transparent_70%)] pointer-events-none" />
+                  <div className="absolute inset-0 rounded-xl bg-[radial-gradient(circle_at_left,color-mix(in_oklab,var(--primary)_5%,transparent),transparent_70%)] pointer-events-none" />
                 )}
 
                 <item.icon
                   className={cn(
                     "w-4 h-4 shrink-0 transition-colors",
-                    isActive ? "text-primary" : "text-white/70",
+                    isActive ? "text-primary-text" : "text-muted-foreground",
                   )}
                 />
 
@@ -168,7 +169,7 @@ export function SidebarRole({ menu, footer }: SidebarProps) {
                   <span
                     className={cn(
                       "transition-colors",
-                      isActive ? "text-primary" : "text-white/80",
+                      isActive ? "text-primary-text" : "text-muted-foreground",
                     )}
                   >
                     {item.label}

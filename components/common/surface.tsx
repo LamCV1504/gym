@@ -14,9 +14,9 @@ export function Surface({
   className?: string;
 }) {
   const variants = {
-    default: "bg-white/5",
-    soft: "bg-white/10",
-    strong: "bg-white/20",
+    default: "bg-card text-card-foreground",
+    soft: "bg-secondary text-secondary-foreground",
+    strong: "bg-accent text-accent-foreground",
   };
 
   return (
@@ -32,7 +32,7 @@ export function Surface({
       {active && (
         <>
           <div className="absolute inset-0 rounded-xl border-r border-primary/20 pointer-events-none" />
-          <div className="absolute inset-0 rounded-xl bg-[radial-gradient(circle_at_left,rgba(250,204,21,0.08),transparent_70%)] pointer-events-none" />
+          <div className="absolute inset-0 rounded-xl bg-[radial-gradient(circle_at_left,color-mix(in_oklab,var(--primary)_8%,transparent),transparent_70%)] pointer-events-none" />
         </>
       )}
 

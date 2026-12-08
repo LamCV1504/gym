@@ -42,17 +42,17 @@ export default function TodayClassesCard({
   classes?: ClassItem[];
 }) {
   return (
-    <div className="bg-white rounded-xl w-full h-full ">
+    <div className="bg-card text-card-foreground rounded-xl w-full h-full ">
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-sm font-semibold">Ongoing Classes</h2>
-        <span className="text-sm text-gray-500">{classes.length} classes</span>
+        <span className="text-sm text-muted-foreground">{classes.length} classes</span>
       </div>
 
       {/* List */}
       <div className="space-y-1 overflow-y-auto max-h-60 h-full">
         {classes.length === 0 ? (
-          <div className="text-center text-gray-400 py-6">No classes today</div>
+          <div className="text-center text-muted-foreground py-6">No classes today</div>
         ) : (
           classes.map((item) => (
             <div
@@ -61,12 +61,12 @@ export default function TodayClassesCard({
             >
               <div className="flex items-center justify-between">
                 <h3 className="font-medium">{item.title}</h3>
-                <span className="text-xs text-gray-500 flex items-center gap-1">
+                <span className="text-xs text-muted-foreground flex items-center gap-1">
                   <Clock size={14} /> {item.time}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between text-sm text-gray-600">
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <div className="flex items-center gap-1">
                   <User size={14} /> {item.teacher}
                 </div>
@@ -83,7 +83,7 @@ export default function TodayClassesCard({
       </div>
 
       {/* Footer */}
-      <button className="mt-4 w-full text-sm font-medium text-blue-600 hover:underline">
+      <button className="mt-4 w-full text-sm font-medium text-foreground underline-offset-4 hover:underline">
         View full schedule
       </button>
     </div>

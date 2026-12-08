@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const locales = ["en", "vi", "jp"] as const;
-const defaultLocale = "en";
+import { defaultLocale, locales } from "./i18n/types";
 
 function getLocale(pathname: string) {
   const locale = pathname.split("/")[1];
@@ -15,6 +14,11 @@ function getLocale(pathname: string) {
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  if (/^\/jp(?:\/|$)/.test(pathname)) {
+    const url = req.nextUrl.clone();
+    url.pathname = pathname.replace(/^\/jp/, "/ja");
+    return NextResponse.redirect(url);
+  }
 
   const token = req.cookies.get("accessToken");
 
@@ -27,20 +31,27 @@ export function proxy(req: NextRequest) {
       preferredLocale as (typeof locales)[number],
     )
       ? preferredLocale
-      : defaultLocale;
+      : pathname === "/" && !token ? "vi" : defaultLocale;
 
     const url = req.nextUrl.clone();
 
-    url.pathname = `/${targetLocale}${pathname === "/" ? "" : pathname}`;
+    url.pathname = pathname === "/"
+      ? `/${targetLocale}/home`
+      : `/${targetLocale}${pathname}`;
 
     return NextResponse.redirect(url);
   }
 
-  const pathnameWithoutLocale = pathname.replace(`/${locale}`, "") || "/";
+  const pathnameWithoutLocale = pathname.slice(locale.length + 1).replace(/\/$/, "") || "/";
+  const isAuthPage = pathnameWithoutLocale === "/login";
 
-  const isAuthPage = pathnameWithoutLocale.startsWith("/login");
+  if (pathnameWithoutLocale === "/") {
+    const url = req.nextUrl.clone();
+    url.pathname = `/${locale}/home`;
+    return NextResponse.redirect(url);
+  }
 
-  if (!token && !isAuthPage) {
+  if (!token && !isAuthPage && pathnameWithoutLocale !== "/home") {
     return NextResponse.redirect(new URL(`/${locale}/login`, req.url));
   }
 
@@ -52,5 +63,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next|api|favicon.ico).*)"],
+  matcher: ["/((?!_next|api|favicon.ico|robots.txt|sitemap.xml|log-in-background.jpg).*)"],
 };

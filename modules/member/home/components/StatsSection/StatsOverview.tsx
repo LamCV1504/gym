@@ -86,7 +86,7 @@ export function BodyStatsCard() {
                     </p>
                     <div
                       className={`flex justify-end text-[10px] -mt-1 ${
-                        isGood ? " text-green-700" : " text-red-600"
+                        isGood ? " text-success" : " text-destructive"
                       }`}
                     >
                       {diff > 0 ? "+" : ""}
@@ -136,7 +136,7 @@ function CircularProgress({
     <div className="flex flex-col items-center">
       <svg height={radius * 2} width={radius * 2}>
         <circle
-          stroke="#e5e7eb"
+          stroke="var(--border)"
           fill="transparent"
           strokeWidth={stroke}
           r={normalizedRadius}
@@ -145,7 +145,7 @@ function CircularProgress({
         />
 
         <circle
-          stroke={isGood ? "#22c55e" : "#ef4444"}
+          stroke={isGood ? "var(--success)" : "var(--destructive)"}
           fill="transparent"
           strokeWidth={stroke}
           strokeDasharray={`${circumference} ${circumference}`}
@@ -163,7 +163,7 @@ function CircularProgress({
           dominantBaseline="middle"
           textAnchor="middle"
           fontSize="11"
-          fill="#111"
+          fill="currentColor"
         >
           {goal}
         </text>

@@ -33,7 +33,7 @@ export function IconButton({
       onClick={onClick}
       className="rounded-full"
     >
-      <Icon className="size-5 text-white/70" />
+      <Icon className="size-5 text-muted-foreground" />
     </Button>
   );
 }

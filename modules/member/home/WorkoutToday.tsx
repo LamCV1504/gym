@@ -1,6 +1,6 @@
 export function WorkoutToday() {
   return (
-    <div className="bg-white p-4 rounded-xl border shadow-sm">
+    <div className="bg-card text-card-foreground p-4 rounded-xl border shadow-sm">
       <h3 className="font-semibold mb-4">Today Workout</h3>
 
       <div className="space-y-3">

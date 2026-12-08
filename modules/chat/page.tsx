@@ -56,7 +56,7 @@ function Section({
 }) {
   return (
     <div className="mb-4">
-      <p className="text-xs text-gray-500 mb-2">{title}</p>
+      <p className="text-xs text-muted-foreground mb-2">{title}</p>
       <div className="space-y-2">{children}</div>
     </div>
   );
@@ -64,13 +64,13 @@ function Section({
 
 function ChatItemRow({ chat }: { chat: ChatItem }) {
   return (
-    <div className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-100 cursor-pointer">
+    <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted cursor-pointer">
       <div className="flex items-center gap-2">
         <div className="relative">
-          <div className="w-8 h-8 bg-gray-300 rounded-full" />
+          <div className="w-8 h-8 bg-muted rounded-full" />
 
           {chat.online && (
-            <span className="absolute bottom-0 right-0 w-2 h-2 bg-green-500 rounded-full" />
+            <span className="absolute bottom-0 right-0 w-2 h-2 bg-success rounded-full" />
           )}
         </div>
 
@@ -78,7 +78,7 @@ function ChatItemRow({ chat }: { chat: ChatItem }) {
       </div>
 
       {chat.unread && (
-        <span className="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full">
+        <span className="text-xs bg-destructive/15 text-destructive px-2 py-0.5 rounded-full">
           {chat.unread}
         </span>
       )}

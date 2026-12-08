@@ -23,9 +23,9 @@ export function GradientButton({
   };
 
   const variants = {
-    ghost: "bg-transparent hover:bg-white/10",
-    soft: "bg-white/10 hover:bg-white/20",
-    filled: "bg-white text-black hover:bg-white/90",
+    ghost: "bg-transparent hover:bg-secondary",
+    soft: "bg-secondary hover:bg-accent",
+    filled: "bg-primary text-primary-foreground hover:bg-primary/90",
   };
 
   return (

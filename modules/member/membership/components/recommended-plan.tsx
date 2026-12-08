@@ -24,13 +24,13 @@ export function RecommendedPlans({ plans }: { plans: Plan[] }) {
             <div className="flex justify-between items-center h-1/4">
               <h4 className="font-semibold">{plan.name}</h4>
               {plan.discount && (
-                <Badge className="bg-red-500 text-white">{plan.discount}</Badge>
+                <Badge className="bg-destructive/15 text-destructive">{plan.discount}</Badge>
               )}
             </div>
 
             <p className="text-xl font-bold h-1/4">{plan.price}</p>
 
-            <ul className="text-sm text-gray-600 space-y-1 flex flex-col items-start flex-1 h-full">
+            <ul className="text-sm text-muted-foreground space-y-1 flex flex-col items-start flex-1 h-full">
               {plan.features.map((f, i) => (
                 <li key={i}>✔ {f}</li>
               ))}

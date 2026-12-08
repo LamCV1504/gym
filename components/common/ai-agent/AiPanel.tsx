@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 
 export default function AiPanel({ onClose }: { onClose: () => void }) {
   return (
-    <div className="fixed bottom-20 right-6 w-80 h-125 bg-white border rounded-xl shadow-xl flex flex-col">
+    <div className="fixed bottom-20 right-6 w-80 h-125 bg-popover text-popover-foreground border rounded-xl shadow-xl flex flex-col">
 
       {/* Header */}
       <div className="flex items-center justify-between p-3 border-b">
@@ -18,11 +18,11 @@ export default function AiPanel({ onClose }: { onClose: () => void }) {
         <p>👋 Hi! Want a workout suggestion?</p>
 
         <div className="mt-3 space-y-2">
-          <div className="bg-gray-100 p-2 rounded-lg">
+          <div className="bg-muted p-2 rounded-lg">
             Suggest workout today
           </div>
 
-          <div className="bg-gray-100 p-2 rounded-lg">
+          <div className="bg-muted p-2 rounded-lg">
             Build muscle plan
           </div>
         </div>

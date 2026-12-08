@@ -37,10 +37,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
         (function() {
-          const theme = localStorage.getItem("theme-mode");
           const variant = localStorage.getItem("theme-variant");
 
-          if (theme) document.documentElement.classList.add(theme);
           if (variant) document.documentElement.classList.add("theme-" + variant);
         })();
       `,

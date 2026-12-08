@@ -15,8 +15,8 @@ export function ClassesTabs() {
           onClick={() => setTab("my")}
           className={`pb-2 ${
             tab === "my"
-              ? "border-b-2 border-black font-medium"
-              : "text-gray-400"
+              ? "border-b-2 border-primary font-medium"
+              : "text-muted-foreground"
           }`}
         >
           My Classes
@@ -26,8 +26,8 @@ export function ClassesTabs() {
           onClick={() => setTab("explore")}
           className={`pb-2 ${
             tab === "explore"
-              ? "border-b-2 border-black font-medium"
-              : "text-gray-400"
+              ? "border-b-2 border-primary font-medium"
+              : "text-muted-foreground"
           }`}
         >
           Others

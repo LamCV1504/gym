@@ -29,13 +29,13 @@ export function StoryRow() {
         className="flex gap-3 overflow-hidden"
       >
         {/* CREATE STORY */}
-        <div className="min-w-[90px] h-[150px] bg-gray-200 rounded-xl flex flex-col justify-end items-center p-2 relative">
+        <div className="min-w-[90px] h-[150px] bg-muted rounded-xl flex flex-col justify-end items-center p-2 relative">
           <img
             src="/avatars/avatar1.jpg"
             className="absolute top-0 left-0 w-full h-[70%] object-cover rounded-t-xl"
           />
 
-          <div className="bg-black text-white rounded-full w-8 h-8 flex items-center justify-center z-10">
+          <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center z-10">
             +
           </div>
 
@@ -57,7 +57,7 @@ export function StoryRow() {
 
             <img
               src={story.avatar}
-              className="absolute top-2 left-2 w-8 h-8 rounded-full border-2 border-blue-500"
+              className="absolute top-2 left-2 w-8 h-8 rounded-full border-2 border-primary"
             />
 
             <div className="absolute bottom-2 left-2 text-white text-xs">
@@ -71,7 +71,7 @@ export function StoryRow() {
       {hover && (
         <Button
           onClick={() => scroll("left")}
-          className="absolute left-2 top-1/2 -translate-y-1/2 z-20 bg-white/50 text-black backdrop-blur shadow rounded-full w-8 h-8 flex items-center justify-center"
+          className="absolute left-2 top-1/2 -translate-y-1/2 z-20 bg-popover/90 text-popover-foreground backdrop-blur shadow rounded-full w-8 h-8 flex items-center justify-center"
         >
             {"<"}
         </Button>
@@ -81,7 +81,7 @@ export function StoryRow() {
       {hover && (
         <Button
           onClick={() => scroll("right")}
-          className="absolute right-2 top-1/2 -translate-y-1/2 z-20 bg-white/50 text-black backdrop-blur shadow rounded-full w-8 h-8 flex items-center justify-center"
+          className="absolute right-2 top-1/2 -translate-y-1/2 z-20 bg-popover/90 text-popover-foreground backdrop-blur shadow rounded-full w-8 h-8 flex items-center justify-center"
         >
           {">"}
         </Button>

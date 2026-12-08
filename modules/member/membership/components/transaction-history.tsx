@@ -17,12 +17,12 @@ export function TransactionHistory({ data }: { data: Transaction[] }) {
           >
             <div>
               <p className="font-medium">{item.plan}</p>
-              <p className="text-sm text-gray-500">{item.date}</p>
+              <p className="text-sm text-muted-foreground">{item.date}</p>
             </div>
 
             <div className="text-right">
               <p className="font-medium">{item.amount}</p>
-              <p className="text-sm text-gray-500 bg-amber-100 p-1 text-center rounded-2xl">
+              <p className="text-sm text-warning bg-warning/10 p-1 text-center rounded-2xl">
                 {item.status}
               </p>
             </div>
@@ -53,12 +53,12 @@ export function UsageHistory({ data }: { data: Usage[] }) {
           >
             <div>
               <p className="font-medium">{item.name}</p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 {item.type} • {item.date}
               </p>
             </div>
 
-            <span className="text-sm text-green-600">✔ Completed</span>
+            <span className="text-sm text-success">✔ Completed</span>
           </div>
         ))}
       </div>

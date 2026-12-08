@@ -11,7 +11,7 @@ export function AnalysisSection() {
     <section className="flex flex-col h-full min-h-0 w-full ">
       <div className="flex gap-2 items-center justify-left">
         <div className="mb-5">
-          <h2 className="text-3xl font-medium tracking-[0.2em] text-primary">
+          <h2 className="text-3xl font-medium tracking-[0.2em] text-primary-text">
             {t("home.analysis.eyebrow", "Your progress")}
           </h2>
 

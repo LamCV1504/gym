@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware";
 
 export type Role = "member" | "trainer" | "admin";
 
-type User = {
+export type User = {
   id: string;
   phone: string;
   name: string;

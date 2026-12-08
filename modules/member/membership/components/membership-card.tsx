@@ -50,23 +50,23 @@ export default function CurrentMembershipCard({ data }: Props) {
       : 0;
 
   const statusColor = {
-    active: "bg-green-500",
-    expired: "bg-red-500",
-    pending: "bg-yellow-500",
+    active: "bg-success/15 text-success",
+    expired: "bg-destructive/15 text-destructive",
+    pending: "bg-warning/15 text-warning",
   };
 
   return (
-    <div className="rounded-2xl border bg-white p-6 shadow-sm space-y-6">
+    <div className="rounded-2xl border bg-card text-card-foreground p-6 shadow-sm space-y-6">
       {/* HEADER */}
       <div className="flex items-start justify-between">
         <div>
           <h2 className="text-xl font-semibold">{name}</h2>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             {startDate} → {endDate}
           </p>
         </div>
 
-        <Badge className={`${statusColor[status]} text-white capitalize`}>
+        <Badge className={`${statusColor[status]} capitalize`}>
           {status}
         </Badge>
       </div>
@@ -75,7 +75,7 @@ export default function CurrentMembershipCard({ data }: Props) {
       {totalSessions && usedSessions !== undefined && (
         <div className="space-y-2">
           <Progress value={progress} />
-          <div className="flex justify-between text-sm text-gray-500">
+          <div className="flex justify-between text-sm text-muted-foreground">
             <span>
               {usedSessions} / {totalSessions} sessions
             </span>
@@ -89,10 +89,10 @@ export default function CurrentMembershipCard({ data }: Props) {
         {/* BENEFITS */}
         <div>
           <h3 className="font-medium mb-2">Benefits</h3>
-          <ul className="space-y-1 text-sm text-gray-600">
+          <ul className="space-y-1 text-sm text-muted-foreground">
             {benefits.map((b, i) => (
               <li key={i} className="flex items-center gap-2">
-                <span className="text-green-500">✔</span>
+                <span className="text-success">✔</span>
                 {b}
               </li>
             ))}
@@ -101,7 +101,7 @@ export default function CurrentMembershipCard({ data }: Props) {
 
         {/* INFO */}
         <div className="flex flex-col justify-between">
-          <div className="text-sm text-gray-600 space-y-1">
+          <div className="text-sm text-muted-foreground space-y-1">
             <p>
               <span className="font-medium">Start:</span> {startDate}
             </p>

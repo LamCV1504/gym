@@ -28,7 +28,7 @@ export function FitnessGoals() {
   return (
     <div className="space-y-6">
       {/* 🎯 GOAL CARD */}
-      <div className="p-4 rounded-xl border bg-white space-y-4">
+      <div className="p-4 rounded-xl border bg-card text-card-foreground space-y-4">
         <div className="flex justify-between items-center">
           <h3 className="font-semibold">Your Goal</h3>
 
@@ -51,19 +51,19 @@ export function FitnessGoals() {
         {!isEditing ? (
           <>
             <div className="flex justify-between">
-              <span className="text-gray-500">Goal</span>
+              <span className="text-muted-foreground">Goal</span>
               <span className="font-medium capitalize">
                 {profile.goal?.replace("_", " ") || "--"}
               </span>
             </div>
 
             <div className="flex justify-between">
-              <span className="text-gray-500">Current</span>
+              <span className="text-muted-foreground">Current</span>
               <span className="font-medium">{profile.weight || "--"} kg</span>
             </div>
 
             <div className="flex justify-between">
-              <span className="text-gray-500">Target</span>
+              <span className="text-muted-foreground">Target</span>
               <span className="font-medium">
                 {profile.targetWeight || "--"} kg
               </span>
@@ -72,13 +72,13 @@ export function FitnessGoals() {
             {/* progress */}
             {profile.weight && profile.targetWeight && (
               <div>
-                <p className="text-sm text-gray-500 mb-1">
+                <p className="text-sm text-muted-foreground mb-1">
                   Progress: {profile.weight} → {profile.targetWeight}
                 </p>
 
-                <div className="w-full bg-gray-200 h-2 rounded">
+                <div className="w-full bg-muted h-2 rounded">
                   <div
-                    className="bg-black h-2 rounded"
+                    className="bg-primary h-2 rounded"
                     style={{
                       width: `${Math.min(
                         (profile.weight / profile.targetWeight) * 100,
@@ -107,7 +107,7 @@ export function FitnessGoals() {
                     setForm({ ...form, goal: g.value as FitnessGoal })
                   }
                   className={`p-2 rounded-lg border text-sm ${
-                    form.goal === g.value ? "bg-black text-white" : "bg-white"
+                    form.goal === g.value ? "bg-primary text-primary-foreground" : "bg-card text-card-foreground"
                   }`}
                 >
                   {g.label}

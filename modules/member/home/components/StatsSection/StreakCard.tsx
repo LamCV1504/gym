@@ -32,7 +32,7 @@ export function StreakCard() {
               <div
                 className={`p-1.5 rounded-full ${
                   d.done
-                    ? "bg-primary/20 text-primary"
+                    ? "bg-primary/20 text-primary-text"
                     : "bg-muted text-muted-foreground"
                 }`}
               >

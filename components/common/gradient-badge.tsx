@@ -10,10 +10,10 @@ export function GradientBadge({
   variant?: BadgeVariant;
 }) {
   const variants = {
-    default: "bg-white/10 text-white",
-    success: "bg-green-400/20 text-green-300",
-    warning: "bg-yellow-400/20 text-yellow-300",
-    danger: "bg-red-400/20 text-red-300",
+    default: "bg-secondary text-secondary-foreground",
+    success: "bg-success/15 text-success",
+    warning: "bg-warning/15 text-warning",
+    danger: "bg-destructive/15 text-destructive",
   };
 
   return (

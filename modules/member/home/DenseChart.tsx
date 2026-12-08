@@ -8,9 +8,9 @@ const data = Array.from({ length: 24 }, (_, i) => ({
 }));
 
 const getColor = (value: number) => {
-  if (value < 30) return "#636363"; // xanh
-  if (value < 70) return "#323232"; // vàng
-  return "#030303"; // đỏ
+  if (value < 30) return "color-mix(in oklab, var(--foreground) 40%, transparent)";
+  if (value < 70) return "color-mix(in oklab, var(--foreground) 70%, transparent)";
+  return "var(--foreground)";
 };
 
 export function GymCrowd24hChart() {
@@ -22,7 +22,7 @@ export function GymCrowd24hChart() {
         <BarChart data={data}>
           <XAxis
             dataKey="hour"
-            tick={{ fontSize: 9 }}
+            tick={{ fontSize: 9, fill: "var(--muted-foreground)" }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(h) => `${h}`}
@@ -37,7 +37,7 @@ export function GymCrowd24hChart() {
                 <Cell
                   key={index}
                   fill={getColor(entry.value)}
-                  stroke={isNow ? "#000" : "none"}
+                  stroke={isNow ? "var(--primary)" : "none"}
                   strokeWidth={isNow ? 2 : 0}
                 />
               );

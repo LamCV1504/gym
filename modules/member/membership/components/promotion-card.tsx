@@ -11,16 +11,16 @@ type Promo = {
 
 export function PersonalPromotionCard({ promo }: { promo: Promo }) {
   return (
-    <div className="rounded-2xl border border-orange-300 bg-orange-50 p-5 space-y-3">
+    <div className="rounded-2xl border border-warning/30 bg-warning/10 p-5 space-y-3">
       <div className="flex justify-between items-center">
-        <h3 className="font-semibold text-orange-700">🔥 {promo.title}</h3>
-        <span className="text-sm text-orange-600">{promo.expiresIn}</span>
+        <h3 className="font-semibold text-warning">🔥 {promo.title}</h3>
+        <span className="text-sm text-warning">{promo.expiresIn}</span>
       </div>
 
-      <p className="text-sm text-gray-700">{promo.description}</p>
+      <p className="text-sm text-muted-foreground">{promo.description}</p>
 
       <div className="flex justify-between items-center">
-        <span className="text-lg font-bold text-orange-600">
+        <span className="text-lg font-bold text-warning">
           {promo.discount}
         </span>
         <Button>Use now</Button>

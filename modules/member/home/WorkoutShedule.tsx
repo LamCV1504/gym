@@ -103,7 +103,7 @@ function ExerciseItem({
   return (
     <div
       className={`flex items-center justify-between px-3 py-1.5 rounded-xl border transition ${
-        isDone ? "bg-green-50 border-green-200" : "hover:bg-muted"
+        isDone ? "bg-success/10 border-success/30" : "hover:bg-muted"
       }`}
     >
       <div>
@@ -126,7 +126,7 @@ function ExerciseItem({
               <Icon
                 key={i}
                 className={`w-5 h-5 ${
-                  done ? "text-green-500" : "text-muted-foreground/40"
+                  done ? "text-success" : "text-muted-foreground/40"
                 }`}
               />
             );
