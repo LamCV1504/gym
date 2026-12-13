@@ -9,6 +9,9 @@ export type User = {
   name: string;
   role: Role;
   avatar: string;
+  gender?: "male" | "female";
+  registeredAt?: string;
+  registeredAt?: string;
 };
 
 type AuthState = {

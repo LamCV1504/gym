@@ -16,6 +16,7 @@ export const useProfileStore = create<ProfileState>((set) => ({
     name: "Lâm Cow",
     avatar: "./avatar1.png",
     phone: "0123456789",
+    gender: "male",
     weight: 66.15,
     height: 175,
     goal: "gain_muscle",

@@ -33,15 +33,72 @@
 
   "streak": {
     "title": "Weekly Streak",
-    "days": "{{count}} days"
+    "days": "{{count}} days this week",
+    "activityTitle": "Training activity",
+    "activitySubtitle": "Check-ins over the last 12 weeks.",
+    "totalDays": "Total training days",
+    "sinceJoining": "Since joining",
+    "thisWeek": "This week's streak",
+    "daysShort": "Days",
+    "weekShort": "This week",
+    "averageShort": "Avg/week",
+    "totalDetail": "Check-in days since registration",
+    "weekDetail": "Check-ins this week",
+    "averageDetail": "Average training days per week over 12 weeks",
+    "noCheckIn": "No check-in",
+    "checkedIn": "Checked in",
+    "strength": "Strength",
+    "cardio": "Cardio",
+    "mixed": "Strength + cardio",
+    "calories": "Calories",
+    "less": "Less",
+    "more": "More"
+  },
+
+  "daily": {
+    "burnedEstimate": "Estimated from logged sets and cardio",
+    "remaining": "remaining",
+    "minutes": "min",
+    "lessCardio": "Subtract 5 cardio minutes",
+    "moreCardio": "Add 5 cardio minutes",
+    "title": "Today's overview",
+    "macros": "Macros consumed today",
+    "caloriesIn": "Calories in",
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat",
+    "burned": "Calories burned today",
+    "attendance": "Total attendance days",
+    "days": "days",
+    "period": "Check-ins in the last 12 weeks"
   },
 
   "workout": {
+    "sets": "sets",
     "title": "Your Workout Today",
     "empty": "Nothing planned today.",
     "startWorkout": "Start Workout"
   },
 
+  "branch": {
+    "title": "Current branch",
+    "crowd": "Crowd level",
+    "capacity": "capacity",
+    "occupancy": "People at branch",
+    "people": "people",
+    "updated": "Updated",
+    "lastCheckIn": "Last check-in",
+    "hourly": "Hourly crowd trend",
+    "preview": "Preview data",
+    "classes": "Classes at this branch",
+    "schedule": "Full schedule",
+    "ongoing": "Now",
+    "upcoming": "Next",
+    "services": "Services available now",
+    "openUntil": "Open until",
+    "pool": "Pool",
+    "level": { "Low": "Quiet", "Medium": "Moderate", "High": "Busy" }
+  },
   "recommendation": {
     "title": "Recommended For You",
     "workout": "Recommended Workout",

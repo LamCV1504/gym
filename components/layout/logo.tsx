@@ -1,10 +1,8 @@
 "use client";
 
-import { useSidebar } from "@/context/sidebar-context";
 import { motion } from "framer-motion";
 
-export function LogoLiquid() {
-  const { collapsed } = useSidebar();
+export function LogoLiquid({ collapsed = false }: { collapsed?: boolean }) {
 
   return (
     <motion.svg
@@ -41,6 +39,9 @@ export function LogoLiquid() {
 
       <motion.rect
         y="10"
+        x="48"
+        width="50"
+        rx="18"
         height="14"
         fill="url(#falizGradient)"
         animate={{
@@ -57,6 +58,9 @@ export function LogoLiquid() {
 
       <motion.rect
         y="46"
+        x="42"
+        width="38"
+        rx="18"
         height="14"
         fill="url(#falizGradient)"
         animate={{

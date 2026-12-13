@@ -1,27 +1,22 @@
 "use client";
 
-import TodayClassesCard from "./TodayClassCard";
 import { WorkoutSchedule } from "./WorkoutShedule";
-
-import HeroRight from "./CurrentBranch";
+import CurrentBranch from "./CurrentBranch";
 import Hero from "./components/HeroCard";
 import { AnalysisSection } from "./components/StatsSection";
 
 export function MemberHome() {
   return (
-    <div className="flex flex-col gap-8 h-full w-full min-h-0">
-      <Hero />
-      <AnalysisSection />
-
-      <div className="w-full h-full flex items-center justify-between gap-4">
-        <div className="w-3/5 h-full">
-          <WorkoutSchedule />
-        </div>
-        <div className="w-2/5 p-4 h-full flex flex-col flex-1">
-          <HeroRight />
-          <TodayClassesCard />
-        </div>
+    <div className="mx-auto w-full max-w-7xl space-y-8 pb-8 pr-12 sm:pr-14">
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Hero />
+        <AnalysisSection />
       </div>
+
+      <section aria-label="Today's training" className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <WorkoutSchedule />
+        <CurrentBranch />
+      </section>
     </div>
   );
 }

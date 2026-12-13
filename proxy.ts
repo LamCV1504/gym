@@ -14,6 +14,20 @@ function getLocale(pathname: string) {
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  // Files in public are served from the site root, without a locale prefix.
+  // Older asset URLs may already contain a locale, so rewrite those to root.
+  if (/\.[^/]+$/.test(pathname)) {
+    const assetLocale = getLocale(pathname);
+    if (assetLocale) {
+      const url = req.nextUrl.clone();
+      url.pathname = pathname.slice(assetLocale.length + 1);
+      return NextResponse.rewrite(url);
+    }
+
+    return NextResponse.next();
+  }
+
   if (/^\/jp(?:\/|$)/.test(pathname)) {
     const url = req.nextUrl.clone();
     url.pathname = pathname.replace(/^\/jp/, "/ja");
@@ -43,7 +57,7 @@ export function proxy(req: NextRequest) {
   }
 
   const pathnameWithoutLocale = pathname.slice(locale.length + 1).replace(/\/$/, "") || "/";
-  const isAuthPage = pathnameWithoutLocale === "/login";
+  const isAuthPage = ["/login", "/register", "/forgot-password"].includes(pathnameWithoutLocale);
 
   if (pathnameWithoutLocale === "/") {
     const url = req.nextUrl.clone();

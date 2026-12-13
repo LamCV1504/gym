@@ -194,6 +194,14 @@
     );
   }
 
+  .dark body {
+    background-image: radial-gradient(
+      ellipse at top left,
+      color-mix(in oklab, var(--page-highlight, var(--background)) 6%, var(--background)),
+      transparent 55%
+    );
+  }
+
   h1,
   h2,
   h3 {

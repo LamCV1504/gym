@@ -1,14 +1,14 @@
 import { X } from "lucide-react";
 
-export default function AiPanel({ onClose }: { onClose: () => void }) {
+export default function AiPanel({ onClose, embedded = false }: { onClose: () => void; embedded?: boolean }) {
   return (
-    <div className="fixed bottom-20 right-6 w-80 h-125 bg-popover text-popover-foreground border rounded-xl shadow-xl flex flex-col">
+    <div className={`${embedded ? "w-full h-72" : "fixed bottom-20 right-6 w-80 h-125"} bg-popover text-popover-foreground border border-border rounded-xl shadow-xl flex flex-col`}>
 
       {/* Header */}
       <div className="flex items-center justify-between p-3 border-b">
         <span className="font-semibold">AI Coach</span>
 
-        <button onClick={onClose}>
+        <button type="button" onClick={onClose} aria-label="Close AI chat">
           <X className="w-4 h-4" />
         </button>
       </div>

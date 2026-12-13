@@ -7,6 +7,8 @@ export type MockAuthUser = {
   name: string;
   role: Role;
   avatar: string;
+  gender?: "male" | "female";
+  registeredAt?: string;
 };
 
 export type MockLoginResponse = {
@@ -44,6 +46,8 @@ const mockUsers: Array<MockLoginResponse & { password: string }> = [
       name: "Member User",
       role: "member",
       avatar: "/avatar.png",
+      gender: "male",
+      registeredAt: "2026-03-01",
     },
     password: "123456",
     accessToken: "member-token",
@@ -55,12 +59,13 @@ export async function loginMockService(
 ): Promise<MockLoginResponse> {
   await new Promise((resolve) => setTimeout(resolve, 500));
 
-  const account = mockUsers.find(
-    ({ user, password }) =>
-      user.phone === data.phone && password === data.password,
-  );
+  const identifier = data.identifier.trim().toLowerCase();
+  const account = mockUsers.find(({ user, password }) => {
+    const aliases = [user.role, `${user.role}@faliz.example`, user.phone];
+    return aliases.includes(identifier) && password === data.password;
+  });
 
-  if (!account) throw new Error("Invalid phone number or password");
+  if (!account) throw new Error("Invalid credentials");
 
   const { password: _password, ...response } = account;
   return response;

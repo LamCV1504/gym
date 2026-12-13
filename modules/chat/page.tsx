@@ -1,25 +1,6 @@
 "use client";
 
-type ChatItem = {
-  id: string;
-  name: string;
-  type: "class" | "direct";
-  unread?: number;
-  online?: boolean;
-};
-
-const chats: ChatItem[] = [
-  { id: "1", name: "Yoga Class", type: "class", unread: 2 },
-  { id: "2", name: "HIIT Team", type: "class" },
-  { id: "3", name: "John Doe", type: "direct", online: true },
-  { id: "4", name: "Jane Smith", type: "direct" },
-  { id: "3", name: "John Doe", type: "direct", online: true },
-  { id: "4", name: "Jane Smith", type: "direct" },
-  { id: "3", name: "John Doe", type: "direct", online: true },
-  { id: "4", name: "Jane Smith", type: "direct" },
-  { id: "3", name: "John Doe", type: "direct", online: true },
-  { id: "4", name: "Jane Smith", type: "direct" },
-];
+import { chats, type ChatItem } from "./chat-data";
 
 export function ChatSidebar() {
   const classChats = chats.filter((c) => c.type === "class");

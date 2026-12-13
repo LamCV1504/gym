@@ -1,186 +1,66 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import {
-  User,
-  Ruler,
-  VenusAndMars,
-  Scale,
-  Activity,
-  Droplet,
-} from "lucide-react";
+import { Activity, Droplet, Scale } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-type Metric = {
-  label: string;
-  current: number;
-  target: number;
-  unit: string;
-  icon: any;
-};
+const metrics = [
+  { key: "weight", fallback: "Weight", current: 64, target: 69, unit: "kg", direction: "up", icon: Scale },
+  { key: "bmi", fallback: "BMI", current: 18.5, target: 22, unit: "", direction: "up", icon: Activity },
+  { key: "bodyFat", fallback: "Body Fat", current: 20, target: 13, unit: "%", direction: "down", icon: Droplet },
+] as const;
 
-const user = {
-  age: 25,
-  height: 170,
-  gender: "Male",
-};
-
-const metrics: Metric[] = [
-  {
-    label: "Weight",
-    current: 64,
-    target: 69, // ~94%
-    unit: "kg",
-    icon: Scale,
-  },
-  {
-    label: "BMI",
-    current: 18.5,
-    target: 22, // >100%
-    unit: "",
-    icon: Activity,
-  },
-  {
-    label: "BDF",
-    current: 20,
-    target: 13, // ~133%
-    unit: "%",
-    icon: Droplet,
-  },
-];
+const SEGMENTS = 20;
+const PERCENT_PER_SEGMENT = 100 / SEGMENTS;
 
 export function BodyStatsCard() {
+  const { t } = useTranslation();
+
   return (
-    <div className="rounded-2xl shadow-sm py-3 space-y-1 gap-1 h-full">
-      <div className="grid grid-cols-3 gap-2 h-full flex-1">
-        {metrics.map((m) => {
-          const percent =
-            m.current - m.target < 0
-              ? (m.current / m.target) * 100
-              : (m.target / m.current) * 100;
-          const clamped = Math.min(percent, 100);
+    <div
+      className="grid grid-cols-3 divide-x divide-white/15 overflow-hidden rounded-2xl border border-white/20 bg-gradient-to-r from-white/[0.16] via-white/[0.10] to-white/[0.06] shadow-xl shadow-black/20 backdrop-blur-2xl"
+      aria-label={t("home.analysis.title", "Body metrics")}
+    >
+      {metrics.map(({ key, fallback, current, target, unit, direction, icon: Icon }) => {
+        const progress = Math.min(100, Math.max(0, direction === "down" ? (target / current) * 100 : (current / target) * 100));
+        const label = t(`home.analysis.${key}`, fallback);
 
-          const diff = m.current - m.target;
-          const diffPercent = (diff / m.target) * 100;
-
-          const isGood =
-            m.label === "Weight" || m.label === "Body Fat"
-              ? diff <= 0
-              : diff >= 0;
-
-          const Icon = m.icon;
-
-          return (
-            <div key={m.label} className="p-1.5 rounded-xl h-full">
-              <CardContent className="p-0">
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  {/* <Icon size={14} /> */}
-                  {m.label}
-                </div>
-
-                <div className="grid grid-cols-2 items-center">
-                  <div className="flex flex-col justify-center items-end">
-                    <p className="text-xl font-bold">
-                      {m.current}
-                      {m.unit}
-                    </p>
-                    <div
-                      className={`flex justify-end text-[10px] -mt-1 ${
-                        isGood ? " text-success" : " text-destructive"
-                      }`}
-                    >
-                      {diff > 0 ? "+" : ""}
-                      {diff}
-                      {m.unit}
-                    </div>
-                  </div>
-
-                  <div className="flex justify-center items-center">
-                    <div className="w-12 h-12 flex items-center justify-center">
-                      <CircularProgress
-                        percent={clamped}
-                        raw={percent}
-                        isGood={isGood}
-                        goal={m.target}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
+        return (
+          <div key={key} className="flex min-w-0 items-end gap-1 px-2 py-2 sm:gap-2 sm:px-3">
+            <div className="flex min-w-0 flex-col">
+              <div className="mb-1 flex size-5 items-center justify-center rounded-md bg-primary/20 text-primary-text">
+                <Icon size={13} aria-hidden="true" />
+              </div>
+              <p className="truncate text-[10px] font-medium text-white/75">{label}</p>
+              <p className="mt-1 whitespace-nowrap text-base font-semibold leading-none text-white sm:text-lg">
+                {current}<span className="ml-0.5 text-[10px] font-normal text-white/70">{unit}</span>
+              </p>
+              <p className="mt-1 truncate text-[9px] text-white/60">/ {target}{unit}</p>
             </div>
-          );
-        })}
-      </div>
+            <div
+              role="progressbar"
+              aria-label={label}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progress)}
+              tabIndex={0}
+              className="group relative flex w-4 shrink-0 flex-col-reverse gap-px outline-none focus-visible:ring-2 focus-visible:ring-primary sm:w-5"
+            >
+              <span className="pointer-events-none absolute bottom-0 right-full z-20 mr-1.5 rounded-md border border-white/15 bg-[#08090b]/95 px-1.5 py-1 text-[10px] font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                {Math.round(progress)}%
+              </span>
+              {Array.from({ length: SEGMENTS }, (_, index) => {
+                const fill = Math.min(100, Math.max(0, (progress - index * PERCENT_PER_SEGMENT) * (100 / PERCENT_PER_SEGMENT)));
+
+                return (
+                  <span key={index} aria-hidden="true" className="relative h-[3px] w-full overflow-hidden rounded-sm bg-white/15">
+                    <span className="absolute inset-x-0 bottom-0 rounded-sm bg-primary" style={{ height: `${fill}%` }} />
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
-}
-
-function CircularProgress({
-  percent,
-  raw,
-  isGood,
-  goal,
-}: {
-  percent: number;
-  raw: number;
-  isGood: boolean;
-  goal: number;
-}) {
-  const radius = 20;
-  const stroke = 5;
-  const normalizedRadius = radius - stroke;
-  const circumference = normalizedRadius * 2 * Math.PI;
-  const offset = circumference - (percent / 100) * circumference;
-
-  return (
-    <div className="flex flex-col items-center">
-      <svg height={radius * 2} width={radius * 2}>
-        <circle
-          stroke="var(--border)"
-          fill="transparent"
-          strokeWidth={stroke}
-          r={normalizedRadius}
-          cx={radius}
-          cy={radius}
-        />
-
-        <circle
-          stroke={isGood ? "var(--success)" : "var(--destructive)"}
-          fill="transparent"
-          strokeWidth={stroke}
-          strokeDasharray={`${circumference} ${circumference}`}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-          r={normalizedRadius}
-          cx={radius}
-          cy={radius}
-          transform={`rotate(-90 ${radius} ${radius})`}
-        />
-
-        <text
-          x="50%"
-          y="50%"
-          dominantBaseline="middle"
-          textAnchor="middle"
-          fontSize="11"
-          fill="currentColor"
-        >
-          {goal}
-        </text>
-      </svg>
-    </div>
-  );
-}
-
-function Info({ icon: Icon, value }: { icon: any; value: any }) {
-  return (
-    <div className="flex items-center gap-1">
-      <Icon size={16} />
-      <span className="font-semibold">{value}</span>
-    </div>
-  );
-}
-
-function Divider() {
-  return <span>|</span>;
 }

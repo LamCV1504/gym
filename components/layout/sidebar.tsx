@@ -118,7 +118,7 @@ export function SidebarRole({ menu, footer }: SidebarProps) {
             collapsed ? "justify-center" : "justify-start",
           )}
         >
-          <LogoLiquid />
+          <LogoLiquid collapsed={collapsed} />
           {!collapsed && (
             <span className="ml-3 font-bold text-lg text-muted-foreground">
               Faliz Gym
