@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 
 import { useEffect, useState } from "react";
 
@@ -57,7 +58,7 @@ export default function PromoCarousel() {
       {/* dots */}
       <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
         {promos.map((_, i) => (
-          <div
+          <Button variant="custom" aria-label={String(i + 1)}
             key={i}
             onClick={() => setCurrent(i)}
             className={`w-2 h-2 rounded-full cursor-pointer ${

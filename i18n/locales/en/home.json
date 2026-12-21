@@ -1,8 +1,11 @@
 {
   "hero": {
+    "title": "Your fitness goal",
+    "checkInHook": "Make today’s session count.",
+    "goalRadar": "Body metrics: current values, targets, and progress",
     "motivations": {
       "highProgress": [
-        "You're almost there! 🔥",
+        "You're almost there.",
         "You're so close to your goal! Keep pushing! 💪",
         "You're finishing strong! 🚀"
       ],
@@ -25,6 +28,8 @@
   "analysis": {
     "title": "Your Current Condition",
     "weight": "Weight",
+    "waist": "Waist",
+    "smm": "SMM",
     "bmi": "BMI",
     "bodyFat": "Body Fat",
     "weeklyChange": "this week",
@@ -35,6 +40,10 @@
     "title": "Weekly Streak",
     "days": "{{count}} days this week",
     "activityTitle": "Training activity",
+    "current": "Current streak",
+    "currentDetail": "Consecutive training days through today",
+    "best": "Best streak",
+    "bestDetail": "Most consecutive training days since joining",
     "activitySubtitle": "Check-ins over the last 12 weeks.",
     "totalDays": "Total training days",
     "sinceJoining": "Since joining",
@@ -56,6 +65,14 @@
   },
 
   "daily": {
+    "left": "{{amount}}g left",
+    "over": "{{amount}}g over",
+    "nutrition": "Nutrition",
+    "habits": "Daily habits",
+    "sleep": "Sleep",
+    "water": "Water",
+    "steps": "Steps",
+    "mobility": "Mobility",
     "burnedEstimate": "Estimated from logged sets and cardio",
     "remaining": "remaining",
     "minutes": "min",
@@ -75,6 +92,16 @@
 
   "workout": {
     "sets": "sets",
+    "setsDone": "{{done}}/{{total}} sets completed",
+    "logSet": "Log set",
+    "bodyweight": "Bodyweight",
+    "muscles": {
+      "quads": "Quads",
+      "glutes": "Glutes",
+      "hamstrings": "Hamstrings",
+      "calves": "Calves",
+      "core": "Core"
+    },
     "title": "Your Workout Today",
     "empty": "Nothing planned today.",
     "startWorkout": "Start Workout"

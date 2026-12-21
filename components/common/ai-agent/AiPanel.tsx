@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { X } from "lucide-react";
 
 export default function AiPanel({ onClose, embedded = false }: { onClose: () => void; embedded?: boolean }) {
@@ -8,9 +10,9 @@ export default function AiPanel({ onClose, embedded = false }: { onClose: () => 
       <div className="flex items-center justify-between p-3 border-b">
         <span className="font-semibold">AI Coach</span>
 
-        <button type="button" onClick={onClose} aria-label="Close AI chat">
+        <Button variant="custom" type="button" onClick={onClose} aria-label="Close AI chat">
           <X className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
 
       {/* Content */}
@@ -30,7 +32,7 @@ export default function AiPanel({ onClose, embedded = false }: { onClose: () => 
 
       {/* Input */}
       <div className="p-3 border-t">
-        <input
+        <Input
           placeholder="Ask AI..."
           className="w-full border rounded-lg px-3 py-2 text-sm outline-none"
         />

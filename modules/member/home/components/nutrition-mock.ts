@@ -17,3 +17,25 @@ export const mealLogs: MealLog[] = [
   { date: previewTodayKey, protein: 25, carbs: 35, fat: 9 },
   { date: previewTodayKey, protein: 39, carbs: 62, fat: 21 },
 ];
+
+export function dailyNutrition(date: string) {
+  const macros = mealLogs
+    .filter((meal) => meal.date === date)
+    .reduce(
+      (total, meal) => ({
+        protein: total.protein + meal.protein,
+        carbs: total.carbs + meal.carbs,
+        fat: total.fat + meal.fat,
+      }),
+      { protein: 0, carbs: 0, fat: 0 },
+    );
+  return nutritionTotals(macros,dailyMacroTargets);
+}
+
+export function nutritionTotals(macros:Record<"protein"|"carbs"|"fat",number>,dailyMacroTargets:typeof macros){
+  const calories = { protein: macros.protein * 4, carbs: macros.carbs * 4, fat: macros.fat * 9 };
+  const caloriesIn = calories.protein + calories.carbs + calories.fat;
+  const targets = { protein: dailyMacroTargets.protein * 4, carbs: dailyMacroTargets.carbs * 4, fat: dailyMacroTargets.fat * 9 };
+  const calorieTarget = targets.protein + targets.carbs + targets.fat;
+  return { macros, calories, targets, caloriesIn, calorieTarget };
+}

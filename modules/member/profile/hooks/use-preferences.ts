@@ -1,0 +1,28 @@
+"use client";
+import {useTheme} from "@/theme/use-theme";
+import {useLocaleSwitcher} from "@/i18n/use-locale-switcher";
+import {useAuthStore} from "@/stores/auth-store";
+import type {Locale} from "@/i18n/types";
+
+export async function saveProfile(id:string,body:object){
+  return fetch("/api/profile",{method:"PATCH",headers:{"Content-Type":"application/json","X-Member-Id":id},body:JSON.stringify(body)});
+}
+
+export function usePreferences(){
+  const {currentLocale,changeLocale}=useLocaleSwitcher();
+  const {mode,setMode}=useTheme();
+  const id=useAuthStore(s=>s.user?.id);
+  async function apply(body:object,update:()=>void){
+    if(id?.startsWith("member-")){
+      const res=await saveProfile(id,body).catch(()=>null);
+      if(!res?.ok){
+        alert(currentLocale==="vi"?"Không lưu được cài đặt. Vui lòng thử lại.":currentLocale==="ja"?"設定を保存できませんでした。":"Could not save settings. Please retry.");
+        return;
+      }
+    }
+    update();
+  }
+  return {currentLocale,mode,
+    changeLocale:(locale:Locale)=>apply({locale},()=>changeLocale(locale)),
+    setMode:(value:"light"|"dark")=>apply({mode:value},()=>setMode(value))};
+}

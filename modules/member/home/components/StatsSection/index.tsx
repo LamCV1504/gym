@@ -7,8 +7,8 @@ export function AnalysisSection() {
   const { t } = useTranslation();
 
   return (
-    <section className="flex min-w-0 flex-col rounded-2xl border border-border bg-card p-5 sm:p-6" aria-label={t("home.streak.activityTitle", "Training activity")}>
-      <h2 className="text-xl font-semibold text-foreground">{t("home.streak.activityTitle", "Training activity")}</h2>
+    <section className="home-activity-card flex min-w-0 flex-col gap-2 rounded-2xl bg-card px-4 py-3 ring-1 ring-inset ring-border sm:px-5 dark:bg-white/4 dark:backdrop-blur-md" aria-label={t("home.streak.activityTitle", "Training activity")}>
+      <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground/75">{t("home.streak.activityTitle", "Training activity")}</h2>
       <StreakCard />
     </section>
   );

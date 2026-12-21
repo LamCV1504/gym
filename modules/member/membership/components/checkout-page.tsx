@@ -1,4 +1,6 @@
 "use client";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Input } from "@/components/ui/input";
 
 import { Button } from "@/components/ui/button";
 import { usePlanStore } from "@/stores/usePlan-store";
@@ -66,7 +68,7 @@ export default function CheckoutPage() {
           <p className="text-success text-sm">🎉 Plan discount applied</p>
         )}
 
-        <input
+        <Input
           type="text"
           placeholder="Enter coupon (SAVE10)"
           value={coupon}
@@ -101,20 +103,20 @@ export default function CheckoutPage() {
       <div className="border rounded-2xl p-5 space-y-3">
         <h3 className="font-medium">Payment Method</h3>
 
-        <div className="space-y-2 text-sm">
+        <RadioGroup name="payment" defaultValue="card" aria-label="Payment Method" className="space-y-2 text-sm">
           <label className="flex items-center gap-2">
-            <input type="radio" name="payment" defaultChecked />
+            <RadioGroupItem value="card" />
             Credit Card
           </label>
           <label className="flex items-center gap-2">
-            <input type="radio" name="payment" />
+            <RadioGroupItem value="momo" />
             Momo
           </label>
           <label className="flex items-center gap-2">
-            <input type="radio" name="payment" />
+            <RadioGroupItem value="zalopay" />
             ZaloPay
           </label>
-        </div>
+        </RadioGroup>
       </div>
 
       {/* ACTION */}

@@ -1,5 +1,6 @@
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Surface } from "./surface";
+
 
 type ButtonVariant = "ghost" | "filled" | "soft";
 type Size = "sm" | "md";
@@ -29,8 +30,8 @@ export function GradientButton({
   };
 
   return (
-    <Surface
-      active={active}
+    <Button variant="custom"
+      aria-pressed={active}
       className={cn(
         "flex items-center justify-center rounded-xl",
         sizes[size],
@@ -40,6 +41,6 @@ export function GradientButton({
       )}
     >
       {children}
-    </Surface>
+    </Button>
   );
 }

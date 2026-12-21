@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Heart, MessageCircle, Send } from "lucide-react";
 
 type PostActionsProps = {
@@ -17,7 +18,7 @@ export function PostActions({ post, onLike }: PostActionsProps) {
       <div className="flex gap-6">
         
         {/* LIKE */}
-        <button
+        <Button variant="custom"
           onClick={() => onLike(post.id)}
           className="flex items-center gap-2 text-foreground hover:text-muted-foreground transition-transform active:scale-125"
         >
@@ -27,20 +28,20 @@ export function PostActions({ post, onLike }: PostActionsProps) {
             }`}
           />
           <span className="text-sm">{post.likes}</span>
-        </button>
+        </Button>
 
         {/* COMMENT */}
-        <button className="flex items-center gap-2 text-foreground hover:text-muted-foreground transition">
+        <Button variant="custom" className="flex items-center gap-2 text-foreground hover:text-muted-foreground transition">
           <MessageCircle className="w-5 h-5" />
           <span className="text-sm">Comment</span>
-        </button>
+        </Button>
       </div>
 
       {/* SHARE */}
-      <button className="flex items-center gap-2 text-foreground hover:text-muted-foreground transition">
+      <Button variant="custom" className="flex items-center gap-2 text-foreground hover:text-muted-foreground transition">
         <Send className="w-5 h-5" />
         <span className="text-sm">Share</span>
-      </button>
+      </Button>
 
     </div>
   );

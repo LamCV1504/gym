@@ -1,19 +1,34 @@
 "use client";
 
-import { Clock3, MapPin, UsersRound } from "lucide-react";
+import { useId } from "react";
+import { Area, AreaChart, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts";
+
+import { useClasses } from "../classes/hooks/use-classes";
+import { UsersRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/stores/app-store";
 import TodayClassesCard from "./TodayClassCard";
 
 const capacity = 140;
 const occupancyByLevel = { Low: 46, Medium: 86, High: 124 } as const;
-const hourlyCheckIns = [
-  { hour: "12", count: 45 },
-  { hour: "13", count: 52 },
-  { hour: "14", count: 61 },
-  { hour: "15", count: 58 },
-  { hour: "16", count: 72 },
-];
+const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+// Preview only: project the recent hourly change with diminishing weight.
+function crowdSeries(now: number, occupancy: number) {
+  const hour = 3_600_000;
+  const history = [52, 61, 58, 72, occupancy];
+  const trend = (occupancy - history[1]) / 3;
+  return [
+    ...history.map((count, i) => ({
+      hour: clock.format(now - (4 - i) * hour), count,
+      forecast: i === 4 ? count : null,
+    })),
+    ...[1, 2, 3].map(step => ({
+      hour: clock.format(now + step * hour), count: null,
+      forecast: Math.max(0, Math.min(capacity, Math.round(occupancy + trend * (1 - 0.7 ** step) / 0.3))),
+    })),
+  ];
+}
 
 export default function CurrentBranch() {
   const { t } = useTranslation();
@@ -21,56 +36,54 @@ export default function CurrentBranch() {
   const occupancy = occupancyByLevel[crowdLevel];
   const percent = Math.round((occupancy / capacity) * 100);
   const crowdTone = crowdLevel === "Low" ? "text-success" : crowdLevel === "High" ? "text-destructive" : "text-warning";
-  const crowdBar = crowdLevel === "Low" ? "bg-success" : crowdLevel === "High" ? "bg-destructive" : "bg-primary";
-  const crowdHistory = [...hourlyCheckIns, { hour: "17", count: occupancy }];
+  const gradientId = useId();
+  const { now, tr } = useClasses();
+  const minute = Math.floor(now / 60_000) * 60_000;
+  const crowdHistory = minute ? crowdSeries(minute, occupancy) : [];
+  const forecastLabel = tr("Dự báo", "Forecast", "予測");
 
   return (
-    <section aria-label={t("home.branch.title", "Current branch")} className="flex h-[650px] min-w-0 flex-col overflow-hidden rounded-2xl border border-primary/5 bg-card/75 text-card-foreground shadow-[0_20px_60px_rgba(0,0,0,0.1)] backdrop-blur-2xl">
-      <div className="shrink-0 px-5 pb-4 pt-5 sm:px-6">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{t("home.branch.title", "Current branch")} · {t("home.branch.preview", "Preview data")}</p>
-            <h2 className="mt-1 text-xl font-semibold text-foreground">{branchName}</h2>
-          </div>
-          <MapPin size={18} className="text-primary-text" aria-hidden="true" />
+    <section aria-label={t("home.branch.title", "Current branch")} className="flex h-[410px] min-w-0 flex-col gap-2 overflow-hidden rounded-2xl bg-card/75 px-3 py-3 text-card-foreground shadow-lg backdrop-blur-2xl xl:h-full">
+      <div className="shrink-0">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {t("home.branch.title", "Current branch")} · {t("home.branch.preview", "Preview data")}
+        </p>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <h2 className="text-base font-semibold">{branchName}</h2>
+          <span className={`rounded-full bg-current/10 px-2 py-0.5 text-[10px] font-semibold ${crowdTone}`}>
+            {t(`home.branch.level.${crowdLevel}`, crowdLevel)}
+          </span>
+          <span className="ml-auto flex items-center gap-1 text-xs tabular-nums text-muted-foreground" title={t("home.branch.crowd", "Crowd level")}>
+            <UsersRound size={13} aria-hidden="true" />{occupancy}/{capacity}
+            <strong className="ml-1 text-base text-foreground">{percent}%</strong>
+          </span>
         </div>
-
-        <div className="mt-4 rounded-xl border border-border/60 bg-background/35 px-4 py-3">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><UsersRound size={14} aria-hidden="true" />{t("home.branch.crowd", "Crowd level")}</p>
-              <p className={`mt-1 text-lg font-semibold ${crowdTone}`}>{t(`home.branch.level.${crowdLevel}`, crowdLevel)}</p>
-            </div>
-            <p className="text-right text-2xl font-semibold tabular-nums">{percent}%<span className="ml-1 block text-xs font-normal text-muted-foreground sm:inline">{t("home.branch.capacity", "capacity")}</span></p>
-          </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={occupancy} aria-valuemin={0} aria-valuemax={capacity} aria-label={t("home.branch.occupancy", "People at branch")}>
-            <div className={`h-full rounded-full ${crowdBar}`} style={{ width: `${percent}%` }} />
-          </div>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            <span>{occupancy}/{capacity} {t("home.branch.people", "people")}</span>
-            <span className="flex items-center gap-1"><Clock3 size={12} aria-hidden="true" />{t("home.branch.updated", "Updated")} 17:30 · {t("home.branch.lastCheckIn", "Last check-in")} 17:24</span>
-          </div>
+        <div className="h-[72px] w-full text-[10px]" aria-label={t("home.branch.hourly", "Hourly crowd trend")}>
+          <AreaChart responsive width="100%" height="100%" data={crowdHistory} margin={{ top: 5, right: 16, bottom: 0, left: 16 }}>
+            <defs>
+              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.48} />
+                <stop offset="100%" stopColor="var(--primary)" stopOpacity={0.03} />
+              </linearGradient>
+            </defs>
+            <XAxis dataKey="hour" axisLine={false} tickLine={false} height={18} minTickGap={8} tick={{ fill: "var(--muted-foreground)" }} />
+            <YAxis hide domain={[0, capacity]} />
+            <Tooltip cursor={{ stroke: "var(--primary)", strokeDasharray: "3 3" }}
+              contentStyle={{ background: "var(--card)", borderRadius: 8, border: "none", color: "var(--foreground)" }}
+              formatter={(value, name, item) => item.dataKey === "forecast" && item.payload.count != null ? null : [`${value}/${capacity}`, name]} />
+            <Area dataKey="count" name={t("home.branch.people", "people")} type="monotone" stroke="var(--primary)" strokeWidth={2}
+              fill={`url(#${gradientId})`} fillOpacity={1} isAnimationActive={false} />
+            <Area dataKey="forecast" name={forecastLabel} type="monotone" stroke="var(--primary)" strokeWidth={2}
+              strokeDasharray="4 4" fill={`url(#${gradientId})`} fillOpacity={0.35} isAnimationActive={false} />
+            {minute > 0 && <ReferenceLine x={clock.format(minute)} stroke="var(--foreground)" strokeOpacity={0.8} />}
+          </AreaChart>
         </div>
-
-        <div className="mt-4">
-          <div className="mb-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>{t("home.branch.hourly", "Hourly crowd trend")}</span>
-            <span>12:00–17:30</span>
-          </div>
-          <div className="grid grid-cols-6 gap-2" aria-label={t("home.branch.hourly", "Hourly crowd trend")}>
-            {crowdHistory.map(({ hour, count }) => (
-              <div key={hour} className="text-center" title={`${hour}:00 · ${count}/${capacity}`}>
-                <div className="flex h-9 items-end overflow-hidden rounded-sm bg-muted/70">
-                  <div className={`w-full rounded-sm ${hour === "17" ? "bg-primary" : "bg-primary/35"}`} style={{ height: `${(count / capacity) * 100}%` }} />
-                </div>
-                <span className="mt-1 block text-[10px] tabular-nums text-muted-foreground">{hour}:00</span>
-              </div>
-            ))}
-          </div>
+        <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+          <span>{tr("Hiện tại", "Now", "現在")} · {minute ? clock.format(minute) : "--:--"}</span>
+          <span className="flex items-center gap-1"><span className="w-4 border-t border-dashed border-primary" />{forecastLabel} +3h</span>
         </div>
       </div>
-
-      <div className="min-h-0 flex-1 overflow-y-auto border-t border-border/70 px-5 py-4 sm:px-6">
+      <div className="min-h-0 flex-1">
         <TodayClassesCard />
       </div>
     </section>

@@ -1,5 +1,8 @@
 {
   "hero": {
+    "title": "Mục tiêu tập luyện",
+    "checkInHook": "Bắt đầu buổi tập hôm nay nhé!",
+    "goalRadar": "Chỉ số cơ thể: giá trị hiện tại, mục tiêu và tiến độ",
     "goalProgress": {
       "prefix": "Bạn đã đạt",
       "suffix": "mục tiêu"
@@ -23,6 +26,8 @@
   "analysis": {
     "title": "Tình trạng hiện tại",
     "weight": "Cân nặng",
+    "waist": "Vòng eo",
+    "smm": "SMM",
     "bmi": "BMI",
     "bodyFat": "Mỡ cơ thể",
     "weeklyChange": "tuần này",
@@ -32,6 +37,10 @@
     "title": "Chuỗi tập luyện",
     "days": "{{count}} ngày tuần này",
     "activityTitle": "Hoạt động tập luyện",
+    "current": "Chuỗi hiện tại",
+    "currentDetail": "Số ngày tập liên tiếp tính đến hôm nay",
+    "best": "Chuỗi dài nhất",
+    "bestDetail": "Số ngày tập liên tiếp nhiều nhất từ khi đăng ký",
     "activitySubtitle": "Check-in trong 12 tuần gần đây.",
     "totalDays": "Tổng ngày tập",
     "sinceJoining": "Từ khi đăng ký",
@@ -52,6 +61,14 @@
     "more": "Nhiều"
   },
   "daily": {
+    "left": "Còn thiếu {{amount}}g",
+    "over": "Vượt {{amount}}g",
+    "nutrition": "Dinh dưỡng",
+    "habits": "Thói quen",
+    "sleep": "Giấc ngủ",
+    "water": "Nước",
+    "steps": "Bước chân",
+    "mobility": "Vận động",
     "burnedEstimate": "Ước tính từ các hiệp đã ghi và cardio",
     "remaining": "còn lại",
     "minutes": "phút",
@@ -70,6 +87,16 @@
   },
   "workout": {
     "sets": "hiệp",
+    "setsDone": "Hoàn thành {{done}}/{{total}} hiệp",
+    "logSet": "Ghi hiệp",
+    "bodyweight": "Trọng lượng cơ thể",
+    "muscles": {
+      "quads": "Đùi trước",
+      "glutes": "Mông",
+      "hamstrings": "Đùi sau",
+      "calves": "Bắp chân",
+      "core": "Cơ lõi"
+    },
     "title": "Lịch tập hôm nay",
     "empty": "Hôm nay chưa có lịch tập.",
     "startWorkout": "Bắt đầu tập"

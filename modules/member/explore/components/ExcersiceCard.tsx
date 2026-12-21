@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { getThumbnail } from "@/lib/utils";
 import Image from "next/image";
 import type { Exercise } from "../type";
@@ -20,7 +21,7 @@ export function ExerciseCard({ item, onClick }: ExerciseCardProps) {
   };
 
   return (
-    <div
+    <Button variant="custom"
       onClick={() => onClick(item)}
       className={`relative rounded-2xl overflow-hidden cursor-pointer ${getSpan()}`}
     >
@@ -34,12 +35,12 @@ export function ExerciseCard({ item, onClick }: ExerciseCardProps) {
       />
 
       {/* Overlay */}
-      <div className="absolute inset-0 bg-black/20 hover:bg-black/30 transition" />
+      <span className="absolute inset-0 bg-black/20 hover:bg-black/30 transition" />
 
       {/* Info */}
-      <div className="absolute bottom-2 left-2 text-white">
-        <p className="text-sm font-semibold">{item.name}</p>
-      </div>
-    </div>
+      <span className="absolute bottom-2 left-2 text-white">
+        <span className="text-sm font-semibold">{item.name}</span>
+      </span>
+    </Button>
   );
 }

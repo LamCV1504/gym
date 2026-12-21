@@ -11,7 +11,6 @@ export type User = {
   avatar: string;
   gender?: "male" | "female";
   registeredAt?: string;
-  registeredAt?: string;
 };
 
 type AuthState = {

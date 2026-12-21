@@ -1,23 +1,17 @@
-'use client'
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { day, format } from "../schedule";
+import type { Translate } from "../hooks/use-classes";
 
-import { useState } from "react"
-
-export function ClassCalendar({
-  onChange,
-}: {
-  onChange: (date: string) => void
+export function ClassCalendar({ start, locale, tr, move }: {
+  start: number; locale: string; tr: Translate; move: (offset: number) => void;
 }) {
-  const [date, setDate] = useState("2026-04-05")
-
   return (
-    <input
-      type="date"
-      value={date}
-      onChange={(e) => {
-        setDate(e.target.value)
-        onChange(e.target.value)
-      }}
-      className="border rounded-lg px-3 py-2"
-    />
-  )
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      <Button variant="outline" size="icon" aria-label={tr("Tuần trước","Previous week","前週")} onClick={() => move(-1)}><ChevronLeft /></Button>
+      <strong className="tabular-nums">{format(start, locale, {day:"numeric",month:"short"})} – {format(start + 6 * day, locale, {day:"numeric",month:"short",year:"numeric"})}</strong>
+      <Button variant="outline" size="icon" aria-label={tr("Tuần sau","Next week","翌週")} onClick={() => move(1)}><ChevronRight /></Button>
+      <Button variant="ghost" onClick={() => move(0)}>{tr("Hôm nay","Today","今日")}</Button>
+    </div>
+  );
 }

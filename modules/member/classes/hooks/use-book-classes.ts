@@ -1,16 +1,15 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+"use client";
+
+import { useMembership } from "../../membership/use-membership";
+import type { BookingCommand } from "../booking";
 
 export function useBookClass() {
-  const qc = useQueryClient()
-
-  return useMutation({
-    mutationFn: async (classId: string) => {
-      await new Promise(r => setTimeout(r, 500))
-      return true
-    },
-
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["classes"] })
-    },
-  })
+  const { query, mutation } = useMembership();
+  async function commit(command: BookingCommand) {
+    try {
+      await mutation.mutateAsync(command);
+      return true;
+    } catch { return false; }
+  }
+  return { account:query.data, ids:Object.keys(query.data?.bookings ?? {}), enabled:!!query.data && !mutation.isPending, commit };
 }

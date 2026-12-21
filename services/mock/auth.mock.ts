@@ -54,6 +54,8 @@ const mockUsers: Array<MockLoginResponse & { password: string }> = [
   },
 ];
 
+export const isDemoPhone=(phone:string)=>mockUsers.some(account=>account.user.phone===phone);
+
 export async function loginMockService(
   data: LoginFormValues,
 ): Promise<MockLoginResponse> {

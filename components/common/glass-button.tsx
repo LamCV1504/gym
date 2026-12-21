@@ -1,4 +1,4 @@
-import { Button } from "@base-ui/react";
+import { Button } from "@/components/ui/button";
 
 export function ActionButton({
   icon,
@@ -8,7 +8,7 @@ export function ActionButton({
   badge?: boolean;
 }) {
   return (
-    <Button
+    <Button variant="custom"
       className="relative w-10 h-10 flex items-center justify-center 
       rounded-2xl overflow-hidden
       bg-card text-card-foreground backdrop-blur-2xl

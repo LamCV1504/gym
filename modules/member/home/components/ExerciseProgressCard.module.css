@@ -1,0 +1,34 @@
+.card {
+  --exercise-surface: #f0f1f4;
+  --exercise-reflection: var(--metal-edge, #ffffffb3);
+  --exercise-legs: #007e70;
+  --exercise-core: #996b00;
+
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: linear-gradient(150deg, var(--exercise-reflection), transparent 60%),
+    var(--exercise-surface);
+}
+
+:global(.dark) .card {
+  --exercise-surface: #1c1d22;
+  --exercise-reflection: var(--metal-edge, #ffffff14);
+  --exercise-legs: #2dd4bf;
+  --exercise-core: #eab308;
+}
+
+.card[data-active="true"] {
+  border-color: color-mix(in oklab, var(--primary) 60%, transparent);
+  box-shadow: inset 0 1px 0 var(--exercise-reflection);
+}
+
+.muscle {
+  --muscle-tone: var(--exercise-legs);
+
+  color: var(--muscle-tone);
+  background: color-mix(in oklab, var(--muscle-tone) 11%, transparent);
+}
+
+.muscle[data-family="core"] {
+  --muscle-tone: var(--exercise-core);
+}

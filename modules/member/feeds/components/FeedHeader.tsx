@@ -1,22 +1,22 @@
+import { Card } from "@/components/ui/card";
+import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 export function FeedHeader() {
   return (
-    <div className="bg-card text-card-foreground p-4 rounded-xl shadow">
+    <Card className="block bg-card text-card-foreground p-4 rounded-xl shadow">
       <div className="flex gap-3 items-center">
-        <img
-          src="/avatar.jpg"
-          className="w-10 h-10 rounded-full"
-        />
+        <Avatar src="/avatar1.jpg" name="Me" />
 
-        <button className="flex-1 text-left bg-muted px-4 py-2 rounded-full text-muted-foreground">
-          What's on your mind?
-        </button>
+        <Button variant="custom" className="flex-1 text-left bg-muted px-4 py-2 rounded-full text-muted-foreground">
+          What&apos;s on your mind?
+        </Button>
       </div>
 
       <div className="flex justify-between mt-3 text-sm">
-        <button className="flex-1">📹 Live</button>
-        <button className="flex-1">🖼 Photo</button>
-        <button className="flex-1">😊 Feeling</button>
+        <Button variant="custom" className="flex-1">📹 Live</Button>
+        <Button variant="custom" className="flex-1">🖼 Photo</Button>
+        <Button variant="custom" className="flex-1">😊 Feeling</Button>
       </div>
-    </div>
+    </Card>
   );
 }

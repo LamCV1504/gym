@@ -1,4 +1,5 @@
-import { Surface } from "./surface";
+import { Card } from "@/components/ui/card";
+
 
 export function GradientCard({
   children,
@@ -8,8 +9,8 @@ export function GradientCard({
   className?: string;
 }) {
   return (
-    <Surface variant="soft" className={`p-4 ${className}`}>
+    <Card className={`block bg-secondary text-secondary-foreground p-4 ${className ?? ""}`}>
       {children}
-    </Surface>
+    </Card>
   );
 }

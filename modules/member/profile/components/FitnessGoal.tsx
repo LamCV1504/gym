@@ -1,4 +1,6 @@
 "use client";
+import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -76,17 +78,7 @@ export function FitnessGoals() {
                   Progress: {profile.weight} → {profile.targetWeight}
                 </p>
 
-                <div className="w-full bg-muted h-2 rounded">
-                  <div
-                    className="bg-primary h-2 rounded"
-                    style={{
-                      width: `${Math.min(
-                        (profile.weight / profile.targetWeight) * 100,
-                        100,
-                      )}%`,
-                    }}
-                  />
-                </div>
+                <Progress aria-label="Goal" value={Math.min((profile.weight / profile.targetWeight) * 100, 100)} />
               </div>
             )}
           </>
@@ -101,7 +93,7 @@ export function FitnessGoals() {
                 { label: "💪 Gain", value: "gain_muscle" },
                 { label: "⚖️ Maintain", value: "maintain" },
               ].map((g) => (
-                <button
+                <Button variant="custom"
                   key={g.value}
                   onClick={() =>
                     setForm({ ...form, goal: g.value as FitnessGoal })
@@ -111,12 +103,12 @@ export function FitnessGoals() {
                   }`}
                 >
                   {g.label}
-                </button>
+                </Button>
               ))}
             </div>
 
             {/* Target weight */}
-            <input
+            <Input
               type="number"
               className="w-full border rounded-lg p-2"
               placeholder="Target weight (kg)"
@@ -141,7 +133,7 @@ export function FitnessGoals() {
                 key={index}
                 className="aspect-square rounded-lg overflow-hidden border"
               >
-                <img src={src} className="w-full h-full object-cover" />
+                <img alt="InBody" src={src} className="w-full h-full object-cover" />
               </div>
             ),
           )}

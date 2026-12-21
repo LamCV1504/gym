@@ -1,19 +1,16 @@
-'use client'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
+import { branches } from "../../schedule";
+import type { Translate } from "../../hooks/use-classes";
 
-import { useClasses } from "../../hooks/use-classes"
-import { ClassCard } from "./category-card"
-
-
-export function ClassList({ date }: { date: string }) {
-  const { data, isLoading } = useClasses(date)
-
-  if (isLoading) return <div>Loading...</div>
-
+export function BranchFilter({ value, change, tr }: { value: string; change: (branch: string) => void; tr: Translate }) {
+  const all = tr("Tất cả chi nhánh","All locations","全店舗");
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {data?.map((item) => (
-        <ClassCard key={item.id} item={item} />
-      ))}
-    </div>
-  )
+    <Select value={value} onValueChange={v => change(v ?? "all")}>
+      <SelectTrigger aria-label={all}><SelectValue>{value === "all" ? all : value}</SelectValue></SelectTrigger>
+      <SelectContent>
+        <SelectItem value="all">{all}</SelectItem>
+        {branches.map(branch => <SelectItem key={branch} value={branch}>{branch}</SelectItem>)}
+      </SelectContent>
+    </Select>
+  );
 }

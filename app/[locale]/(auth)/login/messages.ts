@@ -1,8 +1,9 @@
 export const messages = {
   "en": {
+    "sessionError": "Could not save your session. Allow cookies and site storage, then try again.",
     "heading": "Welcome Back",
     "subtitle": "Login to continue your journey",
-    "identifier": "Username or Email",
+    "identifier": "Phone number or username",
     "password": "Password",
     "show": "Show password",
     "hide": "Hide password",
@@ -23,15 +24,16 @@ export const messages = {
     "googleUnavailable": "Google sign-in is not configured.",
     "invalidEmail": "Enter a valid email address.",
     "recovery": "Password recovery",
-    "recoveryInfo": "Visit your branch’s front desk for help recovering your account.",
-    "registerInfo": "Register at your preferred branch to start your membership.",
+    "recoveryInfo": "Enter your saved recovery code. If lost, contact your branch.",
+    "registerInfo": "Create an account using your phone number.",
     "branches": "Find a branch",
     "back": "Back to login"
   },
   "vi": {
+    "sessionError": "Không lưu được phiên đăng nhập. Hãy cho phép cookie và lưu trữ dữ liệu trang web rồi thử lại.",
     "heading": "Chào mừng trở lại",
     "subtitle": "Đăng nhập để tiếp tục hành trình của bạn",
-    "identifier": "Tên đăng nhập hoặc email",
+    "identifier": "Số điện thoại hoặc tên đăng nhập",
     "password": "Mật khẩu",
     "show": "Hiện mật khẩu",
     "hide": "Ẩn mật khẩu",
@@ -52,15 +54,16 @@ export const messages = {
     "googleUnavailable": "Chưa cấu hình đăng nhập bằng Google.",
     "invalidEmail": "Nhập địa chỉ email hợp lệ.",
     "recovery": "Khôi phục mật khẩu",
-    "recoveryInfo": "Vui lòng đến quầy lễ tân tại chi nhánh để được hỗ trợ khôi phục tài khoản.",
-    "registerInfo": "Đăng ký tại chi nhánh bạn chọn để bắt đầu tập luyện.",
+    "recoveryInfo": "Nhập mã khôi phục đã lưu. Nếu mất mã, hãy liên hệ lễ tân tại chi nhánh.",
+    "registerInfo": "Tạo tài khoản bằng số điện thoại của bạn.",
     "branches": "Tìm chi nhánh",
     "back": "Quay lại đăng nhập"
   },
   "ja": {
+    "sessionError": "ログイン状態を保存できません。Cookieとサイトデータの保存を許可して再度お試しください。",
     "heading": "おかえりなさい",
     "subtitle": "ログインしてトレーニングを続けましょう",
-    "identifier": "ユーザー名またはメールアドレス",
+    "identifier": "電話番号またはユーザー名",
     "password": "パスワード",
     "show": "パスワードを表示",
     "hide": "パスワードを隠す",
@@ -81,8 +84,8 @@ export const messages = {
     "googleUnavailable": "Google ログインは設定されていません。",
     "invalidEmail": "有効なメールアドレスを入力してください。",
     "recovery": "パスワードの再設定",
-    "recoveryInfo": "アカウントの復旧については店舗の受付にご相談ください。",
-    "registerInfo": "ご希望の店舗の受付で入会手続きを行えます。",
+    "recoveryInfo": "復旧コードを入力してください。紛失した場合は受付にご相談ください。",
+    "registerInfo": "電話番号でアカウントを作成します。",
     "branches": "店舗を探す",
     "back": "ログインに戻る"
   }

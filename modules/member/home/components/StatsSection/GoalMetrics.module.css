@@ -1,0 +1,99 @@
+.metric {
+  padding-right: min(5cqw, 24px);
+  --tip: color-mix(in oklab, var(--primary) 32%, white);
+  --halo: color-mix(in oklab, var(--primary) 45%, transparent);
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  margin-top: 5px;
+  min-height: clamp(4.75rem, 10dvh, 9rem);
+  width: clamp(9px, 1.7cqw, 13px);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+}
+
+.value {
+  position: absolute;
+  left: calc(100% + 5px);
+  transform: translateY(50%);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 75%);
+  font-size: clamp(10px, 1.8cqw, 11px);
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fill {
+  position: absolute;
+  inset: auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(to top,
+    color-mix(in oklab, var(--primary) 55%, black),
+    var(--primary) 48%, var(--tip) 96%);
+  box-shadow: 0 0 14px -4px var(--halo);
+  transform-origin: bottom;
+}
+
+.fill::before,
+.fill::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+}
+
+.metric:is(:hover, :focus-visible) {
+  color: var(--tip);
+}
+
+.metric:is(:hover, :focus-visible) .fill {
+  transform: scaleX(1.22);
+  filter: brightness(1.15) drop-shadow(0 0 6px var(--halo));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fill {
+    transition: transform 200ms ease, filter 200ms ease;
+    animation: rise 850ms cubic-bezier(.2,.75,.25,1) backwards;
+    animation-delay: inherit;
+  }
+
+  .value {
+    animation: follow 850ms cubic-bezier(.2,.75,.25,1) backwards;
+    animation-delay: inherit;
+  }
+
+  .fill::before {
+    inset: 1px 1px auto;
+    height: 5px;
+    box-shadow: 0 0 8px var(--tip), 0 0 16px var(--halo);
+    animation: flash 1.6s ease-out both;
+    animation-delay: inherit;
+  }
+
+  .fill::after {
+    inset: 0;
+    background: linear-gradient(0deg, transparent 35%, rgb(255 255 255 / 72%) 50%, transparent 65%) 0 100% / 100% 300%;
+    animation: sweep 1.6s ease-in-out both;
+    animation-delay: inherit;
+  }
+}
+
+@keyframes rise {
+  from { transform: scaleY(0); }
+}
+
+@keyframes sweep {
+  0%, 35% { background-position-y: 100%; }
+  100% { background-position-y: 0%; }
+}
+
+@keyframes follow {
+  from { bottom: 0; opacity: 0; }
+}
+
+@keyframes flash {
+  0%, 50%, 100% { opacity: 0; }
+  85% { opacity: 1; }
+}

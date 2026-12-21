@@ -3,17 +3,25 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useAppStore } from "@/stores/app-store";
+
 import { useAuthStore } from "@/stores/auth-store";
 import { useProfileStore } from "@/modules/member/profile/hooks/useProfile";
-import { BodyStatsCard } from "./StatsSection/StatsOverview";
+import { GoalMetrics } from "./StatsSection/StatsOverview";
+import { GymCheckIn } from "../../classes/components/check-in";
 
+import Link from "next/link";
+import {useJournal} from "../../workout/use-journal";
+import {goalStats} from "../../workout/tracking";
 export default function Hero() {
-  const { goal, currentProgress, message } = useAppStore();
+
+  const {data,today,locale,tr}=useJournal(true);
+  const stats=data&&goalStats(data,today);
+  const goal=data?.goal?.name??tr("Thiết lập mục tiêu","Set your goal","目標を設定");
+  const currentProgress=stats?.progress??0;
   const accountGender = useAuthStore((state) => state.user?.gender);
   const profileGender = useProfileStore((state) => state.profile?.gender);
   const [displayPercent, setDisplayPercent] = useState(0);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   useEffect(() => {
     let frame: number;
@@ -36,44 +44,51 @@ export default function Hero() {
   const motivationKey = currentProgress >= 80 ? "highProgress" : currentProgress >= 40 ? "onTrack" : "needsAttention";
   const gender = (accountGender ?? profileGender)?.trim().toLowerCase();
   const heroImage = gender === "male" || gender === "nam"
-    ? "/member-hero-male.png"
+    ? "/hero-obsidian-male.png"
     : gender === "female" || gender === "nữ" || gender === "nu"
-      ? "/member-hero-female.png"
+      ? "/hero-obsidian-female.png"
       : "/member-hero-reference.png";
 
   return (
     <section
-      aria-label={t("home.hero.goalProgress.prefix", "Goal progress")}
-      className="relative isolate flex h-full w-full min-w-0 overflow-hidden rounded-2xl border border-primary/4 bg-[#08090b]/65 text-white shadow-[0_20px_60px_rgba(0,0,0,0.1)] backdrop-blur-4xl"
+      data-home-highlight
+      aria-label={t("home.hero.title")}
+      className="@container relative isolate flex w-full min-w-0 rounded-2xl bg-[#08090b]/45 text-white backdrop-blur-xl backdrop-saturate-150 dark:bg-white/4 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_16px_40px_rgb(0_0_0/0.14)]"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-10 w-px bg-gradient-to-b from-primary via-primary/60 to-transparent opacity-80 blur-sm" />
-      <div aria-hidden="true" className="pointer-events-none absolute -left-10 top-0 h-full w-32 bg-[radial-gradient(circle_at_left,color-mix(in_oklab,var(--primary)_10%,transparent),transparent_70%)] blur-xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 -right-[10%] w-[110%] opacity-70 sm:-right-[6%] sm:w-[90%] sm:opacity-80">
+      <div aria-hidden="true" className="home-goal-glow pointer-events-none absolute inset-0 rounded-[inherit] [mask-image:linear-gradient(to_right,black_20%,transparent_80%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-[4.75rem] bottom-0 overflow-hidden rounded-b-[inherit]">
         <Image
           src={heroImage}
           alt=""
           fill
-          sizes="(max-width: 640px) 110vw, (max-width: 1280px) 90vw, 55vw"
-          className="object-cover object-[75%_top] sm:object-right-top"
-          priority
+          sizes="(max-width: 1280px) 100vw, 55vw"
+          className={heroImage === "/member-hero-reference.png"
+            ? "origin-top-right scale-110 object-contain object-right-top mix-blend-screen [mask-image:linear-gradient(to_bottom,transparent,black_12%)]"
+            : "origin-top-right scale-[1.24] object-contain object-right-top"}
+          preload
           unoptimized
         />
       </div>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[47%] bg-black/10 backdrop-blur-[6px] [mask-image:linear-gradient(to_right,black_0%,black_45%,transparent_100%)] sm:w-[59%]" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/50 via-black/15 to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] bg-black/20 backdrop-blur-md [mask-image:linear-gradient(to_right,black_25%,transparent_60%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] bg-linear-to-t from-black/25 to-transparent to-28%" />
 
-      <div className="relative z-10 flex w-full flex-col justify-between gap-3 p-5 sm:p-6">
-        <div className="max-w-[85%] sm:max-w-[78%]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/65">Your fitness goal</p>
-          <p className="mt-2 whitespace-nowrap text-[clamp(1.125rem,2.5vw,2rem)] font-semibold uppercase leading-tight text-white">{goal}</p>
-          <p className="mt-1 text-6xl font-bold leading-none tracking-tight text-primary sm:text-7xl">{displayPercent}%</p>
-          <p className="mt-2 max-w-sm text-xs leading-relaxed text-white/75 sm:text-sm">
-            {t(`home.hero.motivations.${motivationKey}.0`, message)}
-          </p>
+      <div className="relative z-10 flex w-full flex-col justify-between gap-2 px-4 py-3 sm:px-5">
+        <div className="space-y-1">
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75"><Link href={"/"+locale+"/workout?tab=overview"}>{t("home.hero.title")}</Link></h2>
+          <div className="flex w-full items-center gap-[2cqw] whitespace-nowrap">
+            <span className="shrink-0 text-[clamp(1.5rem,8cqw,2.5rem)] leading-none font-bold tracking-tight text-primary tabular-nums">
+              {stats?new Intl.NumberFormat(i18n.language, { style: "percent" }).format(displayPercent / 100):"—"}
+            </span>
+            <p title={goal} className="min-w-0 flex-1 truncate text-[clamp(0.75rem,4.6cqw,1.375rem)] font-semibold tracking-tight drop-shadow-md">{goal}</p>
+          </div>
         </div>
-
-        <div className="w-full max-w-[375px] sm:max-w-[60%]">
-          <BodyStatsCard />
+        {stats?<GoalMetrics stats={stats}/>:<Link href={"/"+locale+"/workout?tab=overview"}>Goals &amp; Phases →</Link>}
+        <div className="flex items-center gap-2 whitespace-nowrap @min-[30rem]:gap-3">
+          <p className="min-w-0 truncate text-sm font-normal text-white/70">
+            {stats&&t(`home.hero.motivations.${motivationKey}.0`)}
+            {stats?<span className="ml-1 hidden @min-[36rem]:inline">{t("home.hero.checkInHook")}</span>:t("home.hero.checkInHook")}
+          </p>
+          <GymCheckIn />
         </div>
       </div>
     </section>

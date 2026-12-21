@@ -10,6 +10,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        custom: "border-0 whitespace-normal",
         default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
         gradient: `
     bg-linear-to-r from-primary to-primary/85
@@ -67,7 +68,9 @@ function Button({
     <ButtonPrimitive
       data-slot="button"
       className={cn(
-        buttonVariants({ variant, size }),
+        variant === "custom"
+          ? "outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+          : buttonVariants({ variant, size }),
         "cursor-pointer disabled:cursor-not-allowed",
         className,
       )}

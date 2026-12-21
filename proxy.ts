@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import {sessionUser} from "./lib/member-session";
 
 import { defaultLocale, locales } from "./i18n/types";
 
@@ -34,7 +35,9 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const token = req.cookies.get("accessToken");
+  const cookie=req.cookies.get("accessToken")?.value;
+  const token=sessionUser(cookie);
+  if(cookie&&!token)req.cookies.delete("accessToken");
 
   const locale = getLocale(pathname);
 
@@ -73,7 +76,7 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(new URL(`/${locale}/home`, req.url));
   }
 
-  return NextResponse.next();
+  return NextResponse.next({request:{headers:req.headers}});
 }
 
 export const config = {

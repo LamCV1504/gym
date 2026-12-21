@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { getThumbnail } from "@/lib/utils";
 import { exercises } from "../data/mockData";
@@ -19,9 +20,9 @@ export function SuggestedList({ current, onSelect }: SuggestedListProps) {
     <div>
       <h3 className="font-semibold mb-2">Suggested</h3>
       {suggested.map((e) => (
-        <div
+        <Button variant="custom"
           key={e.id}
-          className="mb-3 cursor-pointer"
+          className="block w-full text-left mb-3 cursor-pointer"
           onClick={() => onSelect(e)}
         >
           <Image
@@ -32,8 +33,8 @@ export function SuggestedList({ current, onSelect }: SuggestedListProps) {
             unoptimized
             className="w-full rounded-lg"
           />
-          <p className="text-sm font-medium mt-1">{e.name}</p>
-        </div>
+          <span className="text-sm font-medium mt-1">{e.name}</span>
+        </Button>
       ))}
     </div>
   );

@@ -1,9 +1,10 @@
 "use client";
+import { Button } from "@/components/ui/button";
 
 import { Dumbbell, Flame, HeartPulse, Utensils } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { allCheckIns, previewTodayKey } from "./StatsSection/streak-mock";
-import { dailyMacroTargets, mealLogs } from "./nutrition-mock";
+import { dailyMacroTargets, dailyNutrition } from "./nutrition-mock";
 
 type DailySummaryProps = {
   completedSets: number;
@@ -15,18 +16,7 @@ type DailySummaryProps = {
 export function DailySummary({ completedSets, totalSets, cardioMinutes, onCardioMinutesChange }: DailySummaryProps) {
   const { t, i18n } = useTranslation();
   const format = new Intl.NumberFormat(i18n.language);
-  const macros = mealLogs
-    .filter((meal) => meal.date === previewTodayKey)
-    .reduce(
-      (total, meal) => ({
-        protein: total.protein + meal.protein,
-        carbs: total.carbs + meal.carbs,
-        fat: total.fat + meal.fat,
-      }),
-      { protein: 0, carbs: 0, fat: 0 },
-    );
-  const caloriesIn = macros.protein * 4 + macros.carbs * 4 + macros.fat * 9;
-  const calorieTarget = dailyMacroTargets.protein * 4 + dailyMacroTargets.carbs * 4 + dailyMacroTargets.fat * 9;
+  const { macros, caloriesIn, calorieTarget } = dailyNutrition(previewTodayKey);
   const todayActivities = allCheckIns.find((checkIn) => checkIn.date === previewTodayKey)?.activities ?? [];
   const strengthBudget = todayActivities
     .filter((activity) => activity.type === "strength")
@@ -60,9 +50,9 @@ export function DailySummary({ completedSets, totalSets, cardioMinutes, onCardio
         <span className="flex items-center gap-1"><Dumbbell size={13} aria-hidden="true" />{t("home.streak.strength", "Strength")} {format.format(strengthCalories)} kcal</span>
         <span className="flex items-center gap-1"><HeartPulse size={13} aria-hidden="true" />{t("home.streak.cardio", "Cardio")} {format.format(cardioCalories)} kcal</span>
         <div className="flex items-center gap-1 rounded-full border border-border/70 px-1 py-0.5">
-          <button type="button" onClick={() => onCardioMinutesChange(Math.max(0, cardioMinutes - 5))} disabled={cardioMinutes === 0} aria-label={t("home.daily.lessCardio", "Subtract 5 cardio minutes")} className="flex size-5 items-center justify-center rounded-full text-sm hover:bg-muted disabled:opacity-40">−</button>
+          <Button variant="custom" type="button" onClick={() => onCardioMinutesChange(Math.max(0, cardioMinutes - 5))} disabled={cardioMinutes === 0} aria-label={t("home.daily.lessCardio", "Subtract 5 cardio minutes")} className="flex size-5 items-center justify-center rounded-full text-sm hover:bg-muted disabled:opacity-40">−</Button>
           <span className="min-w-12 text-center tabular-nums">{cardioMinutes} {t("home.daily.minutes", "min")}</span>
-          <button type="button" onClick={() => onCardioMinutesChange(cardioMinutes + 5)} aria-label={t("home.daily.moreCardio", "Add 5 cardio minutes")} className="flex size-5 items-center justify-center rounded-full text-sm hover:bg-muted">+</button>
+          <Button variant="custom" type="button" onClick={() => onCardioMinutesChange(cardioMinutes + 5)} aria-label={t("home.daily.moreCardio", "Add 5 cardio minutes")} className="flex size-5 items-center justify-center rounded-full text-sm hover:bg-muted">+</Button>
         </div>
       </div>
 

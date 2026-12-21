@@ -1,19 +1,23 @@
+import { Card } from "@/components/ui/card";
+import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 export function CreatePost() {
   return (
-    <div className="bg-card text-card-foreground p-4 rounded-xl shadow">
+    <Card className="block bg-card text-card-foreground p-4 rounded-xl shadow">
       <div className="flex gap-2">
-        <img src="/avatar1.jpg" className="w-10 h-10 rounded-full" />
-        <input
+        <Avatar src="/avatar1.jpg" name="Me" />
+        <Input
           className="flex-1 bg-muted rounded-full px-4"
           placeholder="Bạn đang nghĩ gì?"
         />
       </div>
 
       <div className="flex justify-between mt-3">
-        <button>📷 Image</button>
-        <button>🎥 Video</button>
-        <button>😊 Feeling</button>
+        <Button variant="custom">📷 Image</Button>
+        <Button variant="custom">🎥 Video</Button>
+        <Button variant="custom">😊 Feeling</Button>
       </div>
-    </div>
+    </Card>
   );
 }

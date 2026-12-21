@@ -1,37 +1,27 @@
-export type GymClass = {
-  id: string
-  name: string
-  trainer: string
-  time: string
-  capacity: number
-  booked: number
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import { useAuthStore } from "@/stores/auth-store";
+
+export function useClasses() {
+  const { locale } = useParams<{ locale: string }>();
+  const user = useAuthStore(s => s.user);
+  const key = user?.role === "member" ? "faliz:classes:v1:" + user.id : "";
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const first = setTimeout(tick, 0);
+    const timer = setInterval(tick, 15000);
+    window.addEventListener("focus", tick);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+      window.removeEventListener("focus", tick);
+    };
+  }, []);
+  const tr = (vi: string, en: string, ja: string) => locale === "vi" ? vi : locale === "ja" ? ja : en;
+  return { now, locale, tr, key };
 }
 
-import { useQuery } from "@tanstack/react-query"
-
-export function useClasses(date: string) {
-  return useQuery({
-    queryKey: ["classes", date],
-    queryFn: async () => {
-      // mock API
-      return [
-        {
-          id: "1",
-          name: "Yoga",
-          trainer: "Chou Chou",
-          time: "08:00",
-          capacity: 10,
-          booked: 6,
-        },
-        {
-          id: "2",
-          name: "HIIT",
-          trainer: "Chou Chou",
-          time: "10:00",
-          capacity: 12,
-          booked: 12,
-        },
-      ]
-    },
-  })
-}
+export type Translate = ReturnType<typeof useClasses>["tr"];

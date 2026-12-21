@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 type BadgeVariant = "default" | "success" | "warning" | "danger";
@@ -17,8 +18,8 @@ export function GradientBadge({
   };
 
   return (
-    <span className={cn("px-2 py-0.5 rounded-full text-xs", variants[variant])}>
+    <Badge variant="secondary" className={cn("px-2 py-0.5 rounded-full text-xs", variants[variant])}>
       {children}
-    </span>
+    </Badge>
   );
 }

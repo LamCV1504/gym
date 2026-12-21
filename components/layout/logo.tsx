@@ -39,15 +39,15 @@ export function LogoLiquid({ collapsed = false }: { collapsed?: boolean }) {
 
       <motion.rect
         y="10"
-        x="48"
+        x="0"
         width="50"
-        rx="18"
+        rx="7"
+        style={{ originX: 0 }}
         height="14"
         fill="url(#falizGradient)"
         animate={{
           x: collapsed ? 34 : 48,
-          width: collapsed ? 42 : 50,
-          rx: collapsed ? 10 : 18,
+          scaleX: collapsed ? 42 / 50 : 1,
         }}
         transition={{
           type: "spring",
@@ -58,15 +58,15 @@ export function LogoLiquid({ collapsed = false }: { collapsed?: boolean }) {
 
       <motion.rect
         y="46"
-        x="42"
+        x="0"
         width="38"
-        rx="18"
+        rx="7"
+        style={{ originX: 0 }}
         height="14"
         fill="url(#falizGradient)"
         animate={{
           x: collapsed ? 34 : 42,
-          width: collapsed ? 30 : 38,
-          rx: collapsed ? 10 : 18,
+          scaleX: collapsed ? 30 / 38 : 1,
         }}
         transition={{
           type: "spring",
