@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "sonner";
 import {useTheme} from "@/theme/use-theme";
 import {useLocaleSwitcher} from "@/i18n/use-locale-switcher";
 import {useAuthStore} from "@/stores/auth-store";
@@ -16,7 +17,7 @@ export function usePreferences(){
     if(id?.startsWith("member-")){
       const res=await saveProfile(id,body).catch(()=>null);
       if(!res?.ok){
-        alert(currentLocale==="vi"?"Không lưu được cài đặt. Vui lòng thử lại.":currentLocale==="ja"?"設定を保存できませんでした。":"Could not save settings. Please retry.");
+        toast.error(currentLocale==="vi"?"Không lưu được cài đặt. Vui lòng thử lại.":currentLocale==="ja"?"設定を保存できませんでした。":"Could not save settings. Please retry.");
         return;
       }
     }

@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmation } from "@/components/ui/form-feedback";
 
 import { services, type ScheduleCommand } from "@/modules/member/classes/manage";
 import { branches, hour, type Session } from "@/modules/member/classes/schedule";
@@ -6,6 +7,8 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
+import { TimePicker } from "@/components/ui/date-time-picker";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { membershipApi } from "@/modules/member/membership/api";
@@ -15,6 +18,7 @@ import { day, format, midnight, sessions, timeRange } from "@/modules/member/cla
 import { lookup } from "@/modules/member/classes/booking";
 
 export function TrainerHome() {
+  const ask = useConfirmation();
   const { tr, now, locale } = useClasses();
   const [editing,edit] = useState<Session | "new" | null>(null);
   const [service,setService] = useState(services[0]);
@@ -64,16 +68,22 @@ export function TrainerHome() {
       }}>
         <strong className="sm:col-span-2">{stamp(date)} · 60 min · GMT+7</strong>
         <label>{tr("Dịch vụ","Service","サービス")}
-          <select className="block h-10 w-full rounded-lg border bg-background px-3" disabled={locked} value={service} onChange={e=>setService(e.target.value)}>
-            {services.map(v=><option key={v}>{v}</option>)}
-          </select>
+          <Select disabled={locked} value={service} onValueChange={v=>{if(v) setService(v)}}>
+            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {services.map(v=><SelectItem key={v} value={v}>{v}</SelectItem>)}
+            </SelectContent>
+          </Select>
         </label>
         <label>{tr("Chi nhánh","Branch","店舗")}
-          <select className="block h-10 w-full rounded-lg border bg-background px-3" disabled={locked} name="branch" defaultValue={current?.branch}>
-            {branches.map(v=><option key={v}>{v}</option>)}
-          </select>
+          <Select disabled={locked} name="branch" defaultValue={current?.branch ?? branches[0]}>
+            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {branches.map(v=><SelectItem key={v} value={v}>{v}</SelectItem>)}
+            </SelectContent>
+          </Select>
         </label>
-        <label>{tr("Giờ bắt đầu","Start","開始")}<Input name="time" type="time" required max="23:00" disabled={locked} defaultValue={current ? timeRange(current).slice(0,5) : "09:00"}/></label>
+        <label>{tr("Giờ bắt đầu","Start","開始")}<TimePicker name="time" max="23:00" disabled={locked} defaultValue={current ? timeRange(current).slice(0,5) : "09:00"}/></label>
         <label>{tr("Sức chứa","Capacity","定員")}<Input key={service} name="capacity" type="number" required min={1} disabled={service==="PT 1:1"} defaultValue={service==="PT 1:1"?1:current?.remaining || 6}/></label>
         {locked && <p className="sm:col-span-2">{tr("Đã có đăng ký, chỉ sửa sức chứa.","Reserved: capacity only.","予約済み：定員のみ変更可能")}</p>}
         <Button type="submit" disabled={save.isPending}>{tr("Lưu lịch","Save","保存")}</Button>
@@ -95,8 +105,8 @@ export function TrainerHome() {
           <span>{Number(!!a.bookings[target])}/{item.remaining} · {tr("Đã đặt","Booked","予約済み")}</span>
           {now < item.start && !present && !editing && <>
             <Button variant="outline" onClick={()=>{edit(item);setService(item.service);}}>{tr("Sửa","Edit","編集")}</Button>
-            <Button variant="destructive" disabled={save.isPending} onClick={()=>{
-              if(confirm(item.name+" · "+timeRange(item)+" — "+tr("Hủy cả buổi và hoàn lượt?","Cancel session and release credit?","中止して返却しますか？"))) save.mutate({schedule:"cancel",target});
+            <Button variant="destructive" disabled={save.isPending} onClick={async ()=>{
+              if(await ask(item.name+" · "+timeRange(item)+" — "+tr("Hủy cả buổi và hoàn lượt?","Cancel session and release credit?","中止して返却しますか？"))) save.mutate({schedule:"cancel",target});
             }}>{tr("Hủy buổi","Cancel session","中止")}</Button>
           </>}
         </div>}
@@ -109,7 +119,7 @@ export function TrainerHome() {
               <Button variant="outline" disabled={save.isPending} onClick={()=>save.mutate({attendance:"present",target})}>{tr("Có mặt","Present","出席")}</Button>
             </>}
             {(now < item.start || now >= item.end) && <Button variant="destructive" disabled={save.isPending}
-              onClick={()=>{if (confirm(label+" · "+item.name+"?")) save.mutate({attendance:action,target});}}>{label}</Button>}
+              onClick={async ()=>{if (await ask(label+" · "+item.name+"?")) save.mutate({attendance:action,target});}}>{label}</Button>}
           </>}
         </div>}
       </Card>;

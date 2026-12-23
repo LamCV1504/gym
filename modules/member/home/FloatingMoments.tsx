@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmation } from "@/components/ui/form-feedback";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Avatar } from "@/components/ui/avatar";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
@@ -47,6 +48,7 @@ export function FloatingMoments({ hidden }: { hidden: boolean }) {
 }
 
 function Moments({ uid, name, hidden }: { uid: string; name: string; hidden: boolean }) {
+  const ask = useConfirmation();
   const { i18n } = useTranslation();
   const tr = (vi: string, en: string, ja: string) => i18n.language === "vi" ? vi : i18n.language === "ja" ? ja : en;
   const key = "faliz:moments:v1:" + uid;
@@ -160,7 +162,7 @@ function Moments({ uid, name, hidden }: { uid: string; name: string; hidden: boo
         <div className="flex justify-around">
           {[true,false].map(camera => <label key={String(camera)} className="flex gap-2 border focus-within:ring">
             {camera ? <><Camera/>{tr("Chụp ảnh","Camera","カメラ")}</> : <><Upload/>{tr("Tải ảnh","Upload","アップロード")}</>}
-            <input className="sr-only" type="file" accept="image/*" capture={camera ? "environment" : undefined} disabled={busy} onChange={async e => {
+            <Input className="sr-only" type="file" accept="image/*" capture={camera ? "environment" : undefined} disabled={busy} onChange={async e => {
               const file = e.target.files?.[0];
               if (!file) return;
               e.target.value = "";
@@ -185,8 +187,8 @@ function Moments({ uid, name, hidden }: { uid: string; name: string; hidden: boo
         </div>
         {active.author === uid ? <div className="flex gap-2">
           {picker(audience, privacy, "privacy", active.privacy)}
-          <Button variant="custom" className="text-red-500" onClick={() => {
-            if (!confirm(tr("Xóa tin này?","Delete Moment?","削除しますか？"))) return;
+          <Button variant="custom" className="text-red-500" onClick={async () => {
+            if (!await ask(tr("Xóa tin này?","Delete Moment?","削除しますか？"))) return;
             setData({...data,stories:data.stories.filter(s => s.id !== active.id)}); setView("list");
           }}>{tr("Xóa","Delete","削除")}</Button>
         </div> : <>
@@ -201,8 +203,8 @@ function Moments({ uid, name, hidden }: { uid: string; name: string; hidden: boo
             <Input name="reply" maxLength={300} placeholder={tr("Trả lời…","Reply…","返信…")} required/>
             <Button variant="custom" type="submit" aria-label={tr("Gửi","Send","送信")}><Send size={18}/></Button>
           </form>
-          <Button variant="custom" onClick={() => {
-            if (!confirm(tr("Chặn ","Block ","ブロック: ")+active.name+"?")) return;
+          <Button variant="custom" onClick={async () => {
+            if (!await ask(tr("Chặn ","Block ","ブロック: ")+active.name+"?")) return;
             setData({...data,blocked:[...data.blocked,active.author]}); setView("list");
           }}>{tr("Chặn","Block","ブロック")}</Button>
           <Button variant="custom" disabled={active.reported} onClick={() => update(active.id,{reported:true})}>{active.reported ? tr("Đã ghi nhận","Recorded locally","記録済み") : tr("Báo cáo","Report","報告")}</Button>

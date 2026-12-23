@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "sonner";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 
@@ -29,7 +30,7 @@ export function TopActions({
   async function signOut() {
     const result=await fetch("/api/session",{method:"DELETE"}).catch(()=>null);
     if(!result?.ok){
-      alert(currentLocale==="vi"?"Không thể đăng xuất. Vui lòng thử lại.":"Sign out failed. Please retry.");
+      toast.error(currentLocale==="vi"?"Không thể đăng xuất. Vui lòng thử lại.":"Sign out failed. Please retry.");
       return;
     }
     logout();

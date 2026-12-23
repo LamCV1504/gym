@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmation } from "@/components/ui/form-feedback";
 
 import { useState } from "react";
 import {Goals,EmptyArt} from "./goals";
@@ -14,6 +15,7 @@ import Link from "next/link";
 import {useJournal} from "./use-journal";
 import {Overall} from "./phase-panels";
 import {PhaseHabits} from "./phase-habits";
+import { ExercisePicker } from "./exercise-picker";
 import {Planner} from "./planner";
 import {JournalPanel,adherenceStats} from "./journal-panels";
 import {daily} from "./tracking";
@@ -23,6 +25,7 @@ import {PhaseReview} from "./phase-review";
 import {SessionSets} from "./session-sets";
 import {JournalSync} from "./journal-sync";
 import {Button} from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-time-picker";
 import {Input} from "@/components/ui/input";
 import {Card} from "@/components/ui/card";
 import {Progress} from "@/components/ui/progress";
@@ -45,7 +48,7 @@ function Dashboard({home=false}:{home?:boolean}){
   return <div className={home?"min-w-0":"space-y-4 pb-20 sm:pr-12"}>
     {failed && <p role="alert">{tr("Không lưu được, kiểm tra lại dữ liệu","Save failed, check data","保存失敗")}</p>}
     <Workspace key={id} j={data} today={midnight(now)} home={home} save={save}/>
-    <JournalSync key={id} {...{id,data,home}}/>
+    <JournalSync key={`sync:${id}`} {...{id,data,home}}/>
   </div>
 }
 
@@ -62,6 +65,7 @@ function Preview({today}:{today:number}){
 }
 
 function Workspace({j,today,home,save,preview=false}:{preview?:boolean;j:Journal;today:number;home:boolean;save:(j:Journal,date?:number)=>boolean}){
+  const ask = useConfirmation();
   const {tr,locale}=useClasses();
   const params=useSearchParams();
   const requested = params.get("tab");
@@ -128,7 +132,7 @@ function Workspace({j,today,home,save,preview=false}:{preview?:boolean;j:Journal
         <TabsTrigger value="recent">{tr("Đã tập","Recent","履歴")} ({recent.length})</TabsTrigger>
         <TabsTrigger value="saved">{tr("Đã lưu","Saved","保存済み")} ({j.saved?.length??0})</TabsTrigger>
       </TabsList></Tabs>
-      <Field className="min-w-32 flex-1 text-sm">{tr("Bài tập","Exercise","種目")}<Input list="moves" name="exercise" required placeholder="Squat"/></Field>
+      <Field className="min-w-32 flex-1 text-sm">{tr("Bài tập","Exercise","種目")}<ExercisePicker moves={moves} saved={j.saved} name="exercise" required/></Field>
       <Field className="w-16 text-sm">Sets<Input type="number" name="sets" defaultValue={3} min={1} max={50} required/></Field>
       <div className="w-20">{field("kg","kg")}</div>
       <Field className="w-16 text-sm">Reps<Input type="number" name="reps" defaultValue={10} min={1} required/></Field>
@@ -157,24 +161,23 @@ function Workspace({j,today,home,save,preview=false}:{preview?:boolean;j:Journal
       {!log.finished && !!log.rows.length && <Button variant="outline" disabled={log.rows.some(r=>!r.reps)} onClick={()=>patch({rows:log.rows.map(r=>({...r,done:true}))})}>{tr("Chọn tất cả","Check all","全選択")}</Button>}
       {log.finished ? !home && <Button onClick={()=>patch({})}>{tr("Sửa","Edit","編集")}</Button> :
         <Button disabled={(!done.length&&!log.cardio)||log.minutes<log.cardio} onClick={()=>patch({finished:true})}>{tr("Hoàn thành","Finish","完了")}</Button>}
-      {!home && j.logs[d] && <Button variant="destructive" onClick={()=>{
-        if(confirm(tr("Xóa kết quả?","Delete log?","削除？"))){const logs={...j.logs};delete logs[d];save({...j,logs},d)}
+      {!home && j.logs[d] && <Button variant="destructive" onClick={async ()=>{
+        if(await ask(tr("Xóa kết quả?","Delete log?","削除？"))){const logs={...j.logs};delete logs[d];save({...j,logs},d)}
       }}>{tr("Xóa","Delete","削除")}</Button>}
       {home && <Link href={"/"+locale+"/workout?history=1"}>{history} →</Link>}
     </div>
   </Card>;
 
-  const options=<datalist id="moves">{moves.map(n=><option key={n} value={n}>{j.saved?.includes(n)?"★ ":""}{n}</option>)}</datalist>;
-  if(home) return <>{options}{journal}</>;
-  if(["history","nutrition","habits"].includes(tab))return <><MemberBreadcrumb journal/>{options}<JournalPanel {...{j,d,today,pick,save,tab,change,labels}} workout={journal}/></>;
+  if(home) return journal;
+  if(["history","nutrition","habits"].includes(tab))return <><MemberBreadcrumb journal/><JournalPanel {...{j,d,today,pick,save,tab,change,labels}} workout={journal}/></>;
   function backToGoals(){configure(undefined);open(undefined);select(0)}
   if(setup)return <><MemberBreadcrumb onBack={backToGoals} detail={setup.editing?tr("Sửa mục tiêu","Edit goal","目標編集"):tr("Thêm mục tiêu","New goal","目標追加")}/><Overall j={j} today={today} initial={setup.initial} fromPlan={setup.fromPlan} prior={setup.prior} editing={setup.editing} cancel={()=>configure(undefined)} submit={goal=>{
     if(setup.editing){if(save({...j,goal}))configure(undefined);return}
     configure(undefined);open({newGoal:goal,editing:false,source:setup.draft,prior:setup.prior});
   }}/></>;
-  if(wizard)return <><MemberBreadcrumb onBack={backToGoals} detail={wizard.newGoal?.name??(wizard.editing?tr("Sửa kế hoạch","Edit plan","編集"):tr("Thêm giai đoạn","Add phase","追加"))}/>{options}<Planner {...wizard} {...{j,today,save,add}} cancel={()=>open(undefined)} back={draft=>{configure({initial:wizard.newGoal,fromPlan:true,editing:false,draft});open(undefined)}} finish={()=>{open(undefined);select(0)}}/></>;
+  if(wizard)return <><MemberBreadcrumb onBack={backToGoals} detail={wizard.newGoal?.name??(wizard.editing?tr("Sửa kế hoạch","Edit plan","編集"):tr("Thêm giai đoạn","Add phase","追加"))}/><Planner moves={moves} {...wizard} {...{j,today,save,add}} cancel={()=>open(undefined)} back={draft=>{configure({initial:wizard.newGoal,fromPlan:true,editing:false,draft});open(undefined)}} finish={()=>{open(undefined);select(0)}}/></>;
   if(!phase||(!selected&&tab==="overview"))return <Goals {...{j,today,save,grid,groups}} view={select}
-    create={()=>{if(!j.goal||confirm(tr("Khi kích hoạt mục tiêu mới, mục tiêu hiện tại sẽ chuyển vào lịch sử. Tiếp tục?","Activating a new goal archives the current one. Continue?","現在の目標を履歴に移しますか？")))configure({editing:false})}}
+    create={async ()=>{if(!j.goal||await ask(tr("Khi kích hoạt mục tiêu mới, mục tiêu hiện tại sẽ chuyển vào lịch sử. Tiếp tục?","Activating a new goal archives the current one. Continue?","現在の目標を履歴に移しますか？")))configure({editing:false})}}
     edit={()=>configure({editing:true})} add={()=>open({editing:false})}
     resume={index=>{
       document.querySelector("main")?.scrollTo(0,0);
@@ -248,12 +251,12 @@ function Workspace({j,today,home,save,preview=false}:{preview?:boolean;j:Journal
       {tab==="recovery"&&<PhaseHabits {...{j,phase}} today={archive?.closed??today} date={input>=phase.start&&input<=phase.end?input:archive?.closed??today} choose={choosePhaseDay} openDay={d=>openDay(d,"habits")}/>}
     {tab==="body" && <>
       <PhaseBody key={phase.start} body={j.body} dates={past.filter(d=>j.body[d])}/>
-      {!archived&&past.length>0&&<Card className="p-5"><form className={grid} onSubmit={e=>{
+      {!archived&&past.length>0&&<Card className="p-5"><form className={grid} onSubmit={async e=>{
         e.preventDefault();
         const f=new FormData(e.currentTarget),t=parse(String(f.get("date")));
-        if(!j.body[t]||confirm(tr("Thay kết quả?","Replace?","更新？"))) save({...j,body:{...j.body,[t]:{waist:Number(f.get("waist"))||undefined,weight:Number(f.get("weight")),fat:Number(f.get("fat")),muscle:Number(f.get("muscle"))}}},t);
+        if(!j.body[t]||await ask(tr("Thay kết quả?","Replace?","更新？"))) save({...j,body:{...j.body,[t]:{waist:Number(f.get("waist"))||undefined,weight:Number(f.get("weight")),fat:Number(f.get("fat")),muscle:Number(f.get("muscle"))}}},t);
       }}>
-        <Field>{tr("Ngày đo","Measurement date","測定日")}<Input type="date" name="date" min={iso(phase.start)} max={iso(past.at(-1)!)} defaultValue={iso(past.at(-1)!)} required/></Field>
+        <Field>{tr("Ngày đo","Measurement date","測定日")}<DatePicker name="date" min={iso(phase.start)} max={iso(past.at(-1)!)} defaultValue={iso(past.at(-1)!)} required/></Field>
         {field("weight",weight,undefined,undefined,true,0.1)}{field("fat",fat,undefined,100,true)}{field("muscle",muscle,undefined,undefined,true,0.1)}
         {field("waist",tr("Vòng eo","Waist","腹囲")+" cm")}
         <Button type="submit">{tr("Lưu","Save","保存")}</Button>

@@ -73,11 +73,11 @@ function MenuGroup({ group, current, prefix, collapsed }: {
 
   return (
     <div>
-      <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
+      <Button variant="custom" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
         className={cn(row, "px-3", active && "text-primary-text")}>
         <group.icon size={17} />{group.label}
         <ChevronDown size={14} className={cn("ml-auto transition-transform", !expanded && "-rotate-90")} />
-      </button>
+      </Button>
       {expanded && <div className="ml-7 space-y-0.5">{links}</div>}
     </div>
   );

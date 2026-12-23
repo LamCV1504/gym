@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmation } from "@/components/ui/form-feedback";
 
 import {useRef,useState} from "react";
 import {useTranslation} from "react-i18next";
@@ -17,6 +18,7 @@ import type {Save} from "./use-journal";
 const blank={name:"",slot:"0",protein:"",carbs:"",fat:""};
 
 export function NutritionJournal({j,d,save}:{j:Journal;d:number;save:Save}){
+  const ask = useConfirmation();
   const {tr,locale}=useClasses();
   const {t}=useTranslation();
   const slots=[tr("Sáng","Breakfast","朝食"),tr("Trưa","Lunch","昼食"),tr("Tối","Dinner","夕食"),tr("Bữa phụ","Snack","間食"),tr("Trước tập","Pre-workout","運動前"),tr("Sau tập","Post-workout","運動後")];
@@ -90,14 +92,14 @@ export function NutritionJournal({j,d,save}:{j:Journal;d:number;save:Save}){
             <CardDescription>{nutrients.map(k=>t("home.daily."+k)+" "+number.format(m[k])+" g").join(" · ")}</CardDescription>
           </div>
           <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" disabled={editing!=null} onClick={()=>{
-              if((draft.name||nutrients.some(k=>draft[k]))&&!confirm(tr("Bỏ nội dung đang nhập?","Discard unsaved input?","入力内容を破棄しますか？")))return;
+            <Button size="sm" variant="outline" disabled={editing!=null} onClick={async ()=>{
+              if((draft.name||nutrients.some(k=>draft[k]))&&!await ask(tr("Bỏ nội dung đang nhập?","Discard unsaved input?","入力内容を破棄しますか？")))return;
               edit(i);
               setDraft({...m,protein:String(m.protein),carbs:String(m.carbs),fat:String(m.fat)});
               form.current?.scrollIntoView({block:"center"});
             }}>{tr("Sửa","Edit","編集")}</Button>
-            <Button size="sm" variant="ghost" disabled={editing!=null} onClick={()=>{
-              if(confirm(tr("Xóa món ăn?","Remove food?","削除しますか？")+" "+m.name))save({...j,meals:{...j.meals,[d]:meals.filter((_,index)=>index!==i)}},d);
+            <Button size="sm" variant="ghost" disabled={editing!=null} onClick={async ()=>{
+              if(await ask(tr("Xóa món ăn?","Remove food?","削除しますか？")+" "+m.name))save({...j,meals:{...j.meals,[d]:meals.filter((_,index)=>index!==i)}},d);
             }}>{tr("Xóa","Remove","削除")}</Button>
           </div>
         </CardContent>)}

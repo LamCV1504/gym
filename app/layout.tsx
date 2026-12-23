@@ -3,6 +3,7 @@ import { ThemeProvider } from "@/theme/theme-provider";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { FormFeedback } from "@/components/ui/form-feedback";
 
 const inter = Inter({
   subsets: ["latin", "vietnamese"],
@@ -40,7 +41,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          <QueryProvider>{children}</QueryProvider>
+          <QueryProvider><FormFeedback>{children}</FormFeedback></QueryProvider>
         </ThemeProvider>
       </body>
     </html>

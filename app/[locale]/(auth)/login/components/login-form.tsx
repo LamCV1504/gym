@@ -1,4 +1,5 @@
 "use client";
+import { reportFieldError } from "@/components/ui/use-field-validation";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 
@@ -30,14 +31,18 @@ export function LoginForm({ locale, googleUrl }: { locale: Locale; googleUrl?: s
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (locked.current) return;
+    setError("");
     const form = new FormData(event.currentTarget);
     const parsed = loginSchema.safeParse(Object.fromEntries(form));
     if (!parsed.success) {
-      setError(parsed.error.issues[0].path[0] === "identifier" ? t.required : t.short);
+      for (const issue of parsed.error.issues.slice().reverse()) {
+        const name = String(issue.path[0]);
+        reportFieldError(event.currentTarget, name, name === "identifier" ? t.required : t.short);
+      }
       return;
     }
     if (emailOnly && identifier.current?.validity.typeMismatch) {
-      setError(t.invalidEmail);
+      reportFieldError(event.currentTarget, "identifier", t.invalidEmail);
       identifier.current.focus();
       return;
     }
@@ -58,10 +63,10 @@ export function LoginForm({ locale, googleUrl }: { locale: Locale; googleUrl?: s
       <label className="font-medium">{emailOnly ? t.emailLabel : t.identifier}
         <Input ref={identifier} required name="identifier" type={emailOnly ? "email" : "text"} autoComplete="username" autoCapitalize="none" spellCheck={false} className={field} />
       </label>
-      <div>
+      <div data-slot="form-item">
         <label htmlFor="password" className="font-medium">{t.password}</label>
         <div className="relative">
-          <Input required id="password" name="password" autoComplete="current-password" type={visible ? "text" : "password"} className={field + " pr-12"} />
+          <Input required minLength={6} id="password" name="password" autoComplete="current-password" type={visible ? "text" : "password"} className={field + " pr-12"} />
           <Button variant="custom" type="button" className="absolute inset-y-0 right-0 px-3" aria-label={visible ? t.hide : t.show} onClick={() => setVisible(!visible)}>
             {visible ? <EyeOff size={18} /> : <Eye size={18} />}
           </Button>

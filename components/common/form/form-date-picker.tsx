@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   FieldValues,
@@ -14,7 +14,8 @@ import {
   FormControl,
   FormMessage,
 } from "@/components/ui/form";
-import { Calendar } from "@/components/ui/calendar";
+import { DatePicker } from "@/components/ui/date-time-picker";
+import { format, parseISO } from "date-fns";
 
 type Props<T extends FieldValues> = {
   name: Path<T>;
@@ -25,7 +26,7 @@ type Props<T extends FieldValues> = {
 export function FormDatePicker<T extends FieldValues>({
   name,
   label,
-  mode,
+
 }: Props<T>) {
   const { control } = useFormContext<T>();
 
@@ -38,10 +39,11 @@ export function FormDatePicker<T extends FieldValues>({
           {label && <FormLabel>{label}</FormLabel>}
 
           <FormControl>
-            <Calendar
-              mode="single"
-              selected={field.value}
-              onSelect={field.onChange}
+            <DatePicker
+              ref={field.ref}
+              onBlur={field.onBlur}
+              value={field.value ? format(field.value, "yyyy-MM-dd") : ""}
+              onValueChange={(value) => field.onChange(value ? parseISO(value) : undefined)}
             />
           </FormControl>
 
@@ -51,3 +53,4 @@ export function FormDatePicker<T extends FieldValues>({
     />
   );
 }
+

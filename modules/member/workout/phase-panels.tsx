@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card,CardHeader,CardTitle,CardContent,CardDescription } from "@/components/ui/card";
+import { DatePicker } from "@/components/ui/date-time-picker";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { useClasses } from "../classes/hooks/use-classes";
@@ -55,8 +56,8 @@ export function Overall({j,today,submit,cancel,editing,initial,fromPlan,prior}:{
     }}>
       <fieldset hidden={second} className="space-y-4">
       <Field>{tr("Tên mục tiêu","Goal name","目標名")}<Input name="name" defaultValue={goal?.name??profile?.goal?.replaceAll("_"," ")} required/></Field>
-      <Field>{tr("Bắt đầu","Start","開始")}<Input name="start" type="date" defaultValue={iso(start)} required/></Field>
-      <Field>{tr("Kết thúc","End","終了")}<Input name="end" type="date" defaultValue={iso(goal?.end??Math.max(start+83*day,phases.at(-1)?.end??0))} required/></Field>
+      <Field>{tr("Bắt đầu","Start","開始")}<DatePicker name="start" defaultValue={iso(start)} required/></Field>
+      <Field>{tr("Kết thúc","End","終了")}<DatePicker name="end" defaultValue={iso(goal?.end??Math.max(start+83*day,phases.at(-1)?.end??0))} required/></Field>
       </fieldset>
       <fieldset hidden={!second} disabled={!second} className="space-y-4">
       {keys.map(k=><fieldset key={k} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><CardTitle className={heading}>{fields[k]}</CardTitle>

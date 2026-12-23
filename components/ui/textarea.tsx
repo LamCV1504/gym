@@ -1,9 +1,12 @@
+"use client";
+import { useFieldValidation } from "./use-field-validation";
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
-  return (
+  const { handlers, message } = useFieldValidation<HTMLTextAreaElement>(props)
+  return (<>
     <textarea
       data-slot="textarea"
       className={cn(
@@ -11,8 +14,10 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
         className
       )}
       {...props}
+      {...handlers}
     />
-  )
+    {message}
+  </>)
 }
 
 export { Textarea }

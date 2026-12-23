@@ -1,10 +1,12 @@
 "use client";
+import { ExercisePicker } from "./exercise-picker";
 import {Field} from "./fields";
 import {heading} from "./goal-charts";
 import {archive,type Goal} from "./model";
 import { useState } from "react";
 import { Card,CardTitle,CardHeader,CardContent,CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-time-picker";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { day,format } from "../classes/schedule";
@@ -14,8 +16,8 @@ import { emptyPlan,PlanSummary,TargetsEditor } from "./phase-panels";
 import { energy } from "./tracking";
 import type { Save } from "./use-journal";
 
-export function Planner({j,today,source,editing,save,add,finish,cancel,newGoal,back,prior}:{
-  newGoal?:Goal;prior?:Phase[];back:(draft:Phase,pending:Phase[])=>void;j:Journal;today:number;source?:Phase;editing:boolean;save:Save;
+export function Planner({moves,j,today,source,editing,save,add,finish,cancel,newGoal,back,prior}:{
+  moves:string[];newGoal?:Goal;prior?:Phase[];back:(draft:Phase,pending:Phase[])=>void;j:Journal;today:number;source?:Phase;editing:boolean;save:Save;
   add:(rows:Row[],apply:(rows:Row[])=>void)=>React.ReactNode;
   finish:(start:number)=>void;cancel:()=>void
 }){
@@ -90,9 +92,9 @@ export function Planner({j,today,source,editing,save,add,finish,cancel,newGoal,b
     {(step===0||newGoal&&step===1) && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <Field>{tr("Tên giai đoạn","Phase name","フェーズ名")}<Input value={draft.goal} onChange={e=>update({goal:e.target.value})}/></Field>
       {(["start","end"] as const).map(k=><Field key={k}>{k==="start"?tr("Bắt đầu","Start","開始"):tr("Kết thúc","End","終了")}
-        <Input type="date" disabled={editing} value={Number.isFinite(draft[k])?iso(draft[k]):""} onChange={e=>update({[k]:parse(e.target.value)})}/>
+        <DatePicker disabled={editing} value={Number.isFinite(draft[k])?iso(draft[k]):""} required onValueChange={date=>update({[k]:parse(date)})}/>
       </Field>)}
-      <Field>PR · {tr("Bài tập","Exercise","種目")}<Input list="moves" value={draft.exercise} onChange={e=>update({exercise:e.target.value})}/></Field>
+      <Field>PR · {tr("Bài tập","Exercise","種目")}<ExercisePicker moves={moves} saved={j.saved} value={draft.exercise} onChange={exercise=>update({exercise})}/></Field>
       {(Object.keys(goals) as (keyof typeof goals)[]).map(k=><Field key={k}>{goals[k]}
         <Input type="number" step={k==="frequency"?1:"any"} min={0} max={k==="frequency"?7:k==="fat"||k==="adherence"?100:undefined}
           value={draft[k]||""} onChange={e=>{if(e.target.validity.valid)update({[k]:Number(e.target.value)})}}/>

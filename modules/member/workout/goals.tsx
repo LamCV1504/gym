@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmation } from "@/components/ui/form-feedback";
 import {useState} from "react";
 import {MemberBreadcrumb} from "@/components/layout/member-breadcrumb";
 import {useTranslation} from "react-i18next";
@@ -23,6 +24,7 @@ export const goalSurface = "ring-0 bg-card/50 bg-linear-to-r from-primary/8 via-
 export function Goals({j,today,save,create,edit,add,resume,view,grid,groups}:{
   j:Journal;today:number;save:Save;create:()=>void;edit:()=>void;add:()=>void;resume:(historyIndex?:number)=>void;view:(start:number)=>void;grid:string;groups:string
 }){
+  const ask = useConfirmation();
   const {tr}=useClasses();
   const {t}=useTranslation();
   const [history,show]=useState<number>();
@@ -121,10 +123,10 @@ export function Goals({j,today,save,create,edit,add,resume,view,grid,groups}:{
           </CardContent>
           <CardContent>
             {entry?<CardDescription>{iso(entry.closed)} · {entry.review?.note||goal.name}</CardDescription>:
-            <form key={goal.start} className="space-y-4" onSubmit={e=>{
+            <form key={goal.start} className="space-y-4" onSubmit={async e=>{
               e.preventDefault();
-              if(!confirm(tr("Kết thúc và lưu mục tiêu vào lịch sử?","Close and archive this goal?","目標を終了して保存しますか？")))return;
               const note=String(new FormData(e.currentTarget).get("note")).trim();
+              if(!await ask(tr("Kết thúc và lưu mục tiêu vào lịch sử?","Close and archive this goal?","目標を終了して保存しますか？")))return;
               const snapshot=Object.fromEntries(Object.entries(body).filter(([d])=>Number(d)>=goal.start&&Number(d)<=Math.min(today,goal.end)));
               if(save(archive(j,today,{note,adherence,body:snapshot})))show(j.history?.length??0);
             }}>

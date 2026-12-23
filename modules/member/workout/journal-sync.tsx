@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmation } from "@/components/ui/form-feedback";
 import {useEffect,useState} from "react";
 import {useQueryClient} from "@tanstack/react-query";
 import {Button} from "@/components/ui/button";
@@ -15,6 +16,7 @@ async function digest(content:string){
 }
 
 export function JournalSync({id,data,home}:{id:string;data:Journal;home:boolean}){
+  const ask = useConfirmation();
   const {tr}=useClasses();
   const client=useQueryClient();
   const key=id+":sync";
@@ -96,7 +98,7 @@ export function JournalSync({id,data,home}:{id:string;data:Journal;home:boolean}
       if(!response.ok)throw Error();
       const remote=await response.json();
       if(!create&&content!==remote.content){
-        if(localStorage.getItem(id)&&!confirm(tr("Thay nhật ký trên thiết bị bằng bản máy chủ? Bản hiện tại sẽ được sao lưu trên thiết bị.","Replace local journal with server copy? The local version will be backed up.","端末の記録をバックアップして置き換えますか？")))return setState("idle");
+        if(localStorage.getItem(id)&&!await ask(tr("Thay nhật ký trên thiết bị bằng bản máy chủ? Bản hiện tại sẽ được sao lưu trên thiết bị.","Replace local journal with server copy? The local version will be backed up.","端末の記録をバックアップして置き換えますか？")))return setState("idle");
         localStorage.setItem(key+":backup:"+Date.now(),content);
         client.setQueryData(["workout",id],workoutApi.save(id,data,JSON.parse(remote.content)));
       }
@@ -127,8 +129,8 @@ export function JournalSync({id,data,home}:{id:string;data:Journal;home:boolean}
         {state==="ok"&&<CardDescription role="status">{tr("Lần đồng bộ gần nhất thành công.","Last sync successful.","同期しました。")}</CardDescription>}
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={()=>refresh(n=>n+1)}>{tr("Kiểm tra lại","Check again","再確認")}</Button>
-          <Button variant="secondary" onClick={()=>{
-            if(!confirm(tr("Đã lưu mã riêng? Ngắt kết nối sẽ giữ nhật ký trên thiết bị.","Saved your code? Disconnecting keeps local entries.","コードを保存しましたか？")))return;
+          <Button variant="secondary" onClick={async ()=>{
+            if(!await ask(tr("Đã lưu mã riêng? Ngắt kết nối sẽ giữ nhật ký trên thiết bị.","Saved your code? Disconnecting keeps local entries.","コードを保存しましたか？")))return;
             localStorage.removeItem(key);setLink(null);setState("idle");
           }}>{tr("Ngắt kết nối","Disconnect","切断")}</Button>
         </div></>:<>

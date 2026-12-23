@@ -6,7 +6,8 @@ import { useTranslation } from "react-i18next";
 import {NutritionJournal} from "./nutrition-journal";
 import { Button } from "@/components/ui/button";
 import { Card,CardHeader,CardTitle,CardContent,CardDescription } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-time-picker";
+
 import { Progress } from "@/components/ui/progress";
 import { Tabs,TabsList,TabsTrigger } from "@/components/ui/tabs";
 import { useClasses } from "../classes/hooks/use-classes";
@@ -114,7 +115,7 @@ export function JournalPanel({j,d,today,pick,save,workout,tab,change,labels}:{
         <strong>{format(d,locale,{weekday:"long",day:"numeric",month:"long"})} · {labels[status(j,d,today)]}</strong>
         <CardDescription>{r.phase ? r.phase.goal+" · "+tr("Tuần","Week","週")+" "+(1+Math.floor((d-r.phase.start)/day/7)):labels.free}</CardDescription>
       </div>
-      <div><Input type="date" aria-label={tr("Ngày","Date","日付")} max={iso(today)} value={iso(d)} onChange={e=>{if(e.target.value&&e.target.validity.valid)pick(parse(e.target.value))}}/></div>
+      <div><DatePicker aria-label={tr("Ngày","Date","日付")} max={iso(today)} value={iso(d)} required onValueChange={date=>pick(parse(date))}/></div>
     </div>
     <Tabs value={tab} onValueChange={value=>change(value)}><TabsList className="h-auto flex-wrap">
       <TabsTrigger value="history">{tr("Tập luyện","Training","運動")}</TabsTrigger>

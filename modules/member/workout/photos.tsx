@@ -1,8 +1,10 @@
 "use client";
-import { useEffect,useState } from "react";
+import { useConfirmation } from "@/components/ui/form-feedback";
+import { useEffect,useRef,useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card,CardContent,CardHeader,CardTitle } from "@/components/ui/card";
+import { DatePicker } from "@/components/ui/date-time-picker";
 import { Input } from "@/components/ui/input";
 import { iso,type Phase } from "./model";
 import { useJournal } from "./use-journal";
@@ -13,6 +15,19 @@ import { Field } from "./fields";
 import {EmptyArt} from "./goals";
 
 type Photo={key:string;date:string;kind:string;file:File};
+
+function PhotoPicker({ id, label }: { id?: string; label: string }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [filename, setFilename] = useState("");
+  return <>
+    <Input ref={input} className="sr-only" tabIndex={-1} type="file" accept="image/jpeg,image/png,image/webp"
+      name="photo" required onChange={e=>setFilename(e.target.files?.[0]?.name ?? "")} />
+    <Button id={id} type="button" variant="outline" className="w-full min-w-0 justify-start"
+      onClick={()=>input.current?.click()}>
+      <span className="truncate">{filename || label}</span>
+    </Button>
+  </>;
+}
 function database(){
   return new Promise<IDBDatabase>((resolve,reject)=>{
     const req=indexedDB.open("faliz-progress",1);
@@ -22,6 +37,7 @@ function database(){
   });
 }
 export function Photos({phase,today,readOnly=false}:{phase:Phase;today:number;readOnly?:boolean}){
+  const ask = useConfirmation();
   const {id,tr}=useJournal();
   const prefix=id+":"+phase.start+":";
   const [photos,set]=useState<(Photo&{url:string})[]>([]);
@@ -68,19 +84,19 @@ export function Photos({phase,today,readOnly=false}:{phase:Phase;today:number;re
       {available.filter(p=>p.date===first||p.date===last).map(p=><div key={p.key} className="space-y-2">
         <CardDescription>{p.date}</CardDescription>
         <a href={p.url} target="_blank" rel="noreferrer"><Image unoptimized src={p.url} width={480} height={640} alt={kind==="InBody"?"InBody "+p.date:kinds[Number(kind)]+" "+p.date}/></a>
-        {!readOnly&&<Button variant="outline" onClick={()=>{if(confirm(tr("Xóa ảnh?","Delete photo?","削除？")))void write(p.key)}}>{tr("Xóa","Delete","削除")}</Button>}
+        {!readOnly&&<Button variant="outline" onClick={async ()=>{if(await ask(tr("Xóa ảnh?","Delete photo?","削除？")))void write(p.key)}}>{tr("Xóa","Delete","削除")}</Button>}
       </div>)}
     </div>
-    {!readOnly&&<form key={kind} className="space-y-4" onSubmit={e=>{
+    {!readOnly&&<form key={kind} className="space-y-4" onSubmit={async e=>{
       e.preventDefault();
       const f=new FormData(e.currentTarget),date=String(f.get("date")),file=f.get("photo");
       const key=prefix+date+":"+kind;
       if(!(file instanceof File)||!/^image\/(jpeg|png|webp)$/.test(file.type)){fail(true);return}
-      if(photos.some(p=>p.key===key)&&!confirm(tr("Thay ảnh?","Replace photo?","変更？")))return;
+      if(photos.some(p=>p.key===key)&&!await ask(tr("Thay ảnh?","Replace photo?","変更？")))return;
       void write(key,{key,date,kind,file});
     }}>
-      <Field>{tr("Ngày chụp","Photo date","撮影日")}<Input type="date" name="date" required min={iso(phase.start)} max={iso(Math.min(today,phase.end))} defaultValue={iso(Math.min(today,phase.end))}/></Field>
-      <Field>{tr("Chọn ảnh","Choose photo","写真を選択")}<Input type="file" accept="image/jpeg,image/png,image/webp" name="photo" required/></Field>
+      <Field>{tr("Ngày chụp","Photo date","撮影日")}<DatePicker name="date" required min={iso(phase.start)} max={iso(Math.min(today,phase.end))} defaultValue={iso(Math.min(today,phase.end))}/></Field>
+      <Field>{tr("Ảnh","Photo","写真")}<PhotoPicker label={tr("Chọn ảnh","Choose photo","写真を選択")}/></Field>
       <Button type="submit">{tr("Lưu ảnh","Save photo","保存")}</Button>
     </form>}
     {failed&&<p role="alert">{tr("Kiểm tra định dạng ảnh và bộ nhớ","Check file format and storage","画像と容量を確認")}</p>}
