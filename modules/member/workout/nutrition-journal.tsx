@@ -9,7 +9,7 @@ import {Input} from "@/components/ui/input";
 import {Progress} from "@/components/ui/progress";
 import {useClasses} from "../classes/hooks/use-classes";
 import {Field} from "./fields";
-import {EmptyArt} from "./goals";
+import {EmptyArt} from "@/components/common/empty-art";
 import {heading} from "./goal-charts";
 import {iso,type Journal,type Meal} from "./model";
 import {daily,energy,fraction,nutrients} from "./tracking";
@@ -81,7 +81,7 @@ export function NutritionJournal({j,d,save}:{j:Journal;d:number;save:Save}){
         </form>
       </CardContent>
     </Card>
-    {!logged&&<EmptyArt kind="trend" text={tr("Chưa có bữa ăn. Nhập món đầu tiên ở trên.","No meals yet. Add your first food above.","上のフォームから食事を追加してください。")}/>}
+    {!logged&&<EmptyArt text={tr("Chưa có bữa ăn. Nhập món đầu tiên ở trên.","No meals yet. Add your first food above.","上のフォームから食事を追加してください。")}/>}
     {slots.map((label,slot)=>{
       const items=meals.map((m,i)=>({m,i})).filter(({m})=>Number(m.slot)===slot);
       if(!items.length)return null;

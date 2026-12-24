@@ -6,7 +6,7 @@ import {Card,CardHeader,CardTitle,CardContent,CardDescription} from "@/component
 import {GradientBadge} from "@/components/common/gradient-badge";
 import {day,format} from "../classes/schedule";
 import {useClasses} from "../classes/hooks/use-classes";
-import {best,days,iso,plan,sets,status,targetsAt,volume,type Journal,type Phase,type Row} from "./model";
+import {best,days,iso,plan,scheduled,sets,status,targetsAt,volume,type Journal,type Phase,type Row} from "./model";
 import {heading} from "./goal-charts";
 
 function describe(rows:Row[]){
@@ -28,8 +28,8 @@ export function PhaseTraining({j,phase,today,date,choose,openDay,labels}:{
   const start=phase.start+week*7*day;
   const end=Math.min(phase.end,start+6*day);
   const range=days(start,end);
-  const scheduled=range.filter(d=>plan(phase,d).length);
-  const completed=scheduled.filter(d=>d<=today&&j.logs[d]?.finished);
+  const scheduledDays=range.filter(d=>scheduled(phase,d));
+  const completed=scheduledDays.filter(d=>d<=today&&j.logs[d]?.finished);
   const targets=targetsAt(phase,selected);
   const index=(selected-start)/day;
   const planned=plan(phase,selected);
@@ -55,12 +55,12 @@ export function PhaseTraining({j,phase,today,date,choose,openDay,labels}:{
             <Button variant="outline" size="icon" aria-label={tr("Tuần sau","Next week","翌週")} disabled={end===phase.end} onClick={()=>choose(Math.min(phase.end,selected+7*day))}><ChevronRight/></Button>
           </div>
         </div>
-        <CardDescription>{completed.length}/{scheduled.length} {tr("buổi theo lịch","scheduled sessions","予定回数")} · {tr("Tăng tải","Load increase","増量")} +{targets?.increase??0} kg/{tr("tuần","week","週")}</CardDescription>
+        <CardDescription>{completed.length}/{scheduledDays.length} {tr("buổi theo lịch","scheduled sessions","予定回数")} · {tr("Tăng tải","Load increase","増量")} +{targets?.increase??0} kg/{tr("tuần","week","週")}</CardDescription>
       </CardHeader>
       <CardContent className="grid grid-cols-7 gap-1">{range.map(d=>{
         const label=labels[status(j,d,today)];
         return <Button key={d} className="h-auto flex-col px-1 py-2" aria-pressed={d===selected}
-          title={iso(d)+" · "+label} variant={d===selected?"default":plan(phase,d).length?"outline":"ghost"} onClick={()=>choose(d)}>
+          title={iso(d)+" · "+label} variant={d===selected?"default":scheduled(phase,d)?"outline":"ghost"} onClick={()=>choose(d)}>
           {format(d,locale,{weekday:"short"})} <strong>{iso(d).slice(8)}</strong>
           <small className="hidden xl:block">{label}</small>
         </Button>

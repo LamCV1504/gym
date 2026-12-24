@@ -96,10 +96,10 @@ export function Sidebar() {
     ? params.has("history") || ["history","nutrition","habits"].includes(params.get("tab")??"") ? "/workout?tab=history" : "/workout?tab=overview"
     : path;
   return (
-    <aside className="p-4">
+    <aside className="sticky top-0 self-start py-4 pl-4">
       <div
         className={cn(
-          "h-[calc(100vh-2rem)] rounded-2xl flex flex-col relative transition-all duration-300",
+          "h-[calc(100dvh-2rem)] rounded-2xl flex flex-col relative transition-all duration-300",
           collapsed ? "w-16" : "w-56",
           " backdrop-blur-4xl",
           "border border-primary/4",

@@ -57,7 +57,7 @@ export function HabitJournal({j,d,save}:{j:Journal;d:number;save:Save}){
       <CardHeader>
         <CardTitle className={heading}>{iso(d)} · {tr("Thói quen & phục hồi","Habits & recovery","習慣・回復")}</CardTitle>
         <CardDescription>{habits.length?
-          tr("Đã ghi","Logged","記録済み")+" "+recorded.length+"/"+habits.length+" · "+tr("Đạt mục tiêu","Targets met","達成")+" "+recorded.filter(h=>h.value>=h.target).length+"/"+habits.length+" · "+tr("Tuân thủ trên mục đã ghi","Adherence on logged items","記録項目の達成率")+" "+(habitScore==null?"—":Math.round(habitScore*100)+"%"):
+          tr("Đã ghi","Logged","記録済み")+" "+recorded.length+"/"+habits.length+" · "+tr("Đạt mục tiêu","Targets met","達成")+" "+recorded.filter(h=>h.value>=h.target).length+"/"+habits.length+" · "+tr("Tuân thủ theo kế hoạch","Plan adherence","計画達成率")+" "+(habitScore==null?"—":Math.round(habitScore*100)+"%"):
           tr("Hôm nay không có lịch thói quen. Bạn vẫn có thể ghi nhật ký.","No scheduled habits. You can still log entries.","予定なし。記録は可能です。")}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3 sm:grid-cols-2">

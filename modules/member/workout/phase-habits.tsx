@@ -10,7 +10,7 @@ import {days,iso,type Journal,type Phase} from "./model";
 import {daily,average,fraction,units} from "./tracking";
 import {phaseWeek,PhaseWeekHeader} from "./phase-week";
 import {heading} from "./goal-charts";
-import {EmptyArt} from "./goals";
+import {EmptyArt} from "@/components/common/empty-art";
 
 export function PhaseHabits({j,phase,date,today,choose,openDay}:{
   j:Journal;phase:Phase;date:number;today:number;choose:(d:number)=>void;openDay:(d:number)=>void
@@ -58,7 +58,7 @@ export function PhaseHabits({j,phase,date,today,choose,openDay}:{
             </Button>;
           })}</div>
         </div>)}
-        {keys.length?<CardDescription>— {missing}　… {future}　· {off}</CardDescription>:<EmptyArt kind="trend" text={rows.some(r=>r.targets)?off:empty}/>}
+        {keys.length?<CardDescription>— {missing}　… {future}　· {off}</CardDescription>:<EmptyArt text={rows.some(r=>r.targets)?off:empty}/>}
       </CardContent>
     </Card>
     <Card>

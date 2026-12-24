@@ -12,7 +12,7 @@ import { useComparison } from "./phase-body";
 import { heading } from "./goal-charts";
 import { CardDescription } from "@/components/ui/card";
 import { Field } from "./fields";
-import {EmptyArt} from "./goals";
+import {EmptyArt} from "@/components/common/empty-art";
 
 type Photo={key:string;date:string;kind:string;file:File};
 
@@ -79,7 +79,7 @@ export function Photos({phase,today,readOnly=false}:{phase:Phase;today:number;re
     {kinds.map((label,i)=><Button key={i} variant={kind===(i?String(i):label)?"default":"outline"} onClick={()=>choose(i?String(i):label)}>{label}</Button>)}
     </div>
     {controls}
-    {!available.length&&<EmptyArt kind="phase" text={tr("Chưa có ảnh ở góc này","No photos for this view","写真なし")}/>}
+    {!available.length&&<EmptyArt text={tr("Chưa có ảnh ở góc này","No photos for this view","写真なし")}/>}
     <div className="grid gap-3 sm:grid-cols-2">
       {available.filter(p=>p.date===first||p.date===last).map(p=><div key={p.key} className="space-y-2">
         <CardDescription>{p.date}</CardDescription>

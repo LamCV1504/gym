@@ -69,7 +69,7 @@ export default function Membership() {
   const blocked = Object.entries(a.bookings).some(([t,s]) => s === "plan" && Number(t)+3600000 > now);
   const groups = { all:tr("Tất cả","All","すべて"), classes:tr("Lớp học","Classes","クラス"), pt:"PT", wellness:tr("Phục hồi","Wellness","ケア") };
 
-  return <div className="mx-auto max-w-6xl space-y-5 pb-12 pr-14">
+  return <div className="mx-auto max-w-6xl space-y-5 pb-12">
     <header className="flex flex-wrap items-center justify-between gap-2">
       <h1 className="text-2xl font-semibold">Membership</h1>
       <small className="text-muted-foreground">{demo}</small>
@@ -80,8 +80,8 @@ export default function Membership() {
     </div>}
     {mutation.isError && !order && <p role="alert">{fail}</p>}
     <Tabs value={tab} onValueChange={v => {filter("all"); go(String(v));}} className="gap-5">
-      <TabsList className="h-auto max-w-full flex-wrap">
-        {Object.entries(tabs).map(([key,label]) => <TabsTrigger key={key} value={key} className="h-9">{label}</TabsTrigger>)}
+      <TabsList>
+        {Object.entries(tabs).map(([key,label]) => <TabsTrigger key={key} value={key}>{label}</TabsTrigger>)}
       </TabsList>
       <TabsContent value="my" className="space-y-6">
         <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">

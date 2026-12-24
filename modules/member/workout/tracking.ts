@@ -1,5 +1,5 @@
 import { day } from "../classes/schedule";
-import { phaseAt, plan, targetsAt, type Journal, type Macros, type Body } from "./model";
+import { plan, sets, phaseAt, scheduled, targetsAt, type Journal, type Macros, type Body } from "./model";
 
 export const nutrients = ["protein","carbs","fat"] as const;
 export const units: Record<string,string> = { sleep:"h", water:"L", steps:"", mobility:"min" };
@@ -11,11 +11,25 @@ export const energy = (m:Macros) => {
 export const fraction = (n:number,goal:number) => goal>0 ? Math.min(1,Math.max(0,n/goal)) : 0;
 export const average = (values:number[]) => values.length ? values.reduce((a,b)=>a+b,0)/values.length : null;
 
+export function trainingProgress(j:Journal,d:number){
+  const phase=phaseAt(j,d);
+  const required=new Set(plan(phase,d).map(row=>row.plannedExerciseId??row.name));
+  const logged=sets(j.logs[d]);
+  const performed=new Set(logged.flatMap(row=>{
+    if(row.plannedExerciseId===null)return [];
+    const key=row.plannedExerciseId??row.name;
+    return required.has(key)?[key]:[];
+  }));
+  const aerobic=phase?targetsAt(phase,d)?.aerobic[(d-phase.start)/day%7]:0;
+  const score=required.size?performed.size/required.size:aerobic?fraction(j.logs[d]?.cardio??0,aerobic):scheduled(phase,d)?Number(!!logged.length||!!j.logs[d]?.cardio):null;
+  return {planned:required.size,performed:performed.size,score};
+}
+
 export function daily(j:Journal,d:number){
   const phase=phaseAt(j,d);
   const index=phase ? (d-phase.start)/day%7 : 0;
   const targets=targetsAt(phase,d);
-  const training=plan(phase,d).length>0;
+  const training=scheduled(phase,d);
   const nutrition=targets?.[training?"training":"rest"];
   const meals=j.meals?.[d] ?? [];
   const macros=meals.reduce((sum,m)=>({
@@ -25,12 +39,12 @@ export function daily(j:Journal,d:number){
   const habits=Object.entries(targets?.habits ?? {}).filter(([key,target])=>
     target>0 && (targets?.schedule?.[key]?.includes(index) ?? true)
   ).map(([key,target])=>({key,target,value:values[key],unit:units[key]??""}));
-  const recorded=habits.filter(h=>h.value!=null);
+
   const extraKeys=Object.keys(values).filter(key=>!habits.some(h=>h.key===key));
   const visibleHabits=[...habits,...extraKeys.map(key=>({key,value:values[key],target:0,unit:Object.hasOwn(units,key)?units[key]:""}))];
-  return {phase,index,training,targets,nutrition,meals,macros,habits,visibleHabits,values,
-    habitScore:average(recorded.map(h=>fraction(h.value,h.target))),
-    macroScore:nutrition && meals.length ? average(nutrients.filter(k=>nutrition[k]>0).map(k=>
+  return {phase,index,split:phase?.splits?.[index]??"auto",training,targets,nutrition,meals,macros,habits,visibleHabits,values,
+    habitScore:average(habits.map(h=>fraction(h.value??0,h.target))),
+    macroScore:nutrition ? average(nutrients.filter(k=>nutrition[k]>0).map(k=>
       Math.max(0,1-Math.abs(macros[k]-nutrition[k])/nutrition[k]))) : null
   };
 }
