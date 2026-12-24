@@ -183,10 +183,41 @@
 
   html {
     @apply font-sans;
+    --page-scroll-thumb: color-mix(in oklab, var(--muted-foreground) 65%, transparent);
   }
 
-  body {
+  @supports selector(::-webkit-scrollbar) {
+    :is(html, #dashboard-content)::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    :is(html, #dashboard-content)::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    :is(html, #dashboard-content)::-webkit-scrollbar-thumb {
+      background: var(--page-scroll-thumb);
+      border-radius: 999px;
+    }
+
+    :is(html, #dashboard-content)::-webkit-scrollbar-thumb:hover {
+      background: var(--primary);
+    }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    html, #dashboard-content {
+      scrollbar-width: thin;
+      scrollbar-color: var(--page-scroll-thumb) transparent;
+    }
+  }
+
+  body,
+  .dashboard-header-background {
     @apply bg-background text-foreground;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     background-image: radial-gradient(
       ellipse at top left,
       color-mix(in oklab, var(--page-highlight, var(--background)) 18%, var(--background)),
@@ -194,7 +225,8 @@
     );
   }
 
-  .dark body {
+  .dark body,
+  .dark .dashboard-header-background {
     background-image: radial-gradient(
       ellipse at top left,
       color-mix(in oklab, var(--page-highlight, var(--background)) 6%, var(--background)),
@@ -202,7 +234,8 @@
     );
   }
 
-  .dark body:has([data-member-home]) {
+  .dark body:has([data-member-home]),
+  .dark body:has([data-member-home]) .dashboard-header-background {
     background-color: #090706;
     background-image:
       radial-gradient(ellipse 46% 56% at 12% 19%, rgb(166 74 24 / 16%), transparent),

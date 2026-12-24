@@ -116,6 +116,7 @@ export function JournalSync({id,data,home}:{id:string;data:Journal;home:boolean}
       {conflict&&<Button variant="secondary" onClick={()=>connect(false)}>{tr("Dùng bản máy chủ","Use server copy","サーバー版を使用")}</Button>}
     </CardContent></Card>;
   }
+  if(!home&&!link)return null;
   if(home&&state!=="error"&&!conflict)return null;
   return <div className="space-y-2">
     <Button variant="ghost" size="sm" aria-expanded={open} onClick={()=>toggle(!open)}>

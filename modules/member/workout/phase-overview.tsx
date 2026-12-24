@@ -8,8 +8,9 @@ import {GradientBadge} from "@/components/common/gradient-badge";
 import {day,format,monday} from "../classes/schedule";
 import {useClasses} from "../classes/hooks/use-classes";
 import {adherenceStats} from "./journal-panels";
-import {activePhases,days,iso,plan,sets,status,volume,type Journal,type Phase} from "./model";
-import {EmptyArt,goalSurface} from "./goals";
+import {activePhases,days,iso,scheduled,sets,status,volume,type Journal,type Phase} from "./model";
+import {EmptyArt} from "@/components/common/empty-art";
+import {goalSurface} from "./goals";
 import {GoalTimeline,heading} from "./goal-charts";
 import {Analytics} from "./analytics";
 
@@ -29,7 +30,7 @@ export function PhaseHeader({j,phase,today,select}:Context&{select:(d:number)=>v
   const {completed,adherence}=adherenceStats(j,past);
   const burned=past.flatMap(d=>j.logs[d]?.burned??[]);
   const kpis=[
-    [tr("Buổi theo lịch","Scheduled sessions","予定回数"),completed+"/"+range.filter(d=>plan(phase,d).length).length],
+    [tr("Buổi theo lịch","Scheduled sessions","予定回数"),completed+"/"+range.filter(d=>scheduled(phase,d)).length],
     [tr("Tuân thủ","Adherence","達成率"),pct(adherence)],
     [tr("Khối lượng","Volume","総負荷"),future?"—":past.reduce((n,d)=>n+volume(sets(j.logs[d])),0).toLocaleString(locale)+" kg"],
     [tr("Tiêu hao","Burned","消費"),burned.length?burned.reduce((a,b)=>a+b,0).toLocaleString(locale)+" kcal":"—"]
@@ -70,7 +71,7 @@ export function PhaseOverview({j,phase,today,labels,openDay,body,metrics}:Contex
   return <>
     <div className="grid min-w-0 items-stretch gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <Card><CardHeader><CardTitle className={heading}>{tr("Xu hướng hiệu suất","Performance trend","実績推移")}</CardTitle></CardHeader>
-        <CardContent>{data?<Analytics journal={j} phase={phase} today={until} tr={tr} locale={locale}/>:<EmptyArt kind="trend" text={tr("Chưa có dữ liệu trong giai đoạn này.","No records in this phase.","記録がありません")}/>}</CardContent>
+        <CardContent>{data?<Analytics journal={j} phase={phase} today={until} tr={tr} locale={locale}/>:<EmptyArt text={tr("Chưa có dữ liệu trong giai đoạn này.","No records in this phase.","記録がありません")}/>}</CardContent>
       </Card>
       <Card><CardHeader><CardTitle className={heading}>{tr("Thành phần cơ thể","Body composition","体組成")}</CardTitle>
         <CardDescription>{tr("Ban đầu → Gần nhất / Mục tiêu","Start → Latest / Target","開始 → 最新 / 目標")}</CardDescription></CardHeader>

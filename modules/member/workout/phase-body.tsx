@@ -5,7 +5,7 @@ import {Button} from "@/components/ui/button";
 import {Card,CardContent,CardDescription,CardHeader,CardTitle} from "@/components/ui/card";
 import {useClasses} from "../classes/hooks/use-classes";
 import {heading} from "./goal-charts";
-import {EmptyArt} from "./goals";
+import {EmptyArt} from "@/components/common/empty-art";
 import {iso,type Journal} from "./model";
 
 // Both measurements and photos supply ascending ISO dates.
@@ -54,6 +54,6 @@ export function PhaseBody({body,dates}:{body:Journal["body"];dates:number[]}){
           {first!==last&&a!=null&&b!=null&&<CardDescription>{number.format(b-a)} {key==="fat"?tr("điểm %","pp","ポイント"):unit}</CardDescription>}
         </div>;
       })}
-    </CardContent>:<CardContent><EmptyArt kind="trend" text={tr("Chưa có số đo trong giai đoạn này","No measurements this phase","この期間の測定なし")}/></CardContent>}
+    </CardContent>:<CardContent><EmptyArt text={tr("Chưa có số đo trong giai đoạn này","No measurements this phase","この期間の測定なし")}/></CardContent>}
   </Card>;
 }

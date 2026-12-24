@@ -8,18 +8,17 @@ export function FeedList() {
   const { posts, loadMore } = useFeedStore();
 
   useEffect(() => {
+    const content = document.getElementById("dashboard-content");
+    if (!content) return;
     const handleScroll = () => {
-      if (
-        window.innerHeight + window.scrollY >=
-        document.body.offsetHeight - 200
-      ) {
+      if (content.clientHeight + content.scrollTop >= content.scrollHeight - 200) {
         loadMore();
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    content.addEventListener("scroll", handleScroll);
+    return () => content.removeEventListener("scroll", handleScroll);
+  }, [loadMore]);
 
   return (
     <div className="space-y-4">

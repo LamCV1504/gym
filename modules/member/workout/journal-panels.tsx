@@ -1,4 +1,6 @@
 "use client";
+import {splitLabels} from "./workout-splits";
+import {trainingProgress} from "./tracking";
 import {HabitJournal} from "./habit-journal";
 import {heading} from "./goal-charts";
 import {ChevronLeft,ChevronRight,Dumbbell,Utensils,CheckCheck} from "lucide-react";
@@ -24,7 +26,7 @@ export function adherenceStats(j:Journal,dates:number[]){
   const nutrition=average(records.flatMap(r=>r.macroScore==null?[]:[r.macroScore]));
   const recovery=average(records.flatMap(r=>r.habitScore==null?[]:[r.habitScore]));
   const scores=[
-    [due.length?completed/due.length:null,40],[nutrition,35],[recovery,25]
+    [average(due.map(d=>trainingProgress(j,d).score??0)),40],[nutrition,35],[recovery,25]
   ] as const;
   const valid=scores.filter(([n])=>n!==null);
   const adherence=valid.length?valid.reduce((s,[v,w])=>s+(v??0)*w,0)/valid.reduce((s,[,w])=>s+w,0):null;
@@ -46,7 +48,7 @@ export function Summary({j,dates}:{j:Journal;dates:number[]}){
   const pct=(v:number|null)=>v==null?"—":Math.round(100*v)+"%";
   return <Card size="sm"><CardHeader>
     <CardTitle className={heading}>{tr("Tuân thủ trong tuần","Weekly adherence","週間達成率")} · {pct(adherence)}</CardTitle>
-    <CardDescription>{tr("Tập 40% · Dinh dưỡng 35% · Thói quen 25%. Chỉ tính mục có dữ liệu.","Training 40% · Nutrition 35% · Habits 25%. Available metrics only.","運動40%・栄養35%・習慣25%。記録済みの項目のみ。")}</CardDescription>
+    <CardDescription>{tr("Tập 40% · Dinh dưỡng 35% · Thói quen 25%. Chỉ tiêu chưa ghi được tính 0%.","Training 40% · Nutrition 35% · Habits 25%. Missing entries count as zero.","運動40%・栄養35%・習慣25%。未記録は0%。")}</CardDescription>
   </CardHeader>
   <CardContent className="grid gap-3 sm:grid-cols-3">
     {sections.map(({name,icon:Icon,score,detail})=><div key={name} className="space-y-2">
@@ -99,11 +101,13 @@ export function JournalPanel({j,d,today,pick,save,workout,tab,change,labels}:{
             const count=key==="nutrition"?row.meals.length:Object.values(row.values).filter(v=>v!=null).length;
             const recorded=key==="history"?["completed","active","partial"].includes(state):count>0;
             const text=key==="history"?labels[state]:count?String(count):missing;
-            const symbol=key==="history"?({completed:"✓",active:"◐",partial:"◐",rest:"○",scheduled:"◷",missed:"×",free:"—"})[state]:count||"—";
-            const title=iso(date)+" · "+name+" · "+text;
-            return <Button key={date} className="px-1" size="sm" disabled={date>today} aria-pressed={d===date&&tab===key}
+            const stats=key==="history"?trainingProgress(j,date):null;
+            const symbol=stats?.planned?stats.performed+"/"+stats.planned:key==="history"?({completed:"✓",active:"◐",partial:"◐",rest:"○",scheduled:"◷",missed:"×",free:"—"})[state]:count||"—";
+            const split=key==="history"?splitLabels[row.split]:"";
+            const title=[iso(date),name,split,text].filter(Boolean).join(" · ");
+            return <Button key={date} className="h-auto min-h-8 min-w-0 flex-col gap-0.5 px-0.5 py-1" size="sm" disabled={date>today} aria-pressed={d===date&&tab===key}
               title={title} aria-label={title} variant={d===date&&tab===key?"default":recorded?"secondary":"ghost"}
-              onClick={()=>change(key,date)}>{date>today?"…":symbol}</Button>;
+              onClick={()=>change(key,date)}>{date>today?"…":symbol}{split&&<span className="max-w-full truncate text-[10px] sm:text-xs">{split}</span>}</Button>;
           })}</div>
         </div>)}
         <CardDescription>{tr("✓ Hoàn thành · ◐ Đang tập / một phần · ○ Nghỉ · ◷ Có lịch · × Bỏ buổi. Hai hàng dưới là số bữa ăn và thói quen đã ghi.","✓ Done · ◐ In progress / partial · ○ Rest · ◷ Scheduled · × Missed. Numbers count logged meals and habits.","✓ 完了 · ◐ 進行中・一部 · ○ 休み · ◷ 予定 · × 未実施。数字は食事・習慣の記録数。")}</CardDescription>
@@ -112,12 +116,12 @@ export function JournalPanel({j,d,today,pick,save,workout,tab,change,labels}:{
     <Summary j={j} dates={week.filter(date=>date<=today)}/>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div>
-        <strong>{format(d,locale,{weekday:"long",day:"numeric",month:"long"})} · {labels[status(j,d,today)]}</strong>
+        <strong>{format(d,locale,{weekday:"long",day:"numeric",month:"long"})}</strong>
         <CardDescription>{r.phase ? r.phase.goal+" · "+tr("Tuần","Week","週")+" "+(1+Math.floor((d-r.phase.start)/day/7)):labels.free}</CardDescription>
       </div>
       <div><DatePicker aria-label={tr("Ngày","Date","日付")} max={iso(today)} value={iso(d)} required onValueChange={date=>pick(parse(date))}/></div>
     </div>
-    <Tabs value={tab} onValueChange={value=>change(value)}><TabsList className="h-auto flex-wrap">
+    <Tabs value={tab} onValueChange={value=>change(value)}><TabsList>
       <TabsTrigger value="history">{tr("Tập luyện","Training","運動")}</TabsTrigger>
       <TabsTrigger value="nutrition">{t("home.daily.nutrition")}</TabsTrigger>
       <TabsTrigger value="habits">{t("home.daily.habits")}</TabsTrigger>

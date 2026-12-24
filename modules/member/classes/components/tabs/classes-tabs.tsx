@@ -28,7 +28,7 @@ export function ClassesTabs() {
   const selected = active ? sessions(midnight(active),account?.changes).find(s=>s.start===active) : null;
   const [notice, setNotice] = useState("");
   if (!now) return (
-    <div aria-busy="true" className="space-y-5 pr-14">
+    <div aria-busy="true" className="space-y-5">
       <Skeleton className="h-9 w-48" />
       <Skeleton className="h-8 w-3/4" />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7">
@@ -59,7 +59,7 @@ export function ClassesTabs() {
   const next = items.find(s => ids.includes(s.id) && s.start > now && s.start - now <= 1800000);
 
   return (
-    <div className="space-y-4 pb-8 pr-14">
+    <div className="space-y-4 pb-8">
       <h1 className="text-2xl font-semibold">{tr("Lịch lớp học","Class schedule","クラス予定")}</h1>
       <Tabs defaultValue="all" className="gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

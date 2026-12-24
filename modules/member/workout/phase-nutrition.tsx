@@ -13,7 +13,7 @@ import {useClasses} from "../classes/hooks/use-classes";
 import {days,iso,type Journal,type Phase} from "./model";
 import {average,daily,energy,fraction,nutrients} from "./tracking";
 import {heading} from "./goal-charts";
-import {EmptyArt} from "./goals";
+import {EmptyArt} from "@/components/common/empty-art";
 
 const colors={protein:"#38bdf8",carbs:"#eab308",fat:"#a78bfa"};
 const factors={protein:4,carbs:4,fat:9};
@@ -79,7 +79,7 @@ export function PhaseNutrition({j,phase,today,date,choose,openDay}:{
             {nutrients.map(k=><span key={k} className="flex items-center gap-1"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill={colors[k]}/></svg>{t("home.daily."+k)}</span>)}
             <span>┄ {targetLabel} (kcal)</span>
           </div>
-        </>:<EmptyArt kind="trend" text={missing}/>}
+        </>:<EmptyArt text={missing}/>}
       </CardContent>
       <CardContent className="grid grid-cols-7 gap-1">{rows.map(x=>
         <Button key={x.d} variant={x.d===selected?"default":"outline"} className="h-auto flex-col px-1 py-2"

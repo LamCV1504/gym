@@ -64,6 +64,10 @@ export function SessionSets({log,targets,prior,live,update}:{
     return <div key={index} className="space-y-2">
       {n===1&&<div className="flex flex-wrap items-center gap-2">
         <strong>{name}</strong>
+        {!log.finished&&<Button size="sm" variant="outline" onClick={()=>{
+          const skip=!row.skipped;
+          if(update(log.rows.map(item=>item.name===name?{...item,skipped:skip}:item)))setTimer(undefined);
+        }}>{row.skipped?tr("Tập tiếp","Resume","再開"):tr("Bỏ qua","Skip","スキップ")}</Button>}
         {history&&<>
           <CardDescription>PR {best(prior,name)} kg</CardDescription>
           <Button size="sm" variant="ghost" aria-expanded={expanded===name} onClick={()=>expand(expanded===name?undefined:name)}>
@@ -74,7 +78,7 @@ export function SessionSets({log,targets,prior,live,update}:{
       {n===1&&expanded===name&&history&&Array.from(history,([date,rows])=><CardDescription key={date}>
         {iso(date)} · {rows.map(x=>x.kg+" kg × "+x.reps).join(" · ")}
       </CardDescription>)}
-      <div className="flex flex-wrap items-center gap-2 border-b pb-2 text-sm">
+      {!row.skipped&&<div className="flex flex-wrap items-center gap-2 border-b pb-2 text-sm">
         <div className="min-w-24 flex-1">
           {n===1?"":name+" · "}Set {n}
           {target?.name===name&&<CardDescription>{tr("Kế hoạch","Plan","予定")}: {target.kg} kg × {target.reps}</CardDescription>}
@@ -89,7 +93,7 @@ export function SessionSets({log,targets,prior,live,update}:{
         </Field>)}
         <Button size="sm" aria-label={name+" · Set "+n} disabled={!row.reps||log.finished} aria-pressed={done}
           variant={done?"default":"outline"} onClick={()=>replace({done:!done})}>✓</Button>
-      </div>
+      </div>}
       {live&&done&&timer?.index===index&&<RestClock timer={timer} stop={()=>setTimer(undefined)}
         extend={()=>setTimer({...timer,end:timer.end+15000,seconds:timer.seconds+15})}/>}
     </div>;

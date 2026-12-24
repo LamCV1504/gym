@@ -1,9 +1,9 @@
 import {Select,SelectTrigger,SelectValue,SelectContent,SelectItem} from "@/components/ui/select";
-import {EmptyArt} from "./goals";
+import {EmptyArt} from "@/components/common/empty-art";
 import { useId,useState } from "react";
 import { CartesianGrid, Line, ComposedChart, Area, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Translate } from "../classes/hooks/use-classes";
-import { best, days, iso, plan, sets, volume, type Journal, type Phase } from "./model";
+import { best, days, iso, scheduled, sets, volume, type Journal, type Phase } from "./model";
 
 function series(journal: Journal, phase: Phase, today: number, exercise: string) {
   return days(phase.start, Math.min(today, phase.end)).map(date => {
@@ -12,7 +12,7 @@ function series(journal: Journal, phase: Phase, today: number, exercise: string)
     const matching = rows.filter(row => row.name === exercise);
     return {
       date: iso(date),
-      planned: plan(phase, date).length > 0,
+      planned: scheduled(phase,date),
       completed: !!log?.finished,
       volume: volume(rows),
       minutes: log?.minutes ?? 0,
@@ -100,7 +100,7 @@ export function Analytics({ journal, phase, today, tr }: Props) {
               <Area type="monotone" connectNulls fill={"url(#"+fillId+")"} dataKey="value" name={selectedLabel} stroke="var(--primary)" strokeWidth={3} isAnimationActive={false}/>
             </ComposedChart>
           </ResponsiveContainer>
-        </div> : <EmptyArt kind="trend" text={tr("Chưa có số liệu","No measurements","データなし")}/>}
+        </div> : <EmptyArt text={tr("Chưa có số liệu","No measurements","データなし")}/>}
     </div>
   </section>;
 }

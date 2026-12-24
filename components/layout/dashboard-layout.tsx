@@ -7,7 +7,7 @@ import type {memberProfile} from "@/lib/member-profile";
 import {useTheme} from "@/theme/use-theme";
 import {useLocaleSwitcher} from "@/i18n/use-locale-switcher";
 import { Sidebar } from "@/components/layout/sidebar";
-import { MemberBreadcrumb } from "./member-breadcrumb";
+import { BreadcrumbSlot, MemberBreadcrumb, scrollContentToTop } from "./member-breadcrumb";
 import { usePathname } from "next/navigation";
 import { TopActions } from "@/components/layout/top-action";
 import { RightChatRail, type ChatPanel } from "@/components/layout/right-chat-rail";
@@ -24,7 +24,11 @@ export function DashboardLayout({
   preferences:ReturnType<typeof memberProfile>;
 }) {
   const [expandedChat, setExpandedChat] = useState<ChatPanel>(null);
-  const services = ["membership","classes"].includes(usePathname().split("/")[2]);
+  const pathname = usePathname();
+  const route = pathname.split("/")[2];
+  const [scrolled, setScrolled] = useState(false);
+  const [breadcrumb, setBreadcrumb] = useState<HTMLDivElement | null>(null);
+  useEffect(scrollContentToTop, [pathname]);
   const user=useAuthStore(s=>s.user);
   const profileId=useProfileStore(s=>s.profile?.id);
   const {setMode}=useTheme();
@@ -51,13 +55,30 @@ export function DashboardLayout({
   return (
     <SidebarProvider>
       <TooltipProvider delay={300}>
-      <div className="flex h-screen overflow-hidden">
+      <div className="flex h-dvh overflow-hidden">
         <Sidebar />
 
-        <main className="flex-1 relative overflow-y-auto max-w-full mx-auto transition-all duration-300 px-8">
-          <TopActions messagesOpen={expandedChat === "group"} onOpenMessages={() => setExpandedChat(expandedChat === "group" ? null : "group")} />
-          <div className="pb-4 pt-20">{services?<div className="space-y-4"><MemberBreadcrumb/>{children}</div>:children}</div>
-        </main>
+        <div className="relative flex min-w-0 flex-1 flex-col">
+          <header className="pointer-events-none relative z-40 shrink-0 pl-4 pr-22 pt-20 sm:pl-8 sm:pr-28 [&>*:not([aria-hidden])]:pointer-events-auto">
+            {route === "home" && scrolled && (
+              <div aria-hidden="true" className="dashboard-header-background pointer-events-none absolute inset-0 -z-10" />
+            )}
+            <TopActions messagesOpen={expandedChat === "group"} onOpenMessages={() => setExpandedChat(expandedChat === "group" ? null : "group")} />
+            <div ref={setBreadcrumb} className="pb-4 empty:hidden">
+              {["membership", "classes"].includes(route) && <MemberBreadcrumb />}
+            </div>
+          </header>
+          {/* Let the home hero extend above its card into the header space. */}
+          <div
+            id="dashboard-content"
+            onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)}
+            className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto ${route === "home" ? "-mt-20 pt-20" : ""}`}
+          >
+            <main className="pl-4 pr-22 pb-4 sm:pl-8 sm:pr-28">
+              <BreadcrumbSlot.Provider value={breadcrumb}>{children}</BreadcrumbSlot.Provider>
+            </main>
+          </div>
+        </div>
 
         <RightChatRail expanded={expandedChat} onExpandedChange={setExpandedChat} />
 

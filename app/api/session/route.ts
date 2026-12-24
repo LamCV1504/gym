@@ -2,7 +2,7 @@ import {NextResponse,type NextRequest} from "next/server";
 import {randomBytes,scrypt,timingSafeEqual} from "node:crypto";
 import {promisify} from "node:util";
 import {memberDb} from "@/lib/member-db.mjs";
-import {hashToken,sessionUser} from "@/lib/member-session";
+import {accountRole,hashToken,sessionUser} from "@/lib/member-session";
 import {loginSchema} from "@/services/schema/login.schema";
 import {loginMockService} from "@/services/mock/auth.mock";
 import type {User} from "@/stores/auth-store";
@@ -31,7 +31,7 @@ export async function POST(req:NextRequest){
     let user:User|null=null;
     const actual=await promisify(scrypt)(password,row?.salt??randomBytes(16).toString("hex"),64) as Buffer;
     if(row&&timingSafeEqual(actual,Buffer.from(row.digest,"hex"))){
-      user={id:row.id,phone:row.phone,name:row.name,registeredAt:row.registeredAt,role:"member",avatar:"/avatar.png"};
+      user={id:row.id,phone:row.phone,name:row.name,registeredAt:row.registeredAt,role:accountRole(row.id),avatar:"/avatar.png"};
     }else if(!row&&process.env.NODE_ENV!=="production"){
       user=await loginMockService(parsed.data).then(r=>r.user).catch(()=>null);
     }

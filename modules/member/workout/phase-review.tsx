@@ -47,7 +47,7 @@ export function PhaseReview({j,phase,today,save,select,body,create}:{
         save({...j,reviews:{...j.reviews,[phase.start]:{date:today,note}}});
       }}>
         <Field>{tr("Điều cần duy trì hoặc thay đổi","What to keep or change","継続・改善する点")}<Input name="note" defaultValue={review?.note} maxLength={500}/></Field>
-        <Button type="submit" variant="outline">{review?tr("Cập nhật tổng kết","Update review","更新"):tr("Lưu tổng kết","Save review","保存")}</Button>
+        <Button type="submit" variant="outline">{review?tr("Cập nhật tổng kết","Update review","更新"):tr("Xác nhận hoàn thành Phase","Complete phase","完了を確認")}</Button>
       </form>}
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="secondary" onClick={body}>InBody & Photos</Button>

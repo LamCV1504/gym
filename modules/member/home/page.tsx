@@ -28,7 +28,7 @@ export function MemberHome({ loading = false }: { loading?: boolean }) {
   return (
     <div
       data-member-home
-      className="mx-auto w-full max-w-7xl space-y-4 pb-8 pr-12 sm:pr-14"
+      className="mx-auto w-full max-w-7xl space-y-4 pb-8"
     >
       <div className="grid min-w-0 items-stretch gap-4 [&>section]:min-h-[30dvh] xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {loading ? <HeroSkeleton /> : <Hero />}

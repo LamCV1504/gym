@@ -1,4 +1,6 @@
 "use client";
+import {useAuthStore} from "@/stores/auth-store";
+import {TrainerPlans} from "@/modules/member/workout/coaching-panel";
 import { useConfirmation } from "@/components/ui/form-feedback";
 
 import { services, type ScheduleCommand } from "@/modules/member/classes/manage";
@@ -18,6 +20,14 @@ import { day, format, midnight, sessions, timeRange } from "@/modules/member/cla
 import { lookup } from "@/modules/member/classes/booking";
 
 export function TrainerHome() {
+  const demo=useAuthStore(s=>s.user?.id==="2");
+  return <section className="mx-auto max-w-4xl space-y-4 pb-12">
+    <TrainerPlans/>
+    {demo&&<DemoAttendance/>}
+  </section>
+}
+
+function DemoAttendance() {
   const ask = useConfirmation();
   const { tr, now, locale } = useClasses();
   const [editing,edit] = useState<Session | "new" | null>(null);
@@ -41,7 +51,8 @@ export function TrainerHome() {
   const current = editing && editing !== "new" ? editing : null;
   const locked = !!current && !!(a.bookings[current.id] || a.waiting?.[current.id]);
   const stamp = (time:number)=>format(time,locale,{dateStyle:"medium"});
-  return <section className="mx-auto max-w-4xl space-y-4 pr-14 pb-12">
+  return <section className="mx-auto max-w-4xl space-y-4 pb-12">
+
     <h1 className="text-2xl font-semibold">{demoTrainer} · {tr("Điểm danh","Attendance","出欠")}</h1>
     <p className="text-sm text-muted-foreground">{tr("Demo · Chỉ dữ liệu hội viên trên thiết bị này. Xác nhận vắng hoặc PT hủy sẽ hoàn lượt.","Demo · Local member only. Absence or trainer cancellation releases the credit.","デモ・欠席、取消で利用枠を返却")}</p>
     <div className="flex flex-wrap items-center gap-2">

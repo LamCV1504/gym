@@ -1,27 +1,37 @@
 "use client";
+import {useCoaching,type Coaching} from "./use-coaching";
+import {withCoaching,personalOnly,overlaps} from "./coaching";
+import {MemberCoaching,ShareJournal} from "./coaching-panel";
+import {trainingProgress} from "./tracking";
+import {linkDay,plannedPhase} from "./model";
 import { useConfirmation } from "@/components/ui/form-feedback";
 
 import { useState } from "react";
-import {Goals,EmptyArt} from "./goals";
-import {MemberBreadcrumb} from "@/components/layout/member-breadcrumb";
+import {EmptyArt} from "@/components/common/empty-art";
+import {Goals} from "./goals";
+import {MemberBreadcrumb, scrollContentToTop} from "@/components/layout/member-breadcrumb";
 import {demoJournal} from "./demo";
 import {Field} from "./fields";
-import type {Goal} from "./model";
+import type {Setup} from "./planner";
 import {PhaseTraining} from "./phase-training";
 import {PhaseNutrition} from "./phase-nutrition";
 import {PhaseHeader,PhaseOverview} from "./phase-overview";
 import {useSearchParams} from "next/navigation";
 import Link from "next/link";
 import {useJournal} from "./use-journal";
-import {Overall} from "./phase-panels";
+
 import {PhaseHabits} from "./phase-habits";
-import { ExercisePicker } from "./exercise-picker";
+import { estimate, recordedCalories } from "./planning";
+import {splitLabels} from "./workout-splits";
+import { ExerciseForm } from "./exercise-form";
+import {useProfileStore} from "../profile/hooks/useProfile";
 import {Planner} from "./planner";
 import {JournalPanel,adherenceStats} from "./journal-panels";
 import {daily} from "./tracking";
 import {Photos} from "./photos";
 import {PhaseBody} from "./phase-body";
 import {PhaseReview} from "./phase-review";
+import {WorkoutEntryDialog} from "./workout-entry-dialog";
 import {SessionSets} from "./session-sets";
 import {JournalSync} from "./journal-sync";
 import {Button} from "@/components/ui/button";
@@ -34,20 +44,36 @@ import {Tabs,TabsList,TabsTrigger} from "@/components/ui/tabs";
 import {useClasses} from "../classes/hooks/use-classes";
 import {day,midnight} from "../classes/schedule";
 import {exercises} from "../explore/data/mockData";
-import {days,iso,parse,phaseAt,plan,status,sets,best,volume,type Phase,type Journal,type Row,type Log} from "./model";
+import {days,iso,parse,phaseAt,plan,status,sets,best,volume,type Journal,type Row,type Log} from "./model";
 
 export function Today(){return <Dashboard home/>}
 export default function Workout(){return <Dashboard/>}
 
 function Dashboard({home=false}:{home?:boolean}){
   const {id,now,tr,data,error,failed,save}=useJournal(home);
+  const api=useCoaching();
   const demo=useSearchParams().get("demo")==="1"&&!home;
   if(error || !id) return <p>{tr("Cần tài khoản hội viên","Member account required","会員限定")}</p>;
   if(!data || !now) return <Skeleton className="h-[650px]"/>;
   if(demo)return <Preview key={id+midnight(now)} today={midnight(now)}/>;
-  return <div className={home?"min-w-0":"space-y-4 pb-20 sm:pr-12"}>
+  if(api.loading)return <Skeleton className="h-48"/>;
+  const plans=api.data?.plans??[];
+  const today=midnight(now);
+  const journal=withCoaching(data,plans,today);
+  function persist(next:Journal,d?:number){
+    if(!data)return false;
+    if(next.goal?.source==="SELF"&&next.goal!==journal.goal&&plans.some(r=>r.approved&&overlaps({...r.approved.goal,end:r.retired?r.closed!:r.approved.goal.end},next.goal!)))return false;
+    if(d!==undefined&&!journal.links?.[d]&&!next.links?.[d])next=linkDay(next,d,phaseAt(journal,d)??null);
+    const raw=personalOnly(next,data,plans);
+    if(raw.goal?.source==="TRAINER")return false;
+    return save(raw,d);
+  }
+  return <div className={home?"min-w-0":"space-y-4 pb-20"}>
     {failed && <p role="alert">{tr("Không lưu được, kiểm tra lại dữ liệu","Save failed, check data","保存失敗")}</p>}
-    <Workspace key={id} j={data} today={midnight(now)} home={home} save={save}/>
+    {api.error&&<p role="alert">{api.error}</p>}
+    {plans.filter(r=>r.approved&&!r.closed&&api.data?.assignments.some(a=>a.id===r.assignment&&a.expires>now)).map(r=>
+      <ShareJournal key={r.id} record={r} j={journal} today={today}/>)}
+    <Workspace key={id} j={journal} today={today} home={home} save={persist} api={api}/>
     <JournalSync key={`sync:${id}`} {...{id,data,home}}/>
   </div>
 }
@@ -58,21 +84,20 @@ const grid="grid gap-3 sm:grid-cols-2 lg:grid-cols-3";
 function Preview({today}:{today:number}){
   const [j,set]=useState(()=>demoJournal(today));
   const {tr,locale}=useClasses();
-  return <div className="space-y-4 pb-20 sm:pr-12">
+  return <div className="space-y-4 pb-20">
     <Link href={"/"+locale+"/workout?tab=overview"}>{tr("Dữ liệu mẫu · Thoát xem thử","Demo data · Exit preview","サンプル · 終了")} →</Link>
     <Workspace j={j} today={today} home={false} preview save={next=>{set(next);return true}}/>
   </div>
 }
 
-function Workspace({j,today,home,save,preview=false}:{preview?:boolean;j:Journal;today:number;home:boolean;save:(j:Journal,date?:number)=>boolean}){
+function Workspace({j,today,home,save,api,preview=false}:{api?:Coaching;preview?:boolean;j:Journal;today:number;home:boolean;save:(j:Journal,date?:number)=>boolean}){
   const ask = useConfirmation();
   const {tr,locale}=useClasses();
   const params=useSearchParams();
   const requested = params.get("tab");
   const tab=params.has("history")?"history":requested && ["history","nutrition","habits","plan","results","body","food","recovery"].includes(requested)?requested:"overview";
-  const [filter,filterMoves]=useState("all");
-  const [wizard,open]=useState<{source?:Phase;editing:boolean;prior?:Phase[];newGoal?:Goal}>();
-  const [setup,configure]=useState<{editing:boolean;initial?:Goal;draft?:Phase;prior?:Phase[];fromPlan?:boolean}>();
+  const profileWeight=useProfileStore(state=>state.profile?.weight);
+  const [setup,configure]=useState<Setup>();
   function change(next: string,selectedDate?:number) {
     const url = new URL(window.location.href);
     if(selectedDate!==undefined)url.searchParams.set("date",iso(selectedDate));
@@ -91,7 +116,7 @@ function Workspace({j,today,home,save,preview=false}:{preview?:boolean;j:Journal
   const selected=Number(params.get("phase"));
   function select(start:number){
     const url=new URL(location.href);
-    document.querySelector("main")?.scrollTo(0,0);
+    scrollContentToTop();
     url.searchParams.set("tab","overview");
     url.searchParams.delete("date");
     if(start)url.searchParams.set("phase",String(start));else url.searchParams.delete("phase");
@@ -102,6 +127,9 @@ function Workspace({j,today,home,save,preview=false}:{preview?:boolean;j:Journal
   const phase=j.phases.find(p=>p.start===selected) ?? current ?? j.phases.at(-1);
   const d=home?today:date;
   const p=phaseAt(j,d);
+  const available=plannedPhase(j,d);
+  const goalForDay=j.history?.find(h=>p&&h.starts.includes(p.start))?.goal??j.goal;
+  const scoreToday=trainingProgress(j,d);
   const targets=plan(p,d);
   const log:Log=j.logs[d] ?? {rows:targets,minutes:0,cardio:0,finished:false};
   const done=sets(log);
@@ -114,53 +142,52 @@ function Workspace({j,today,home,save,preview=false}:{preview?:boolean;j:Journal
   const field=(name:string,label:string,value?:number,max?:number,required=false,min=0)=>
     <Field className="text-sm">{label}<Input type="number" name={name} min={min} max={max} step="any" required={required} defaultValue={value||""}/></Field>;
   function patch(values:Partial<Log>){
-    return save({...j,logs:{...j.logs,[d]:{...log,finished:false,...values}}},d);
+    const next={...log,finished:false,...values};
+    const record=values.rows||values.finished?recordedCalories(next,bodyWeight):next;
+    return save({...j,logs:{...j.logs,[d]:record}},d);
   }
   const r=daily(j,d);
   const prior=Object.keys(j.logs).map(Number).filter(t=>t<d).sort((a,b)=>b-a).flatMap(t=>sets(j.logs[t]).map(row=>({...row,date:t})));
   const recent=[...new Set(prior.map(x=>x.name))];
-  const moves=filter==="saved"?j.saved??[]:filter==="recent"?recent:[...new Set([...(j.saved??[]),...recent,...names])];
+  const options={all:[...new Set([...(j.saved??[]),...recent,...names])],recent,saved:j.saved??[]};
+  const lastWeight=Object.keys(j.body).map(Number).filter(t=>t<=d&&j.body[t].weight).sort((a,b)=>b-a)[0];
+  const bodyWeight=j.body[lastWeight]?.weight||j.goal?.baseline.weight||profileWeight||0;
   function add(rows:Row[],apply:(r:Row[])=>void){
-    return <form className={groups} onSubmit={e=>{
-      e.preventDefault();
-      const f=new FormData(e.currentTarget);
-      const name=String(f.get("exercise")).trim();
-      if(name) apply([...rows,...Array.from({length:Number(f.get("sets"))},()=>({name,kg:Number(f.get("kg")),reps:Number(f.get("reps")),rest:Number(f.get("rest")),done:false}))]);
-    }}>
-      <Tabs value={filter} onValueChange={filterMoves}><TabsList className="h-auto flex-wrap">
-        <TabsTrigger value="all">{tr("Tất cả","All","すべて")}</TabsTrigger>
-        <TabsTrigger value="recent">{tr("Đã tập","Recent","履歴")} ({recent.length})</TabsTrigger>
-        <TabsTrigger value="saved">{tr("Đã lưu","Saved","保存済み")} ({j.saved?.length??0})</TabsTrigger>
-      </TabsList></Tabs>
-      <Field className="min-w-32 flex-1 text-sm">{tr("Bài tập","Exercise","種目")}<ExercisePicker moves={moves} saved={j.saved} name="exercise" required/></Field>
-      <Field className="w-16 text-sm">Sets<Input type="number" name="sets" defaultValue={3} min={1} max={50} required/></Field>
-      <div className="w-20">{field("kg","kg")}</div>
-      <Field className="w-16 text-sm">Reps<Input type="number" name="reps" defaultValue={10} min={1} required/></Field>
-      {field("rest",tr("Nghỉ (giây)","Rest (sec)","休憩秒"),60)}
-      <Button className="self-end" type="submit">+ {tr("Thêm","Add","追加")}</Button>
-    </form>
+    return <ExerciseForm split={r.split} {...{options,rows}} apply={next=>apply(next.map((row,i)=>i<rows.length?row:{...row,plannedExerciseId:null}))} weight={bodyWeight}/>;
   }
   const history=tr("Lịch sử","History","履歴");
+  const empty=!log.rows.length&&!log.cardio&&!log.minutes&&!log.finished;
+  const entry=!log.finished&&<WorkoutEntryDialog {...{tr,log,patch,add}}/>;
   const journal=<Card key={d} className={"gap-4 p-5 "+(home?"h-[650px] overflow-y-auto":"")}>
     <div className="flex items-center justify-between">
-      <strong>{home?tr("Bài tập hôm nay","Today's workout","今日の運動"):iso(d)}</strong>
+      <strong>{home?tr("Bài tập hôm nay","Today's workout","今日の運動"):iso(d)}{r.split!=="auto"&&<span className="ml-2 text-primary-text">· {splitLabels[r.split]}</span>}</strong>
       {home && <Link className="text-sm text-primary-text" href={"/"+locale+"/workout?tab=history"}>Workout →</Link>}
     </div>
+    {empty?<div className="flex flex-1 flex-col items-center justify-center gap-2 py-6">
+      <EmptyArt text={!p&&home?tr("Chưa thiết lập lịch tập cho hôm nay.","No workout scheduled for today.","今日のトレーニング予定はありません。"):
+        !p?tr("Chưa thiết lập lịch tập cho ngày này.","No workout scheduled for this day.","この日のトレーニング予定はありません。"):
+        r.targets?.aerobic[r.index]?tr("Mục tiêu cardio","Cardio target","有酸素運動の目標")+" · "+r.targets.aerobic[r.index]+" min":
+        r.training?tr("Chưa có bài tập cho buổi này.","No exercises for this session yet.","このセッションにはまだ種目がありません。"):
+        tr("Ngày nghỉ. Bạn vẫn có thể ghi thêm bài tập.","Rest day. You can still log a workout.","休息日です。トレーニングも記録できます。")}/>
+      {entry}
+    </div>:<>
     <p className="text-sm">{p && p.goal+" · "+(1+(d-p.start)/day)+"/"+(1+(p.end-p.start)/day)+" · "}{labels[status(j,d,today)]}</p>
-    {r.targets && r.training && <p>{r.targets.duration[r.index]} min · Cardio {r.targets.aerobic[r.index]} min · {r.targets.burn[r.index]} kcal</p>}
-    {!!log.rows.length&&<Progress value={100*done.length/log.rows.length}/>}
+    {r.targets && r.training && <p>{tr("Kế hoạch","Plan","予定")} · {r.targets.duration[r.index]} min · Cardio {r.targets.aerobic[r.index]} min · {r.targets.autoBurn?.[r.index]?"≈ ":""}{r.targets.burn[r.index]} kcal</p>}
+    {!!scoreToday.planned&&<><p>{scoreToday.performed}/{scoreToday.planned} {tr("bài theo kế hoạch","planned exercises","予定種目")}</p>
+      <Progress value={100*scoreToday.performed/scoreToday.planned}/></>}
     {!!log.rows.length&&<p>{done.length}/{log.rows.length} sets · {volume(done).toLocaleString(locale)} kg</p>}
-    {!home&&!log.rows.length&&!log.cardio&&<EmptyArt kind="phase" text={tr("Chưa có bài tập. Thêm bài bên dưới hoặc ghi số phút cardio.","No exercises yet. Add an exercise or log cardio below.","種目を追加するか、有酸素運動の時間を入力してください。")}/>}
+    {!log.finished&&!!log.rows.length&&!!bodyWeight&&<p className="text-sm text-muted-foreground">
+      {tr("Dự kiến cho toàn bộ các set","Estimated for all sets","全セットの推定")} · ≈ {estimate(log.rows,bodyWeight).kcal} kcal
+    </p>}
+    {!!(log.minutes||log.cardio||log.burned)&&<p className="text-sm text-muted-foreground">{tr("Đã ghi","Logged","記録")} · {log.minutes} min · Cardio {log.cardio} min · {log.estimatedBurn?"≈ ":""}{log.burned??0} kcal</p>}
     {log.minutes<log.cardio&&<p role="alert">{tr("Tổng thời gian phải bao gồm cả phút cardio.","Total time must include cardio minutes.","合計時間には有酸素運動を含めてください。")}</p>}
     {!!log.rows.length&&<SessionSets key={String(log.finished)} {...{log,targets,prior}} live={d===today} update={rows=>patch({rows})}/>}
-    {!log.finished && add(log.rows,rows=>patch({rows}))}
+    </>}
     <div className={groups}>
-      {(["minutes","cardio","burned"] as const).map(k=><Field className="w-32 text-sm" key={k}>{k==="minutes"?tr("Tổng phút","Total min","合計分"):k==="burned"?"kcal":"Cardio (min)"}<Input type="number" min={0} max={k==="burned"?undefined:1440} disabled={log.finished} value={log[k]||""} onChange={e=>{if(e.target.validity.valid)patch({[k]:Number(e.target.value)})}}/></Field>)}
-    </div>
-    <div className={groups}>
-      {!log.finished && !!log.rows.length && <Button variant="outline" disabled={log.rows.some(r=>!r.reps)} onClick={()=>patch({rows:log.rows.map(r=>({...r,done:true}))})}>{tr("Chọn tất cả","Check all","全選択")}</Button>}
-      {log.finished ? !home && <Button onClick={()=>patch({})}>{tr("Sửa","Edit","編集")}</Button> :
-        <Button disabled={(!done.length&&!log.cardio)||log.minutes<log.cardio} onClick={()=>patch({finished:true})}>{tr("Hoàn thành","Finish","完了")}</Button>}
+      {!empty&&entry}
+      {!log.finished && !!log.rows.length && <Button variant="outline" disabled={log.rows.some(r=>!r.reps)} onClick={()=>patch({rows:log.rows.map(r=>r.skipped?r:({...r,done:true}))})}>{tr("Chọn tất cả","Check all","全選択")}</Button>}
+      {!empty&&(log.finished ? !home && <Button onClick={()=>patch({})}>{tr("Sửa","Edit","編集")}</Button> :
+        <Button disabled={(!done.length&&!log.cardio)||log.minutes<log.cardio} onClick={()=>patch({finished:true})}>{tr("Kết thúc buổi tập","Finish session","終了")}</Button>)}
       {!home && j.logs[d] && <Button variant="destructive" onClick={async ()=>{
         if(await ask(tr("Xóa kết quả?","Delete log?","削除？"))){const logs={...j.logs};delete logs[d];save({...j,logs},d)}
       }}>{tr("Xóa","Delete","削除")}</Button>}
@@ -168,22 +195,34 @@ function Workspace({j,today,home,save,preview=false}:{preview?:boolean;j:Journal
     </div>
   </Card>;
 
-  if(home) return journal;
-  if(["history","nutrition","habits"].includes(tab))return <><MemberBreadcrumb journal/><JournalPanel {...{j,d,today,pick,save,tab,change,labels}} workout={journal}/></>;
-  function backToGoals(){configure(undefined);open(undefined);select(0)}
-  if(setup)return <><MemberBreadcrumb onBack={backToGoals} detail={setup.editing?tr("Sửa mục tiêu","Edit goal","目標編集"):tr("Thêm mục tiêu","New goal","目標追加")}/><Overall j={j} today={today} initial={setup.initial} fromPlan={setup.fromPlan} prior={setup.prior} editing={setup.editing} cancel={()=>configure(undefined)} submit={goal=>{
-    if(setup.editing){if(save({...j,goal}))configure(undefined);return}
-    configure(undefined);open({newGoal:goal,editing:false,source:setup.draft,prior:setup.prior});
-  }}/></>;
-  if(wizard)return <><MemberBreadcrumb onBack={backToGoals} detail={wizard.newGoal?.name??(wizard.editing?tr("Sửa kế hoạch","Edit plan","編集"):tr("Thêm giai đoạn","Add phase","追加"))}/><Planner moves={moves} {...wizard} {...{j,today,save,add}} cancel={()=>open(undefined)} back={draft=>{configure({initial:wizard.newGoal,fromPlan:true,editing:false,draft});open(undefined)}} finish={()=>{open(undefined);select(0)}}/></>;
-  if(!phase||(!selected&&tab==="overview"))return <Goals {...{j,today,save,grid,groups}} view={select}
-    create={async ()=>{if(!j.goal||await ask(tr("Khi kích hoạt mục tiêu mới, mục tiêu hiện tại sẽ chuyển vào lịch sử. Tiếp tục?","Activating a new goal archives the current one. Continue?","現在の目標を履歴に移しますか？")))configure({editing:false})}}
-    edit={()=>configure({editing:true})} add={()=>open({editing:false})}
+  if(home) return <>
+    {api?.data?.plans.some(r=>r.proposal&&r.decision==="pending")&&<Link className="block mb-2 text-sm font-medium text-primary" href={"/"+locale+"/workout?tab=overview"}>{tr("Bạn có kế hoạch từ PT cần xác nhận","Review your trainer’s plan","トレーナーの計画を確認")} →</Link>}
+    {journal}
+  </>;
+  if(["history","nutrition","habits"].includes(tab))return <><MemberBreadcrumb journal/>
+    {p&&goalForDay?<Card className="p-4"><strong>{goalForDay.name} · {goalForDay.trainerName??tr("Cá nhân","Personal","個人")}</strong>
+      <div className={groups}>{p.goal}<Button variant="outline" onClick={()=>select(p.start)}>{tr("Xem Phase","View phase","詳細")}</Button></div></Card>:
+      <Card className="p-4"><span>{tr("Nhật ký ngoài kế hoạch","Unscheduled journal","予定外")}</span>
+      {available&&<Button variant="outline" className="self-end" onClick={async()=>{
+        if(await ask(tr("Liên kết ngày này với","Link this day to","関連付け")+" "+available.goal+"?"))save(linkDay(j,d,available),d)
+      }}>{tr("Liên kết kế hoạch","Link plan","予定と連携")}</Button>}</Card>}
+    <JournalPanel {...{j,d,today,pick,save,tab,change,labels}} workout={journal}/></>;
+  function backToGoals(){configure(undefined);select(0)}
+  if(setup&&j.goal?.source!=="TRAINER")return <>
+    <MemberBreadcrumb onBack={backToGoals} detail={setup.editing?tr("Sửa kế hoạch","Edit plan","編集"):tr("Thêm mục tiêu","New goal","目標追加")}/>
+    <Planner {...{setup,j,today,save,options}} cancel={backToGoals} finish={backToGoals}/>
+  </>;
+  if(!phase||(!selected&&tab==="overview"))return <Goals
+    pendingPlans={api?.data?.plans.filter(r=>r.decision==="pending"&&r.proposal).length}
+    coaching={api&&<MemberCoaching copy={template=>configure({editing:false,template})} api={api} j={j} today={today}/>} {...{j,today,save,grid,groups}} view={select}
+    create={()=>configure({editing:false})}
+    edit={()=>configure({editing:true})} add={()=>configure({editing:true,append:true})}
     resume={index=>{
-      document.querySelector("main")?.scrollTo(0,0);
+      scrollContentToTop();
       if(index===undefined){
-        if(j.goalDraft)configure({editing:false,initial:j.goalDraft,draft:j.draft,prior:j.pending});
-        else open({source:j.draft,editing:false});
+        if(j.builder)configure({editing:j.builder.editing,resume:true});
+        else if(j.goalDraft)configure({editing:false,resume:true,initial:j.goalDraft});
+        else configure({editing:true,resume:true,source:j.draft,append:true});
         return;
       }
       const previous=j.history?.[index]?.goal;
@@ -195,7 +234,7 @@ function Workspace({j,today,home,save,preview=false}:{preview?:boolean;j:Journal
     }}/>;
   const archive=j.history?.find(h=>h.starts.includes(phase.start));
   const archived=!!archive;
-  const parent=archive?.goal??j.goal;
+  const parent=archive?.goal??api?.data?.plans.find(r=>r.id===phase.goalId)?.approved?.goal??j.goal;
   const past=days(phase.start,Math.min(phase.end,archive?.closed??today));
   const score=adherenceStats(j,past).adherence;
   const dates=Object.keys(j.body).map(Number).sort((a,b)=>b-a);
@@ -217,7 +256,7 @@ function Workspace({j,today,home,save,preview=false}:{preview?:boolean;j:Journal
     url.searchParams.set("tab",destination);
     url.searchParams.set("date",iso(d));
     window.history.pushState(null,"",url);
-    document.querySelector("main")?.scrollTo(0,0);
+    scrollContentToTop();
   }
   function choosePhaseDay(d:number){
     const url=new URL(location.href);
@@ -238,11 +277,11 @@ function Workspace({j,today,home,save,preview=false}:{preview?:boolean;j:Journal
     <MemberBreadcrumb detail={phase.goal} onBack={backToGoals}/>
     <PhaseHeader {...{j,phase,today,select}}/>
     {phase&&<div key={phase.start} className="space-y-4">
-      <Tabs value={tab==="results"?"overview":tab} onValueChange={value=>change(value)}><TabsList className="h-auto flex-wrap">
+      <Tabs value={tab==="results"?"overview":tab} onValueChange={value=>change(value)}><TabsList>
       {Object.entries({overview:tr("Tổng quan","Overview","概要"),plan:tr("Tập luyện","Training","運動"),food:tr("Dinh dưỡng","Nutrition","栄養"),recovery:tr("Thói quen & phục hồi","Habits & recovery","習慣・回復"),body:"InBody & Photos"}).map(([k,v])=><TabsTrigger key={k} value={k}>{v}</TabsTrigger>)}
       </TabsList></Tabs>
-      {(tab==="overview"||tab==="results")&&(archive?.closed??today)>=phase.end&&<PhaseReview {...{j,phase,today,save,select}}
-        body={()=>change("body")} create={source=>open({source,editing:false})}/>}
+      {parent?.source!=="TRAINER"&&(tab==="overview"||tab==="results")&&(archive?.closed??today)>=phase.end&&<PhaseReview {...{j,phase,today,save,select}}
+        body={()=>change("body")} create={source=>configure({source,editing:true,append:true})}/>}
       {(tab==="overview"||tab==="results")&&<PhaseOverview {...{j,phase,today,labels}} metrics={indicators(true)}
         body={()=>change("body")} openDay={openDay}/>}
       {tab==="plan"&&<Card className="p-5"><div className={grid}>{indicators(false)}</div></Card>}
@@ -264,8 +303,8 @@ function Workspace({j,today,home,save,preview=false}:{preview?:boolean;j:Journal
       {!preview&&<Photos key={phase.start} phase={phase} today={archive?.closed??today} readOnly={archived}/>}
     </>}
       <div className="flex flex-wrap justify-end gap-2">
-        {!archived&&phase.end>=today&&<Button variant="secondary" onClick={()=>open({source:phase,editing:true})}>{tr("Sửa kế hoạch","Edit plan","編集")}</Button>}
-        {j.goal&&<Button variant="outline" onClick={()=>open({source:phase,editing:false})}>{tr("Sao chép","Copy","複製")}</Button>}
+        {parent?.source!=="TRAINER"&&!archived&&!j.reviews?.[phase.start]&&phase.start>today&&<Button variant="secondary" onClick={()=>configure({source:phase,editing:true})}>{tr("Sửa kế hoạch","Edit plan","編集")}</Button>}
+        {j.goal&&j.goal.source!=="TRAINER"&&<Button variant="outline" onClick={()=>configure({source:phase,editing:true,append:true})}>{tr("Sao chép","Copy","複製")}</Button>}
       </div>
     </div>}
   </>

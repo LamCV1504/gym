@@ -1,136 +1,685 @@
 "use client";
-import { ExercisePicker } from "./exercise-picker";
-import {Field} from "./fields";
-import {heading} from "./goal-charts";
-import {archive,type Goal} from "./model";
 import { useState } from "react";
-import { Card,CardTitle,CardHeader,CardContent,CardDescription } from "@/components/ui/card";
+import { useTranslation } from "react-i18next";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { DatePicker } from "@/components/ui/date-time-picker";
 import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
-import { day,format } from "../classes/schedule";
+import { DatePicker } from "@/components/ui/date-time-picker";
+import { Textarea } from "@/components/ui/textarea";
+import { useConfirmation } from "@/components/ui/form-feedback";
+import { EmptyArt } from "@/components/common/empty-art";
+import { day } from "../classes/schedule";
 import { useClasses } from "../classes/hooks/use-classes";
-import { iso,parse,type Journal,type Phase,type Row,type Targets } from "./model";
-import { emptyPlan,PlanSummary,TargetsEditor } from "./phase-panels";
-import { energy } from "./tracking";
+import { useProfileStore } from "../profile/hooks/useProfile";
+import { Field } from "./fields";
+import { activePhases, archive, iso, parse, type Body, type Phase, type Journal, type Goal } from "./model";
+import {
+  type Builder,
+  type Metric,
+  blankPhase,
+  distribute,
+  metrics,
+  periods,
+  progress,
+  sessionTargets,
+  validMetrics,
+} from "./planning";
+import { PhaseConfig, actions } from "./phase-config";
+import type { ExerciseOptions } from "./exercise-form";
+import {useAuthStore} from "@/stores/auth-store";
+import {copyPlan,identify,phaseLocked,type Plan} from "./coaching";
 import type { Save } from "./use-journal";
 
-export function Planner({moves,j,today,source,editing,save,add,finish,cancel,newGoal,back,prior}:{
-  moves:string[];newGoal?:Goal;prior?:Phase[];back:(draft:Phase,pending:Phase[])=>void;j:Journal;today:number;source?:Phase;editing:boolean;save:Save;
-  add:(rows:Row[],apply:(rows:Row[])=>void)=>React.ReactNode;
-  finish:(start:number)=>void;cancel:()=>void
-}){
-  const {tr,locale}=useClasses();
-  const [pending,stage]=useState<Phase[]>(prior??[]);
-  const [step,go]=useState(newGoal?1:0);
-  const [index,pick]=useState(0);
-  const [error,report]=useState("");
-  const [saved,mark]=useState(false);
-  const [draft,set]=useState<Phase>(()=>{
-    const copy=source && !editing && source!==j.draft && !newGoal;
-    const goal=newGoal??j.goal;
-    const earliest=Math.max(goal?.start??today,(j.phases.at(-1)?.end??0)+day,newGoal?0:today);
-    const start=copy?Math.max(earliest,source.end+day):source?.start??earliest;
-    const end=source?start+source.end-source.start:goal&&goal.end>=start?Math.min(goal.end,start+20*day):start+20*day;
-    return {goal:newGoal?tr("Giai đoạn 1","Phase 1","フェーズ 1"):j.goal?.name??"",weight:0,fat:0,muscle:0,frequency:0,adherence:0,cardio:0,exercise:"",record:0,
-      week:Array.from({length:7},()=>[]),...source,start,end,revisions:editing?source?.revisions:undefined,targets:source?.targets??emptyPlan()};
+export type Setup = { template?:Plan; editing: boolean; initial?: Goal; source?: Phase; append?: boolean; resume?: boolean };
+const lengthOf = (p: { start: number; end: number }) => 1 + (p.end - p.start) / day;
+const panel = "min-w-0 p-4";
+const unit = { weight: "kg", fat: "%", muscle: "kg", waist: "cm" };
+
+export function Planner({
+  setup,
+  trainer,
+  j,
+  today,
+  save,
+  options,
+  cancel,
+  finish,
+}: {
+  setup: Setup;
+  trainer?:(command:{plan:Plan}|{draft:Builder})=>Promise<boolean>;
+  j: Journal;
+  today: number;
+  save: Save;
+  options: ExerciseOptions;
+  cancel: () => void;
+  finish: () => void;
+}) {
+  const { tr } = useClasses();
+  const { t } = useTranslation();
+  const ask = useConfirmation();
+  const memberId=useAuthStore(s=>s.user?.id);
+  const profile = useProfileStore((s) => trainer?undefined:s.profile);
+  const active = activePhases(j);
+  const phaseName = (i: number) => tr("Giai đoạn", "Phase", "フェーズ") + " " + (i + 1);
+  const [state, set] = useState<Builder>(() => {
+    if (setup.resume && j.builder) return j.builder;
+    const editing = setup.editing;
+    const start = Math.max(today, (j.phases.at(-1)?.end ?? 0) + day);
+    if(setup.template)return copyPlan(setup.template,start);
+    const last = Object.keys(j.body)
+      .map(Number)
+      .filter((d) => d <= today)
+      .sort((a, b) => b - a)[0];
+    const baseline = j.body[last] ?? {
+      weight: profile?.weight || 0,
+      muscle: 0,
+      fat: profile?.bodyFat || 0,
+      waist: profile?.waist || 0,
+    };
+    let goal = setup.initial ??
+      (editing ? j.goal : undefined) ?? {
+        name: "",
+        start,
+        end: start + 83 * day,
+        baseline,
+        target: { weight: profile?.targetWeight || 0, muscle: 0, fat: 0 },
+      };
+    let phases = editing ? [...active] : [];
+    if (setup.resume && j.goalDraft && j.draft) phases = [...(j.pending ?? []), j.draft];
+    let index = Math.max(
+      0,
+      phases.findIndex((p) => p.start === setup.source?.start),
+    );
+    if (setup.append) {
+      const from = Math.max(goal.start, start);
+      const end =
+        setup.source === j.draft && setup.source
+          ? setup.source.end
+          : from + ((setup.source ? lengthOf(setup.source) : 28) - 1) * day;
+      const extra = setup.source
+        ? { ...setup.source, start: from, end, startedAt: undefined, revisions: undefined }
+        : blankPhase(from, end, phaseName(phases.length));
+      goal = { ...goal, end: Math.max(goal.end, end) };
+      index = phases.length;
+      phases.push({ ...extra, goal: extra.goal || phaseName(index) });
+      if (!setup.source) phases = distribute(goal, phases, index);
+    }
+    if (!phases.length) {
+      phases = distribute(
+        goal,
+        periods(goal.start, goal.end, "count", Math.min(3, lengthOf(goal))).map((p, i) =>
+          blankPhase(p.start, p.end, phaseName(i)),
+        ),
+      );
+    }
+    return {
+      editing,
+      goal,
+      phases,
+      index,
+      step: 0,
+      weekday: 0,
+      mode: "count",
+      amount: phases.length,
+      originalStart: editing ? j.goal?.start : undefined,
+    };
   });
-  const targets=draft.targets!;
-  const update=(v:Partial<Phase>)=>{set({...draft,...v});mark(false);report("")};
-  const configure=(v:Partial<Targets>)=>update({targets:{...targets,...v}});
-  const rows=draft.week[index];
-  const setRows=(next:Row[])=>update({week:draft.week.map((r,i)=>i===index?next:r)});
-  const steps=[tr("Thông tin & mục tiêu","Phase goals","目標"),tr("Lịch tập","Training plan","予定"),tr("Dinh dưỡng","Nutrition","栄養"),tr("Thói quen & phục hồi","Habits & recovery","習慣・回復"),tr("Xác nhận","Review","確認")];
-  const week=draft.week.slice(0,1+(draft.end-draft.start)/day);
-  const weekday=(i:number)=>format(draft.start+i*day,locale,{weekday:"long"});
-  function advance(more=false){
-    if(newGoal&&(draft.start<newGoal.start||draft.end>newGoal.end)){
-      go(1);report(tr("Giai đoạn phải nằm trong thời gian mục tiêu.","Phase must fit within goal dates.","目標期間を確認"));return;
-    }
-    if(!newGoal&&j.goal&&draft.start<j.goal.start){go(newGoal?1:0);report(tr("Giai đoạn bắt đầu trước mục tiêu.","Phase starts before goal.","期間を確認"));return}
-    if(!draft.goal.trim() || !Number.isFinite(draft.start+draft.end) || draft.start>draft.end || draft.end-draft.start>=366*day ||
-      [...j.phases,...pending].some(p=>!(editing&&p.start===source?.start)&&p.start<=draft.end&&p.end>=draft.start)){
-      go(newGoal?1:0);report(tr("Kiểm tra tên và ngày: tối đa 366 ngày, không chồng lấn.","Check name and dates: up to 366 days, no overlaps.","名前・期間・重複を確認してください"));return;
-    }
-    if(Boolean(draft.record)!==Boolean(draft.exercise.trim())){go(newGoal?1:0);report(tr("Nhập cả bài tập và mức PR.","Enter both exercise and PR.","種目とPRを入力"));return}
-    if(step>=1 && (!week.flat().length || week.some((_,i)=>targets.aerobic[i]>targets.duration[i]))){
-      go(1);report(tr("Cần bài tập và thời lượng không nhỏ hơn cardio.","Add an exercise and include cardio in total minutes.","種目と合計時間を確認してください"));return;
-    }
-    if(step>=2 && (!energy(targets.training)||!energy(targets.rest))){
-      go(2);report(tr("Nhập macro cho ngày tập và ngày nghỉ.","Set training and rest macros.","運動日と休養日の栄養を入力"));return;
-    }
-    if(step>=3 && !Object.entries(targets.habits).some(([k,v])=>v>0 && (targets.schedule?.[k]?.length??7)>0)){
-      go(3);report(tr("Chọn ít nhất một thói quen và ngày áp dụng.","Choose a habit and applicable days.","習慣と曜日を選択"));return;
-    }
+  const [ownsDraft, own] = useState(!!setup.resume);
+  const [message, report] = useState("");
+  const [reflow, redistribute] = useState(true);
+  const { goal, phases, index, step, weekday, editing, amount, mode } = state;
+  const [emptyField, setEmptyField] = useState<Builder["mode"]>();
+  const phase = phases[index];
+  const total = lengthOf(goal);
+  const locked = editing
+    ? active.filter(
+        (p) => phaseLocked(p,today) || j.reviews?.[p.start],
+      ).length
+    : 0;
+  const labels = {
+    weight: t("home.analysis.weight"),
+    muscle: t("home.analysis.smm"),
+    fat: t("home.analysis.bodyFat"),
+    waist: t("home.analysis.waist"),
+  };
+  const prev: Body = index ? phases[index - 1] : goal.baseline;
+  const baseWeight = (i: number) =>
+    (i && phases[i - 1]?.weight) || goal.baseline.weight || profile?.weight || 0;
+  const hasDates = total > 0 && amount > 0;
+  function update(patch: Partial<Builder>) {
+    set({ ...state, ...patch });
     report("");
-    if(step<4){if(index>=week.length)pick(0);go(step+1);return}
-    const others=j.phases.filter(p=>!editing||p.start!==source?.start);
-    const from=Math.max(today,draft.start);
-    const revisions=editing ? [
-      ...(source?.revisions??(source?.targets?[{from:source.start,targets:source.targets}]:[])).filter(v=>v.from<from),
-      {from,targets}
-    ] : [{from:draft.start,targets}];
-    const phase={...draft,revisions,week:draft.week.map((rows,i)=>i<week.length?rows:[])};
-    if(more&&newGoal){
-      const start=phase.end+day;
-      stage([...pending,phase]);
-      update({start,end:Math.min(newGoal.end,start+phase.end-phase.start),goal:tr("Giai đoạn ","Phase ","フェーズ ")+(pending.length+2)});
-      pick(0);go(1);return;
-    }
-    const base=newGoal?archive(j,today):j;
-    const goal=newGoal??(j.goal?{...j.goal,end:Math.max(j.goal.end,phase.end)}:undefined);
-    if(save({...base,goal,pending:editing?j.pending:undefined,goalDraft:editing?j.goalDraft:undefined,draft:editing?j.draft:undefined,phases:[...others,...pending,phase].sort((a,b)=>a.start-b.start)}))finish(draft.start);
   }
-  const goals={weight:tr("Cân nặng","Weight","体重")+" kg",fat:tr("Mỡ","Fat","体脂肪")+" %",muscle:tr("Cơ","Muscle","筋肉")+" kg",frequency:tr("Buổi/tuần","Sessions/week","回/週"),adherence:"Adherence %",cardio:"Cardio min / 7d",record:"PR kg"};
-  const session={duration:tr("Tổng phút","Total min","合計分"),aerobic:"Cardio (min)",burn:tr("Tiêu hao dự kiến","Planned burn","消費予定")+" kcal"};
-  const number=step+(newGoal?2:1),total=newGoal?6:5;
-  return <Card><CardHeader><CardTitle className={heading}>{number}/{total} · {steps[step]}</CardTitle>
-    <Progress value={number*100/total}/>
-    <CardDescription>{newGoal?newGoal.name+" · "+iso(newGoal.start)+" → "+iso(newGoal.end):steps.join(" → ")}</CardDescription>
-  </CardHeader><CardContent className="space-y-4">
-    {(step===0||newGoal&&step===1) && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <Field>{tr("Tên giai đoạn","Phase name","フェーズ名")}<Input value={draft.goal} onChange={e=>update({goal:e.target.value})}/></Field>
-      {(["start","end"] as const).map(k=><Field key={k}>{k==="start"?tr("Bắt đầu","Start","開始"):tr("Kết thúc","End","終了")}
-        <DatePicker disabled={editing} value={Number.isFinite(draft[k])?iso(draft[k]):""} required onValueChange={date=>update({[k]:parse(date)})}/>
-      </Field>)}
-      <Field>PR · {tr("Bài tập","Exercise","種目")}<ExercisePicker moves={moves} saved={j.saved} value={draft.exercise} onChange={exercise=>update({exercise})}/></Field>
-      {(Object.keys(goals) as (keyof typeof goals)[]).map(k=><Field key={k}>{goals[k]}
-        <Input type="number" step={k==="frequency"?1:"any"} min={0} max={k==="frequency"?7:k==="fat"||k==="adherence"?100:undefined}
-          value={draft[k]||""} onChange={e=>{if(e.target.validity.valid)update({[k]:Number(e.target.value)})}}/>
-      </Field>)}
-    </div>}
-    {step===1 && <>
-      <CardDescription>{editing?tr("Lịch đã lưu được giữ nguyên. Chỉ tiêu mới áp dụng từ hôm nay.","Schedule locked. New targets apply from today.","予定は固定、目標は本日から適用"):tr("Lặp lại mỗi tuần. Để trống ngày nghỉ.","Repeats weekly. Leave rest days empty.","毎週繰り返し・休養日は空欄")}</CardDescription>
-      {week.map((r,i)=><Button key={i} size="sm" variant={index===i?"default":"outline"} onClick={()=>pick(i)}>{weekday(i)} · {r.length}</Button>)}
-      {rows.map((row,i)=><p key={i}>{row.name} · {row.kg} kg × {row.reps} · {row.rest??0}s
-        {!editing && <Button variant="ghost" onClick={()=>setRows(rows.filter((_,n)=>n!==i))}>×</Button>}</p>)}
-      {!editing && add(rows,setRows)}
-      {(Object.keys(session) as (keyof typeof session)[]).map(k=><Field key={k}>{session[k]}
-        <Input type="number" min={0} max={k==="burn"?undefined:1440} value={targets[k][index]||""}
-          onChange={e=>{if(e.target.validity.valid)configure({[k]:targets[k].map((n,i)=>i===index?Number(e.target.value):n)})}}/>
-      </Field>)}
-      <Field>{tr("Tăng tải mỗi tuần","Weekly increase","週間増量")} (kg)<Input type="number" step="any" min={0} value={targets.increase||""} onChange={e=>{if(e.target.validity.valid)configure({increase:Number(e.target.value)})}}/></Field>
-    </>}
-    {(step===2||step===3)&&<TargetsEditor kind={step===2?"nutrition":"habits"} value={targets} set={configure} start={draft.start}/>}
-    {step===4 && <>
-      {newGoal&&<CardDescription>{Object.entries(newGoal.target).filter(([,v])=>v).map(([k,v])=>k+": "+newGoal.baseline[k as keyof Goal["baseline"]]+" → "+v).join(" · ")}</CardDescription>}
-      {!newGoal&&j.goal&&draft.end>j.goal.end&&<CardDescription>{tr("Gia hạn mục tiêu đến","Extend goal to","延長")} {iso(draft.end)}</CardDescription>}
-      {pending.map(p=><Card key={p.start}><CardHeader><CardTitle className={heading}>{p.goal} · {iso(p.start)} → {iso(p.end)}</CardTitle></CardHeader><PlanSummary phase={p}/></Card>)}
-      <CardTitle className={heading}>{draft.goal} · {iso(draft.start)} → {iso(draft.end)}</CardTitle>
-      {week.map((r,i)=><p key={i}>{weekday(i)} · {r.length?r.map(x=>x.name+" "+x.kg+"kg × "+x.reps).join(", ")+" · "+targets.duration[i]+" min · "+targets.burn[i]+" kcal":tr("Nghỉ","Rest","休み")}</p>)}
-      <PlanSummary phase={draft}/>
-    </>}
-    {error&&<p role="alert">{error}</p>}
-    {saved&&<p role="status">{tr("Đã lưu nháp","Draft saved","下書き保存済み")}</p>}
-  </CardContent><CardContent className="flex flex-wrap items-center gap-2">
-    <Button variant="ghost" onClick={cancel}>{tr("Hủy","Cancel","キャンセル")}</Button>
-    {step>0&&<Button variant="outline" onClick={()=>{report("");if(newGoal&&step===1){
-      if(pending.length){set(pending[pending.length-1]);stage(pending.slice(0,-1));pick(0);go(4);mark(false)}
-      else back(draft,pending)
-    }else go(step-1)}}>{tr("Quay lại","Back","戻る")}</Button>}
-    {!editing&&<Button variant="secondary" disabled={!Number.isFinite(draft.start+draft.end)} onClick={()=>mark(save({...j,draft,goalDraft:newGoal,pending}))}>{tr("Lưu nháp","Save draft","下書き保存")}</Button>}
-    {step===4&&newGoal&&draft.end<newGoal.end&&<Button variant="outline" onClick={()=>advance(true)}>+ {tr("Thêm giai đoạn tiếp theo","Plan next phase","次のフェーズ")}</Button>}
-    <Button onClick={()=>advance()}>{step<4?tr("Tiếp tục","Next","次へ"):tr("Kích hoạt","Activate phase","有効化")}</Button>
-  </CardContent></Card>;
+  function choose(i: number, next = 0) {
+    if (i !== index) redistribute(true);
+    update({ index: i, step: next, weekday: 0 });
+  }
+  function replace(p: Phase) {
+    update({ phases: phases.map((old, i) => (i === index ? p : old)) });
+  }
+  async function split(g: Goal, m = mode, n = amount) {
+    const from = locked ? active[locked - 1].end + day : g.start;
+    const rest = m === "count" ? n - locked : n;
+    const dates = periods(from, g.end, m, rest);
+    if (
+      (locked && g.start !== goal.start) ||
+      (!dates.length && !(locked && from === g.end + day && n === locked))
+    ) {
+      report(
+        tr(
+          "Kiểm tra thời gian và số giai đoạn. Mỗi giai đoạn cần ít nhất một ngày.",
+          "Check dates and phase count.",
+          "期間とフェーズ数を確認してください。",
+        ),
+      );
+
+      return;
+    }
+    const count = dates.length + locked;
+    const changed = phases
+      .slice(locked)
+      .some((p, i) => !dates[i] || dates[i].start !== p.start || dates[i].end !== p.end);
+    if (
+      changed &&
+      phases
+        .slice(locked)
+        .some(
+          (p, i) =>
+            p.splits?.some((s) => s !== "auto") ||
+            p.week.some((r) => r.length) ||
+            p.manual?.length ||
+            progress(p).some(Boolean) ||
+            (!dates[i] && p.goal !== phaseName(i + locked)),
+        )
+    ) {
+      if (
+        !(await ask(
+          tr(
+            "Chia lại thời gian? Các giai đoạn được giữ theo thứ tự. Giai đoạn dư sẽ bị bỏ.",
+            "Redistribute dates? Extra phases will be removed.",
+            "再分割すると余分なフェーズは削除されます。",
+          ),
+        ))
+      ) {
+
+        return;
+      }
+    }
+    const next = [
+      ...phases.slice(0, locked),
+      ...dates.map((d, i) => {
+        const p = phases[i + locked];
+        return p ? { ...p, ...d } : blankPhase(d.start, d.end, phaseName(i + locked));
+      }),
+    ];
+
+    update({
+      goal: g,
+      mode: m,
+      amount: n,
+      phases: distribute(g, next, locked),
+      index: Math.min(index, count - 1),
+      weekday: 0,
+    });
+  }
+  function append() {
+    redistribute(true);
+    const start = Math.max(today, goal.end + day);
+    const end = start + (lengthOf(phases.at(-1)!) - 1) * day;
+    const next = { ...goal, end };
+    const count = phases.length + 1;
+
+    update({
+      goal: next,
+      index: count - 1,
+      step: 0,
+      weekday: 0,
+      mode: "count",
+      amount: count,
+      phases: distribute(next, [...phases, blankPhase(start, end, phaseName(count - 1))], locked),
+    });
+  }
+  function metricInput(k: Metric, body: Body, change: (n: number) => void, label: string) {
+    return (
+      <Input
+        aria-label={label + " " + labels[k]}
+        type="number"
+        min={0}
+        step="any"
+        max={k === "fat" ? 100 : undefined}
+        value={body[k] || ""}
+        onChange={(e) => {
+          if (e.target.validity.valid) change(+e.target.value);
+        }}
+      />
+    );
+  }
+  function changeMetric(key: "baseline" | "target", k: Metric, n: number) {
+    const next = { ...goal, [key]: { ...goal[key], [k]: n } };
+    update({ goal: next, phases: distribute(next, phases, locked, [k]) });
+  }
+  function updatePhase(p: Phase) {
+    const changed = metrics.filter((k) => p[k] !== phase[k]);
+    if (p.start > p.end || p.start < (phases[index - 1]?.end + day || goal.start) || p.end > (phases[index + 1]?.start - day || goal.end)) return;
+    const manual = [...new Set([...(p.manual ?? []), ...changed])];
+    const next = phases.map((old, i) => (i === index ? { ...p, manual } : old));
+    const datesChanged = p.start !== phase.start || p.end !== phase.end;
+    update({
+      phases: reflow ? distribute(goal, next, locked, datesChanged ? metrics : changed) : next,
+    });
+  }
+  async function persist(draft: boolean) {
+    if (draft) {
+      if (
+        j.builder &&
+        !ownsDraft &&
+        !(await ask(tr("Thay thế bản nháp đã lưu?", "Replace saved draft?", "下書きを上書きしますか？")))
+      )
+        return;
+      if (trainer?await trainer({draft:state}):save({ ...j, builder: state })) {
+        own(true);
+        report(tr("Đã lưu nháp", "Draft saved", "保存しました"));
+      }
+      return;
+    }
+    if (!goal.name.trim() || !validMetrics(goal.baseline, goal.target) || !hasDates) {
+      report(
+        tr(
+          "Nhập tên, thời gian và ít nhất một cặp chỉ số hợp lệ.",
+          "Enter a name, dates and matching metrics.",
+          "名前・期間・指標を確認してください。",
+        ),
+      );
+      return;
+    }
+    if (editing && state.originalStart !== j.goal?.start) {
+      report(tr("Mục tiêu đã thay đổi.", "Goal changed.", "目標が変わりました。"));
+      return;
+    }
+    const others = editing ? j.phases.filter((p) => !active.includes(p)) : j.phases;
+    const result: Phase[] = [];
+    for (const [i, p] of phases.entries()) {
+      const original = editing ? active.find((v) => v.start === p.start) : undefined;
+      if (editing && i < locked && (!original || active[i].start !== p.start || original.end !== p.end)) {
+        report(
+          tr(
+            "Kế hoạch đã thay đổi từ khi lưu nháp. Mở lại mục tiêu hiện tại.",
+            "Plan changed since this draft. Reopen the goal.",
+            "計画が変更されました。",
+          ),
+        );
+        return;
+      }
+      if (
+        !p.goal.trim() ||
+        p.start < goal.start ||
+        p.end > goal.end ||
+        lengthOf(p) > 366 ||
+        lengthOf(p) < 1 ||
+        (i > 0 && phases[i - 1].end >= p.start) ||
+        others.some((v) => v.start <= p.end && p.start <= v.end)
+      ) {
+        choose(i);
+        report(
+          tr(
+            "Kiểm tra tên, ngày và khoảng trùng. Tối đa 366 ngày mỗi Phase.",
+            "Check phase dates and overlaps (366 days max).",
+            "フェーズの期間を確認してください。",
+          ),
+        );
+        return;
+      }
+      if (original && (i<locked || j.reviews?.[p.start])) {
+        result.push(original);
+        continue;
+      }
+      if (original && JSON.stringify(p) === JSON.stringify(original)) {
+        result.push(original);
+        continue;
+      }
+      const targets = sessionTargets(p, baseWeight(i));
+      const missing = progress({ ...p, targets }).indexOf(false);
+      if (missing >= 0) {
+        choose(i, missing);
+        report(
+          tr(
+            "Cần hoàn tất bước này trước khi lưu kế hoạch.",
+            "Complete this step before saving.",
+            "このステップを完了してください。",
+          ),
+        );
+        return;
+      }
+      const from = Math.max(today, p.start);
+      const revisions =
+        original?.targets && p.start < today
+          ? [
+              ...(original.revisions ?? [{ from: p.start, targets: original.targets }]).filter(
+                (v) => v.from < from,
+              ),
+              { from, targets },
+            ]
+          : [{ from: p.start, targets }];
+      result.push({ ...p, startedAt: original?.startedAt, targets, revisions });
+    }
+    if(editing&&result.length<locked){report("Không thể bỏ Phase đã bắt đầu.");return}
+    if(trainer){
+      if(await trainer({plan:{goal,phases:result}}))finish();
+      return;
+    }
+    if(j.goal?.source==="TRAINER"||(!editing&&j.goal&&j.goal.end>=goal.start)){
+      report(tr("Kế hoạch đang áp dụng bị trùng thời gian. Hãy điều chỉnh ngày.","Plan dates overlap.","期間が重複しています。"));return
+    }
+    if (
+      !editing &&
+      j.goal &&
+      !(await ask(
+        tr(
+          "Lưu kế hoạch mới và chuyển mục tiêu hiện tại vào lịch sử?",
+          "Archive current goal and save new plan?",
+          "現在の目標を履歴に移しますか？",
+        ),
+      ))
+    )
+      return;
+    const base = editing ? j : archive(j, today);
+    const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join("");
+    const approved=identify({goal:{...goal,memberId,trainerName:undefined,trainerId:undefined,name:goal.name.trim(),source:"SELF",approvedAt:Date.now()},phases:result},editing&&j.goal?.id?j.goal.id:uid(),uid);
+    if (
+      save({
+        ...base,
+        goal:approved.goal,
+        builder: ownsDraft ? undefined : j.builder,
+        ...(setup.resume && !j.builder ? { draft: undefined, pending: undefined, goalDraft: undefined } : {}),
+        phases: [...others, ...approved.phases].sort((a, b) => a.start - b.start),
+      })
+    )
+      finish();
+  }
+  const baseline = tr("Hiện tại", "Current", "現在");
+  const target = tr("Mục tiêu", "Target", "目標");
+  const startLabel = tr("Bắt đầu", "Start", "開始");
+  const endLabel = tr("Kết thúc", "End", "終了");
+  const days = tr("ngày", "days", "日");
+  const last = index === phases.length - 1;
+  const completed = editing && index<locked;
+  const canEditDates = index >= locked;
+  const lengths = phases.slice(locked).map(lengthOf);
+  const duration = lengths.length ? Math.max(...lengths) : 0;
+  const shortest = lengths.length ? Math.min(...lengths) : 0;
+  return (
+    <div className="space-y-5 pt-px">
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold">{tr("Thông tin chung", "General information", "基本情報")}</h2>
+        <div className="grid gap-4 md:grid-cols-2">
+            <Field>
+            {tr("Tên mục tiêu", "Goal name", "目標名")}
+            <Input
+              name="goalName"
+              value={goal.name}
+              onChange={(e) => update({ goal: { ...goal, name: e.target.value } })}
+            />
+          </Field>
+          <Field>
+            {tr("Mô tả", "Description", "説明")}
+            <Textarea name="description" rows={1} maxLength={1000} className="min-h-8 resize-y"
+              value={goal.description ?? ""}
+              onChange={(e) => update({ goal: { ...goal, description: e.target.value } })} />
+          </Field>
+        </div>
+        <fieldset className="border-t pt-3">
+          <legend className="pr-3 font-semibold">{tr("Chỉ số mục tiêu", "Goal metrics", "目標値")}</legend>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {metrics.map((k) => (
+              <div key={k} className="min-w-0 space-y-2">
+                <p className="text-sm font-medium">{labels[k]} ({unit[k]})</p>
+                <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+                  <Field className="min-w-0 text-xs text-muted-foreground">
+                    {baseline}
+                    {metricInput(k, goal.baseline, (n) => changeMetric("baseline", k, n), baseline)}
+                  </Field>
+                  <span aria-hidden className="self-end pb-1 text-primary-text">→</span>
+                  <Field className="min-w-0 text-xs text-muted-foreground">
+                    {target}
+                    {metricInput(k, goal.target, (n) => changeMetric("target", k, n), target)}
+                  </Field>
+                </div>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+        <div className="grid gap-4 border-t pt-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Field>
+              {startLabel}
+              <DatePicker
+                disabled={!!locked}
+                value={iso(goal.start)}
+                onValueChange={(v) => {
+                  const start = parse(v);
+                  void split({
+                    ...goal,
+                    start,
+                    end: start > goal.end ? start + (total - 1) * day : goal.end,
+                  });
+                }}
+              />
+            </Field>
+            <Field>
+              {endLabel}
+              <DatePicker
+                min={iso(goal.start)}
+                value={iso(goal.end)}
+                onValueChange={(v) => split({ ...goal, end: parse(v) })}
+              />
+            </Field>
+            {(["count", "duration"] as const).map((key) => (
+              <Field key={key}>
+                {key === "count" ? tr("Số giai đoạn", "Phase count", "フェーズ数") : tr("Số ngày mỗi Phase", "Days per phase", "フェーズ日数")}
+                <Input type="number" min={key === "count" ? locked + 1 : 1} max={total}
+                  value={emptyField === key ? "" : key === "count" ? phases.length : duration || ""}
+                  onChange={(e) => {
+                    const field = e.currentTarget;
+                    setEmptyField(field.value ? undefined : key);
+                    if (field.value && field.validity.valid) void split(goal, key, field.valueAsNumber);
+                  }}
+                  onBlur={() => setEmptyField(undefined)}
+                />
+              </Field>
+            ))}
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {total} {days} · {phases.length} Phase
+          {!!duration && <> · {shortest === duration ? duration : `${shortest}–${duration}`} {days}/Phase</>}
+        </p>
+      </section>
+        <div className="min-w-0 space-y-4">
+          {!phase || !hasDates ? (
+            <Card className="p-8">
+              <EmptyArt
+                text={tr(
+                  "Nhập thời gian và số giai đoạn để tạo kế hoạch.",
+                  "Enter dates and phase count.",
+                  "期間とフェーズ数を入力してください。",
+                )}
+              />
+            </Card>
+          ) : (
+            <div className="grid items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
+              <aside className="min-w-0 space-y-3">
+                <CardTitle>
+                  {tr("Các giai đoạn", "Phases", "フェーズ")} · {phases.length}
+                </CardTitle>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+                  {phases.map((p, i) => (
+                    <button
+                      type="button"
+                      key={i}
+                      aria-pressed={index === i}
+                      onClick={() => choose(i)}
+                      className="min-w-0 cursor-pointer rounded-xl border bg-card/60 p-3 transition-colors hover:border-primary/60 text-left aria-pressed:border-primary aria-pressed:bg-primary/10"
+                    >
+                      <strong className="block truncate">{p.goal || phaseName(i)}</strong>
+                      <span className="text-xs text-muted-foreground">
+                        {iso(p.start).slice(5)} → {iso(p.end).slice(5)} · {lengthOf(p)} {days}
+                      </span>
+                      <span className="mt-3 flex gap-1">
+                        {progress(p).map((done, n) => (
+                          <span
+                            key={n}
+                            className={"h-1 flex-1 rounded-full " + (done ? "bg-primary" : "bg-muted")}
+                          />
+                        ))}
+                      </span>
+                    </button>
+                  ))}
+                  <button type="button" onClick={append}
+                    className="min-h-16 cursor-pointer rounded-xl border border-dashed border-primary/50 p-3 text-sm font-medium text-primary-text hover:bg-primary/10">
+                    + {tr("Thêm Phase", "Add phase", "フェーズ追加")}
+                  </button>
+                </div>
+              </aside>
+              <div className="min-w-0 space-y-4">
+                <Card className={panel}>
+                  {completed ? <CardTitle>{phase.goal}</CardTitle> : (
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr]">
+                      <Field>
+                        {tr("Tên giai đoạn", "Phase name", "フェーズ名")}
+                        <Input value={phase.goal} onChange={(e) => replace({ ...phase, goal: e.target.value })} />
+                      </Field>
+                      <Field>
+                        {startLabel}
+                        <DatePicker
+                          disabled={!canEditDates}
+                          max={iso(phase.end)}
+                          min={iso(phases[index - 1]?.end + day || goal.start)}
+                          value={iso(phase.start)}
+                          onValueChange={(v) => updatePhase({ ...phase, start: parse(v) })}
+                        />
+                      </Field>
+                      <Field>
+                        {endLabel}
+                        <DatePicker
+                          disabled={!canEditDates}
+                          min={iso(phase.start)}
+                          max={iso(phases[index + 1]?.start - day || goal.end)}
+                          value={iso(phase.end)}
+                          onValueChange={(v) => updatePhase({ ...phase, end: parse(v) })}
+                        />
+                      </Field>
+                    </div>
+                  )}
+                  <CardDescription>
+                    {iso(phase.start)} → {iso(phase.end)} · {lengthOf(phase)} {days}
+                  </CardDescription>
+                  <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+                    {metrics.map((k) => {
+                      const delta = Number(((phase[k] || 0) - (prev[k] || 0)).toFixed(2));
+                      return (
+                        <div key={k} className="rounded-xl bg-muted/50 p-3">
+                          <CardDescription>{labels[k]} ({unit[k]})</CardDescription>
+                          {completed ? <strong>{phase[k] || "—"} {unit[k]}</strong> :
+                            metricInput(k, phase, (n) => updatePhase({ ...phase, [k]: n }), phase.goal + " (" + unit[k] + ")")}
+                          {!!phase[k] && !!prev[k] && (
+                            <small className="text-primary-text">
+                              {delta > 0 ? "+" : ""}
+                              {delta} {k === "fat" ? "pp" : unit[k]}
+                            </small>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {!completed && (
+                    <div className={actions}>
+                      {!last && (
+                        <label className="flex gap-2">
+                          <input type="checkbox" checked={reflow} onChange={(e) => redistribute(e.target.checked)} />
+                          {tr(
+                            "Phân bổ lại chỉ số các Phase tiếp theo",
+                            "Redistribute following milestones",
+                            "以降の目標を再配分",
+                          )}
+                        </label>
+                      )}
+                      {!!phase.manual?.length && canEditDates && (
+                        <Button
+                          variant="ghost"
+                          onClick={() =>
+                            update({
+                              phases: distribute(
+                                goal,
+                                phases.map((p, i) => (i === index ? { ...p, manual: [] } : p)),
+                                locked,
+                              ),
+                            })
+                          }
+                        >
+                          {tr("Đặt lại", "Reset", "リセット")}
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </Card>
+                {completed ? (
+                  <Card className={panel}>
+                    {tr(
+                      "Giai đoạn đã bắt đầu. Kế hoạch được khóa để giữ lịch sử.",
+                      "Past phase preserved.",
+                      "履歴を保持しています。",
+                    )}
+                  </Card>
+                ) : (
+                  <PhaseConfig
+                    key={index}
+                    phase={{ ...phase, targets: sessionTargets(phase, baseWeight(index)) }}
+                    weight={baseWeight(index)}
+                    previous={phases[index - 1]}
+                    locked={index < locked}
+                    {...{ options, step, weekday }}
+                    update={replace}
+                    pick={(weekday) => update({ weekday })}
+                    go={(step) => update({ step })}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      <footer className="sticky bottom-0 z-20 flex flex-wrap items-center justify-end gap-2 border-t bg-background/95 py-3 backdrop-blur">
+        <span role="status" className="mr-auto text-sm">
+          {message}
+        </span>
+        <Button variant="ghost" onClick={cancel}>
+          {tr("Hủy", "Cancel", "キャンセル")}
+        </Button>
+        {(index > 0 || step > 0) && (
+          <Button
+            variant="outline"
+            onClick={() => (step ? update({ step: step - 1 }) : choose(index - 1, 2))}
+          >
+            {tr("Quay lại", "Back", "戻る")}
+          </Button>
+        )}
+        <Button variant="secondary" onClick={() => persist(true)}>
+          {tr("Lưu nháp", "Save draft", "下書き保存")}
+        </Button>
+        {phase && (!last || step < 2) && (
+          <Button
+            variant={editing ? "outline" : "default"}
+            onClick={() =>
+              step < 2 && !completed
+                ? update({ step: step + 1 })
+                : choose(Math.min(index + 1, phases.length - 1), last ? 2 : 0)
+            }
+          >
+            {step < 2 ? tr("Tiếp tục", "Next", "次へ") : tr("Phase tiếp theo", "Next phase", "次のフェーズ")}{" "}
+            →
+          </Button>
+        )}
+        {(editing || (last && step === 2)) && (
+          <Button onClick={() => persist(false)}>{trainer?tr("Gửi hội viên xác nhận","Send for approval","承認依頼"):tr("Xác nhận & áp dụng", "Confirm & apply", "確認して適用")}</Button>
+        )}
+      </footer>
+    </div>
+  );
 }
