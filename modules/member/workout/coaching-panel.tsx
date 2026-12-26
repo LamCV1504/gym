@@ -4,19 +4,19 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { DatePicker } from "@/components/ui/date-time-picker";
+
 import { useConfirmation } from "@/components/ui/form-feedback";
 import { useClasses } from "../classes/hooks/use-classes";
 import { day, format, midnight } from "../classes/schedule";
 import { type CoachingPlan, type Plan, copyPlan, emptyJournal, observations, overlaps } from "./coaching";
 import { coachingRequest, type Coaching, useCoaching } from "./use-coaching";
-import { type Journal, iso, parse, sets, days } from "./model";
+import { type Journal, iso, sets, days } from "./model";
 import { Planner } from "./planner";
 import { type Builder, metrics } from "./planning";
 import { PlanSummary } from "./phase-panels";
 import { splitLabels, suggestions } from "./workout-splits";
 import { adherenceStats } from "./journal-panels";
-import { trainingProgress } from "./tracking";
+import { goalStats, trainingProgress } from "./tracking";
 
 const actions = "flex flex-wrap justify-end gap-2";
 const box = "space-y-3 rounded-xl border p-4";
@@ -143,146 +143,73 @@ export function MemberCoaching({
   api,
   j,
   today,
-  copy,
+  record: r,
+  label,
 }: {
-  copy: (plan: Plan) => void;
+  record: CoachingPlan;
+  label?: string;
   api: Coaching;
   j: Journal;
   today: number;
 }) {
-  const [code, setCode] = useState("");
   const ask = useConfirmation();
   const { now, tr } = useClasses();
   const active = api.data?.assignments.find((a) => a.expires > now);
-  const plans = api.data?.plans ?? [];
-  const count = plans.filter((r) => r.decision === "pending" && r.proposal).length;
+  const connected = active?.id === r.assignment;
+  const proposal = r.proposal;
+  const conflict =
+    proposal &&
+    [
+      j.goal?.source === "TRAINER" ? j.goal : undefined,
+      ...(j.history ?? []).map((h) => ({ ...h.goal, end: Math.min(h.goal.end, h.closed) })),
+    ].find((g) => g && g.id !== r.id && overlaps(proposal.goal, g));
   return (
-    <Card className="p-4">
-      <CardTitle>{tr("Kế hoạch từ PT","Trainer plans","PTプラン")} {count > 0 && <Badge>{count} {tr("chờ xác nhận","pending","確認待ち")}</Badge>}</CardTitle>
-      {api.error && <p role="alert">{api.error}</p>}
-      {active ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span>
-            {active.trainerName} · đến {iso(active.expires - 1)}
-          </span>
-          <Button
-            variant="outline"
-            disabled={api.pending}
-            onClick={async () => {
-              if (await ask("Ngắt kết nối? PT sẽ mất quyền xem nhật ký. Kế hoạch đã duyệt vẫn được giữ."))
-                await api.run({ action: "disconnect", assignment: active.id });
-            }}
-          >
-            Ngắt kết nối
-          </Button>
-        </div>
-      ) : (
-        <div className="max-w-lg">
-          <label htmlFor="trainer-invite">{tr("Kết nối với huấn luyện viên","Connect with a trainer","トレーナーと連携")}</label>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Input
-              id="trainer-invite"
-              className="min-w-40 flex-1"
-              value={code}
-              placeholder={tr("Mã mời của PT","Trainer invite code","招待コード")}
-              onChange={(e) => setCode(e.target.value.trim())}
-            />
+    <div key={r.id} className={box}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <strong>{(proposal ?? r.approved)?.goal.trainerName} · Chỉ xem</strong>
+        <Badge>{label ?? (connected ? "Đã duyệt" : "Đã lưu trữ")}</Badge>
+      </div>
+      {r.approved && (r.proposal || j.goal?.id !== r.id) && <PlanDetails plan={r.approved} />}
+      {proposal && (
+        <>
+          <CardDescription>{r.approved ? "Bản điều chỉnh" : "Kế hoạch đề xuất"}</CardDescription>
+          <PlanDetails plan={proposal} />
+        </>
+      )}
+      <Messages api={api} record={r} enabled={connected} />
+      {proposal && connected && r.decision === "pending" && (
+        <>
+          {j.goal && j.goal.source !== "TRAINER" && overlaps(j.goal, proposal.goal) && (
+            <p>Kế hoạch cá nhân sẽ tạm dừng từ {iso(proposal.goal.start)} khi bạn chấp nhận.</p>
+          )}
+          {(!r.approved ? proposal.goal.start : proposal.goal.end) < today && (
+            <p role="alert">Đề xuất đã hết hạn. Hãy yêu cầu PT cập nhật ngày.</p>
+          )}
+          <CardDescription>
+            Khi áp dụng, PT được xem các buổi tập, bữa ăn, thói quen và số đo bạn ghi cho kế hoạch này trong
+            thời hạn dịch vụ. PT có thể xem lại dữ liệu đã chia sẻ sau khi hết hạn. Ảnh không được chia sẻ.
+          </CardDescription>
+          {conflict && (
+            <p role="alert">
+              Trùng thời gian với {conflict.name}. Hãy yêu cầu PT điều chỉnh hoặc giữ kế hoạch hiện tại.
+            </p>
+          )}
+          <div className={actions}>
             <Button
-              disabled={!code || api.pending}
+              disabled={
+                !!conflict || (!r.approved ? proposal.goal.start : proposal.goal.end) < today || api.pending
+              }
               onClick={async () => {
-                if (await api.run({ action: "join", code })) setCode("");
+                if (await ask("Xác nhận kích hoạt chương trình và chia sẻ nhật ký của các giai đoạn này với PT?"))
+                  await api.run({ action: "accept", id: r.id, version: r.version });
               }}
             >
-              {tr("Kết nối","Connect","連携")}
+              {r.approved ? tr("Xác nhận cập nhật", "Accept update", "更新を承認") : tr("Kích hoạt chương trình", "Activate program", "プログラムを有効化")}
             </Button>
           </div>
-        </div>
+        </>
       )}
-      {plans.map((r) => {
-        const connected = active?.id === r.assignment;
-        const proposal = r.proposal;
-        const conflict =
-          proposal &&
-          [
-            j.goal,
-            ...(j.history ?? []).map((h) => ({ ...h.goal, end: Math.min(h.goal.end, h.closed) })),
-          ].find((g) => g && g.id !== r.id && overlaps(proposal.goal, g));
-        return (
-          <div key={r.id} className={box}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <strong>{(proposal ?? r.approved)?.goal.trainerName} · Chỉ xem</strong>
-              <Badge>
-                {r.retired
-                  ? "Đã dừng"
-                  : r.closed
-                    ? "Đã hoàn thành"
-                    : !connected
-                      ? "Đã ngắt kết nối"
-                      : r.decision
-                        ? labels[r.decision]
-                        : ""}
-              </Badge>
-            </div>
-            {r.approved && <PlanDetails plan={r.approved} />}
-            {proposal && (
-              <>
-                <CardDescription>{r.approved ? "Bản điều chỉnh" : "Kế hoạch đề xuất"}</CardDescription>
-                <PlanDetails plan={proposal} />
-              </>
-            )}
-            {r.approved && !connected && !r.closed && (
-              <div className={actions}>
-                <Button
-                  variant="outline"
-                  disabled={api.pending}
-                  onClick={async () => {
-                    if (await ask("Dừng áp dụng lịch của PT sau hôm nay? Nhật ký đã ghi vẫn được giữ."))
-                      await api.run({ action: "retire", id: r.id, version: r.version });
-                  }}
-                >
-                  Dừng áp dụng
-                </Button>
-              </div>
-            )}
-            {r.approved && r.closed && j.goal?.source !== "TRAINER" && (
-              <div className={actions}>
-                <Button variant="outline" onClick={() => copy(r.approved!)}>
-                  Sao chép thành kế hoạch cá nhân
-                </Button>
-              </div>
-            )}
-            <Messages api={api} record={r} enabled={connected} />
-            {proposal && connected && r.decision === "pending" && (
-              <>
-                {proposal.goal.end < today && (
-                  <p role="alert">Đề xuất đã hết hạn. Hãy yêu cầu PT cập nhật ngày.</p>
-                )}
-                <CardDescription>
-                  Khi áp dụng, PT được xem các buổi tập, bữa ăn, thói quen và số đo bạn ghi cho kế hoạch này
-                  trong thời gian kết nối. Ảnh không được chia sẻ.
-                </CardDescription>
-                {conflict && (
-                  <p role="alert">
-                    Trùng thời gian với {conflict.name}. Hãy yêu cầu PT điều chỉnh hoặc giữ kế hoạch hiện tại.
-                  </p>
-                )}
-                <div className={actions}>
-                  <Button
-                    disabled={!!conflict || proposal.goal.end < today || api.pending}
-                    onClick={async () => {
-                      if (await ask("Xác nhận áp dụng kế hoạch và chia sẻ nhật ký của các Phase này với PT?"))
-                        await api.run({ action: "accept", id: r.id, version: r.version });
-                    }}
-                  >
-                    Xác nhận & áp dụng
-                  </Button>
-                </div>
-              </>
-            )}
-          </div>
-        );
-      })}
-    </Card>
+    </div>
   );
 }
 
@@ -315,6 +242,7 @@ function TrainerJournal({ record: r, api, today }: { record: CoachingPlan; api: 
     phases: plan.phases,
     reviews: r.reviews,
   };
+  const results = goalStats(j, r.closed ?? today)?.metrics ?? [];
   const [note, setNote] = useState("");
   const ask = useConfirmation();
   const send = async (action: string, phase?: number) => {
@@ -325,8 +253,18 @@ function TrainerJournal({ record: r, api, today }: { record: CoachingPlan; api: 
   return (
     <details className={box}>
       <summary className="cursor-pointer">Daily Journal · Tổng kết</summary>
+      {r.closed && (
+        <p>
+          {iso(r.closed)} ·{" "}
+          {!results.length || results.some((m) => m.date == null)
+            ? "Chưa đủ dữ liệu"
+            : results.every((m) => m.ratio === 1)
+              ? "Đạt mục tiêu"
+              : "Chưa đạt mục tiêu"}
+        </p>
+      )}
       {plan.phases.map((p) => {
-        const dates = days(p.start, Math.min(p.end, today));
+        const dates = days(p.start, Math.min(p.end, r.closed ?? today));
         const { adherence } = adherenceStats(j, dates);
         return (
           <div className={box} key={p.start}>
@@ -372,6 +310,7 @@ function TrainerJournal({ record: r, api, today }: { record: CoachingPlan; api: 
             {r.reviews[p.start] ? (
               <p>Đã tổng kết · {r.reviews[p.start].note}</p>
             ) : (
+              !r.closed &&
               today >= p.end && (
                 <div className={actions}>
                   <Input
@@ -405,16 +344,14 @@ export function TrainerPlans() {
   const { now } = useClasses();
   const today = midnight(now);
   const ask = useConfirmation();
-  const [expiry, setExpiry] = useState("");
-  const [invite, setInvite] = useState("");
   const [selected, select] = useState("");
   const [editor, open] = useState<{ assignment: string; id?: string; draft?: Builder; version: number }>();
-  const assignments = api.data?.assignments.filter((a) => a.expires > now) ?? [];
+  const assignments = api.data?.assignments ?? [];
   const member = assignments.find((a) => a.id === selected) ?? assignments[0];
   const plans = api.data?.plans.filter((p) => p.assignment === member?.id) ?? [];
   const record = plans.find((p) => p.id === editor?.id);
   if (!today || api.loading) return null;
-  if (editor && member && editor.assignment === member.id && (!editor.id || record)) {
+  if (editor && member && member.expires > now && editor.assignment === member.id && (!editor.id || record)) {
     const plan = record?.approved;
     const j: Journal = { ...emptyJournal(), ...plan, builder: editor.draft };
     async function submit(data: { plan: Plan } | { draft: Builder }) {
@@ -457,41 +394,19 @@ export function TrainerPlans() {
     <Card className="p-5">
       <CardTitle>Hội viên của tôi · Goals & Phases</CardTitle>
       {api.error && <p role="alert">{api.error}</p>}
-      <details>
-        <summary className="cursor-pointer">Mời hội viên</summary>
-        <div className="mt-3 space-y-3">
-          <CardDescription>
-            Chọn ngày kết thúc phụ trách. Mã dùng một lần, có hiệu lực tối đa 24 giờ.
-          </CardDescription>
-          <DatePicker min={iso(today)} value={expiry || iso(today + 29 * day)} onValueChange={setExpiry} />
-          <div className={actions}>
-            <Button
-              disabled={api.pending}
-              onClick={async () => {
-                const result = await api.run({
-                  action: "invite",
-                  expires: expiry ? parse(expiry) : today + 29 * day,
-                });
-                if (result?.code) setInvite(result.code);
-              }}
-            >
-              Tạo mã mời
-            </Button>
-          </div>
-          {invite && <Input aria-label="Mã mời" value={invite} readOnly onFocus={(e) => e.target.select()} />}
-        </div>
-      </details>
       <div className="flex flex-wrap gap-2">
         {assignments.map((a) => (
           <Button key={a.id} variant={member === a ? "default" : "outline"} onClick={() => select(a.id)}>
-            {a.memberName}
+            {a.memberName} {a.expires <= now ? "· Lưu trữ " + iso(a.expires - 1) : ""}
           </Button>
         ))}
       </div>
       {member ? (
         <>
-          <CardDescription>Phụ trách đến {iso(member.expires - 1)}</CardDescription>
-          {!!api.data?.templates?.length && (
+          <CardDescription>
+            {member.expires > now ? "Phụ trách đến" : "Đã lưu trữ"} {iso(member.expires - 1)}
+          </CardDescription>
+          {member.expires > now && !!api.data?.templates?.length && (
             <details className={box}>
               <summary className="cursor-pointer">Mẫu kế hoạch của tôi</summary>
               {api.data.templates.map(({ id, plan }) => (
@@ -521,7 +436,15 @@ export function TrainerPlans() {
             return (
               <div className={box} key={r.id}>
                 <Badge>
-                  {r.closed ? "Hoàn thành" : r.draft ? "Bản nháp" : r.decision ? labels[r.decision] : ""}
+                  {r.retired
+                    ? "Đã lưu trữ"
+                    : r.closed
+                      ? "Hoàn thành"
+                      : r.draft
+                        ? "Bản nháp"
+                        : r.decision
+                          ? labels[r.decision]
+                          : ""}
                 </Badge>
                 {r.approved && <PlanDetails plan={r.approved} />}
                 {r.proposal && <PlanDetails plan={r.proposal} />}
@@ -553,7 +476,7 @@ export function TrainerPlans() {
                     </form>
                   </details>
                 )}
-                {!r.closed && (
+                {!r.closed && member.expires > now && (
                   <div className={actions}>
                     <Button
                       variant="outline"
@@ -583,11 +506,13 @@ export function TrainerPlans() {
             );
           })}
           <div className={actions}>
-            <Button onClick={() => open({ assignment: member.id, version: 0 })}>+ Tạo kế hoạch</Button>
+            {member.expires > now && (
+              <Button onClick={() => open({ assignment: member.id, version: 0 })}>+ Tạo kế hoạch</Button>
+            )}
           </div>
         </>
       ) : (
-        <CardDescription>Chưa có hội viên đang kết nối.</CardDescription>
+        <CardDescription>Chưa có hội viên được phân công.</CardDescription>
       )}
     </Card>
   );

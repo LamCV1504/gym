@@ -11,7 +11,10 @@ import {Card,CardHeader,CardContent,CardTitle,CardDescription,CardAction} from "
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
 import {Progress} from "@/components/ui/progress";
-import {Tabs,TabsList,TabsTrigger,TabsContent} from "@/components/ui/tabs";
+import {GoalFilter} from "./goal-filter";
+import {filterGoals,goalList,type GoalSource,type GoalStatus} from "./goal-list";
+import {MemberCoaching} from "./coaching-panel";
+import type {Coaching} from "./use-coaching";
 import {Input} from "@/components/ui/input";
 import {Field} from "./fields";
 import {useClasses} from "../classes/hooks/use-classes";
@@ -21,18 +24,29 @@ import {goalStats} from "./tracking";
 import {adherenceStats} from "./journal-panels";
 import type {Save} from "./use-journal";
 
-export const goalSurface = "ring-0 bg-card/50 bg-linear-to-r from-primary/8 via-primary/4 to-transparent backdrop-blur-xl";
 
-export function Goals({coaching,pendingPlans=0,j,today,save,create,edit,add,resume,view,grid,groups}:{
-  pendingPlans?:number;
-  coaching?:React.ReactNode;j:Journal;today:number;save:Save;create:()=>void;edit:()=>void;add:()=>void;resume:(historyIndex?:number)=>void;view:(start:number)=>void;grid:string;groups:string
+export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,groups}:{
+  coaching?:Coaching;j:Journal;today:number;save:Save;create:()=>void;edit:()=>void;add:()=>void;resume:(historyIndex?:number)=>void;view:(start:number)=>void;grid:string;groups:string
 }){
   const ask = useConfirmation();
   const {tr}=useClasses();
   const {t}=useTranslation();
   const [history,show]=useState<number>();
   const entry=history==null?undefined:j.history?.[history];
-  const goal=entry?.goal??j.goal;
+  const [statuses,setStatuses]=useState<GoalStatus[]>([]);
+  const [source,setSource]=useState<GoalSource|"all">("all");
+  const labels={
+    draft:tr("Bản nháp","Draft","下書き"),scheduled:tr("Đã lên lịch","Scheduled","予定済み"),
+    pending:tr("Chờ duyệt","Pending","承認待ち"),changes:tr("Cần chỉnh sửa","Changes requested","修正依頼"),
+    paused:tr("Tạm dừng","Paused","一時停止"),
+    rejected:tr("Đã từ chối","Rejected","却下"),
+    completed:tr("Hoàn thành","Completed","完了"),archived:tr("Lưu trữ","Archived","アーカイブ")
+  };
+  const plans=coaching?.data?.plans??[];
+  const {current,others}=goalList(j,plans,today);
+  const visible=filterGoals(others,statuses,source);
+  const activePT=plans.find(r=>r.id===current?.id&&!r.closed);
+  const goal=entry?.goal??current;
   const readOnly=goal?.source==="TRAINER";
   const until=entry?.closed??today;
   const phases=entry?j.phases.filter(p=>entry.starts.includes(p.start)):activePhases(j);
@@ -55,21 +69,16 @@ export function Goals({coaching,pendingPlans=0,j,today,save,create,edit,add,resu
     fat:{label:t("home.analysis.bodyFat"),icon:Droplets,unit:"%"},
     waist:{label:t("home.analysis.waist"),icon:Ruler,unit:"cm"}
   };
-  const otherCount=(j.history?.length??0)+Number(!!(j.builder||j.goalDraft));
+  const otherCount=visible.length;
   const remaining=goal?(goal.end-until)/day:0;
   const latest=goal?Object.keys(body).map(Number).filter(d=>d>=goal.start&&d<=Math.min(until,goal.end)&&stats?.metrics.some(m=>body[d][m.key]!=null)).sort((a,b)=>b-a)[0]:undefined;
   return <>
     <MemberBreadcrumb detail={entry?.goal.name} onBack={()=>show(undefined)}/>
-    <Tabs defaultValue="goals" className="min-w-0 gap-4">
-    {!entry&&coaching&&<TabsList>
-      <TabsTrigger value="goals">{tr("Mục tiêu","My goals","目標")}</TabsTrigger>
-      <TabsTrigger value="coach">{tr("Kế hoạch từ PT","Trainer plans","PTプラン")}
-        {pendingPlans>0&&<Badge className="bg-current/10 text-inherit">{pendingPlans}</Badge>}
-      </TabsTrigger>
-    </TabsList>}
-    <TabsContent value="coach">{coaching}</TabsContent>
-    <TabsContent value="goals" className="min-w-0 space-y-4">
-    {goal&&stats&&<Card role="region" aria-labelledby="current-title" className={goalSurface}>
+    {!entry&&!current&&<Card role="region" aria-labelledby="current-title">
+      <CardHeader><CardTitle className={heading} id="current-title">{tr("Mục tiêu hiện tại","Current goal","現在の目標")}</CardTitle></CardHeader>
+      <CardContent className="min-h-12"/>
+    </Card>}
+    {goal&&stats&&<Card variant={entry?"default":"featured"} role="region" aria-labelledby="current-title">
       <CardContent className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-2">
           <CardTitle className={heading}>{entry?tr("Mục tiêu đã lưu","Archived goal","過去の目標"):tr("Mục tiêu hiện tại","Current goal","現在の目標")}</CardTitle>
@@ -86,6 +95,7 @@ export function Goals({coaching,pendingPlans=0,j,today,save,create,edit,add,resu
         {goal.description && <p className="basis-full whitespace-pre-wrap break-words text-sm text-muted-foreground">{goal.description}</p>}
         <GoalTimeline goal={goal} until={until} archived={!!entry}/>
       </CardContent>
+      {coaching&&activePT&&!entry&&<CardContent><MemberCoaching api={coaching} record={activePT} j={j} today={today}/></CardContent>}
       <CardContent className="grid auto-rows-fr gap-3 2xl:grid-cols-3">
         <GoalCharts j={{...j,body}} {...{goal,until,phaseScores,latest}} progress={stats.metrics.length?stats.progress:null} scores={{...overall,adherence}} empty={<EmptyArt text={tr("Cần ít nhất hai lần đo để xem xu hướng.","Two measurements needed.","測定が2回必要です")}/>}/>
       </CardContent>
@@ -101,8 +111,8 @@ export function Goals({coaching,pendingPlans=0,j,today,save,create,edit,add,resu
           const state=future?tr("Sắp tới","Upcoming","予定"):ended?tr("Đã kết thúc","Ended","終了"):p.end<until?tr("Quá hạn","Overdue","期限切れ"):p.start<=until||p.startedAt||count?tr("Đang tập","Active","進行中"):tr("Đã lên kế hoạch","Planned","計画済み");
           const score=phaseScores[i].adherence;
           const targets=[p.weight&&p.weight+" kg",p.muscle&&"SMM "+p.muscle+" kg",p.fat&&t("home.analysis.bodyFat")+" "+p.fat+"%"].filter(Boolean);
-          return <Card key={p.start} size="sm"
-            className={future||ended?"bg-secondary":"bg-warning/15"}>
+          return <Card surface="inset" key={p.start} size="sm"
+            className={future||ended?"":"ring-1 ring-primary/40"}>
             <CardHeader>
               <CardDescription>{String(i+1).padStart(2,"0")}</CardDescription>
               <CardAction><GradientBadge variant={future?"default":ended?"success":"warning"}>{state}</GradientBadge></CardAction>
@@ -164,23 +174,33 @@ export function Goals({coaching,pendingPlans=0,j,today,save,create,edit,add,resu
         {entry?<Button variant="outline" onClick={()=>show(undefined)}>← {tr("Hiện tại","Current","現在")}</Button>:!readOnly&&<Button variant="outline" onClick={edit}>{tr("Sửa mục tiêu","Edit goal","編集")}</Button>}
       </CardContent>
     </Card>}
-    {!entry&&(!readOnly||otherCount>0)&&<Card role="region" aria-labelledby="others-title" className={goalSurface}>
-      <CardHeader>
-        <CardTitle className={heading} id="others-title">{j.goal?tr("Mục tiêu khác","Other goals","その他の目標"):tr("Mục tiêu của bạn","Your goals","目標一覧")} · {otherCount}</CardTitle>
-        <CardAction>{!readOnly&&<Button onClick={create}>+ {tr("Thêm mục tiêu","New goal","目標を追加")}</Button>}</CardAction>
+    {!entry&&<Card role="region" aria-labelledby="others-title">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+        <CardTitle className={heading} id="others-title">{tr("Mục tiêu khác","Other goals","その他の目標")} · {otherCount}</CardTitle>
+        <div className="ml-auto flex items-center gap-2">
+          <GoalFilter {...{statuses,setStatuses,source,setSource,labels}}/>
+          <Button onClick={create}>+ {tr("Thêm mục tiêu","Add goal","目標を追加")}</Button>
+        </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        {[
-          ...(j.builder?[{goal:j.builder.goal,items:j.builder.phases,index:undefined,closed:undefined}]:j.goalDraft&&j.draft?[{goal:j.goalDraft,items:[...j.pending??[],j.draft],index:undefined,closed:undefined}]:[]),
-          ...(j.history??[]).map((h,index)=>({goal:h.goal,items:j.phases.filter(p=>h.starts.includes(p.start)),index,closed:h.closed})).reverse()
-        ].map(({goal:g,items,index,closed})=>{
+        {visible.map(({goal:g,items,index,closed,key,status,record})=>{
+          if(status==="paused")return <article key={key} className="flex flex-wrap items-center justify-between gap-2 border-t py-3">
+            <CardTitle>{g.name} · {labels.paused}</CardTitle>
+            <div className={groups}>
+              <Button variant="outline" onClick={async()=>{
+                if(await ask(tr("Lưu trữ phần đã thực hiện và bỏ lịch còn lại?","Archive past activity and discard the remaining schedule?","残りの予定を破棄しますか？")))save({...j,paused:undefined});
+              }}>{labels.archived}</Button>
+              <Button disabled={!!j.goal||!items.length} onClick={()=>resume(-1)}>{tr("Xem lại và tiếp tục","Review and resume","確認して再開")}</Button>
+            </div>
+          </article>;
+          if(record&&coaching)return <MemberCoaching key={key} api={coaching} record={record} j={j} today={today} label={labels[status]}/>;
           const result=closed===undefined||index===undefined?undefined:goalStats({...j,body:j.history?.[index]?.review?.body??j.body,goal:g},closed);
           const complete=!!result?.metrics.length&&result.metrics.every(m=>m.ratio===1);
-          return <article key={index??"draft"} className="grid items-center gap-4 border-t py-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+          return <article key={key} className="grid items-center gap-4 border-t py-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <CardTitle className={heading}>{g.name||tr("Chưa đặt tên","Untitled","無題")}</CardTitle>
-                <Badge variant={complete?"secondary":"outline"}>{index===undefined?tr("Bản nháp","Draft","下書き"):complete?tr("Đã đạt","Achieved","達成"):tr("Chưa hoàn thành","Incomplete","未完了")}</Badge>
+                <Badge variant={complete?"secondary":"outline"}>{labels[status]}{g.trainerName&&" · PT "+g.trainerName}</Badge>
               </div>
               <CardDescription className="text-xs">{iso(g.start)} → {iso(closed??g.end)}</CardDescription>
               <CardDescription className="break-words text-xs">
@@ -203,15 +223,14 @@ export function Goals({coaching,pendingPlans=0,j,today,save,create,edit,add,resu
               </dl>
             <div className="flex flex-wrap items-center gap-2 lg:justify-end">
               {result&&<div className="flex w-28 items-center gap-2"><Progress className="flex-1" value={result.progress}/><strong>{result.progress}%</strong></div>}
-              {!complete&&!readOnly&&<Button size="sm" onClick={()=>resume(index)}>{tr("Tiếp tục","Resume","再開")} →</Button>}
+              {status==="scheduled"?<Button size="sm" variant="outline" onClick={edit}>{tr("Sửa mục tiêu","Edit goal","編集")}</Button>:(!complete||g.source==="TRAINER")&&(!readOnly||(status==="draft"&&!j.builder?.editing))&&<Button size="sm" onClick={()=>resume(index)}>{g.source==="TRAINER"?"Sao chép":tr("Tiếp tục","Resume","再開")} →</Button>}
               {index!==undefined&&<Button size="sm" variant="outline" onClick={()=>{show(index);scrollContentToTop()}}>{tr("Xem kết quả","View results","結果を見る")}</Button>}
             </div>
           </article>
         })}
-        {!j.builder&&!j.goalDraft&&!j.history?.length&&<EmptyArt text={j.goal?tr("Bản nháp và mục tiêu đã lưu sẽ xuất hiện ở đây.","Drafts and past goals will appear here.","下書きと過去の目標がここに表示されます"):tr("Chọn “Thêm mục tiêu” để bắt đầu kế hoạch đầu tiên.","Select New goal to start your first plan.","目標を追加して始めましょう")}/>}
+        {!otherCount&&<div className="col-span-full"><EmptyArt text={others.length?tr("Không có mục tiêu phù hợp với bộ lọc.","No goals match these filters.","該当する目標はありません"):tr("Chưa có mục tiêu khác.","No other goals yet.","他の目標はありません")}/></div>}
       </CardContent>
     </Card>}
-    </TabsContent>
-    </Tabs>
+
   </>;
 }

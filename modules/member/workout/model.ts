@@ -14,7 +14,7 @@ export type Targets = {
   increase:number;
 };
 export type Goal = {
-  id?:string; memberId?:string; source?:"SELF"|"TRAINER"; trainerId?:string; trainerName?:string;
+  ptContractId?:string; id?:string; memberId?:string; source?:"SELF"|"TRAINER"; trainerId?:string; trainerName?:string;
   approvedAt?:number;
   description?:string;
  name:string; start:number; end:number; baseline:Body; target:Body };
@@ -29,7 +29,7 @@ export type Phase = Body & {
   exercise:string; record:number; week:Row[][];
 };
 export type GoalReview = {note:string;adherence:number|null;body:Record<number,Body>};
-export type Journal = { links?:Record<number,{goalId:string|null;phaseId:string|null}>; builder?:import("./planning").Builder; reviews?:Record<number,{date:number;note:string}>; goal?:Goal; goalDraft?:Goal; pending?:Phase[]; history?:{goal:Goal;starts:number[];closed:number;review?:GoalReview}[]; draft?:Phase; meals?:Record<number,Meal[]>; habits?:Record<number,Record<string,number>>; saved?:string[]; phases:Phase[]; logs:Record<number,Log>; body:Record<number,Body>};
+export type Journal = { paused?:import("./coaching").Plan & {since:number}; links?:Record<number,{goalId:string|null;phaseId:string|null}>; builder?:import("./planning").Builder; reviews?:Record<number,{date:number;note:string}>; goal?:Goal; goalDraft?:Goal; pending?:Phase[]; history?:{goal:Goal;starts:number[];closed:number;review?:GoalReview}[]; draft?:Phase; meals?:Record<number,Meal[]>; habits?:Record<number,Record<string,number>>; saved?:string[]; phases:Phase[]; logs:Record<number,Log>; body:Record<number,Body>};
 export const iso = (date:number)=>new Date(date+7*hour).toISOString().slice(0,10);
 export const parse = (date:string)=>Date.parse(date+"T00:00:00+07:00");
 export const days = (start:number,end:number)=>Array.from({length:1+(end-start)/day},(_,i)=>start+i*day);

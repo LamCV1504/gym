@@ -10,7 +10,6 @@ import {useClasses} from "../classes/hooks/use-classes";
 import {adherenceStats} from "./journal-panels";
 import {activePhases,days,iso,scheduled,sets,status,volume,type Journal,type Phase} from "./model";
 import {EmptyArt} from "@/components/common/empty-art";
-import {goalSurface} from "./goals";
 import {GoalTimeline,heading} from "./goal-charts";
 import {Analytics} from "./analytics";
 
@@ -35,7 +34,7 @@ export function PhaseHeader({j,phase,today,select}:Context&{select:(d:number)=>v
     [tr("Khối lượng","Volume","総負荷"),future?"—":past.reduce((n,d)=>n+volume(sets(j.logs[d])),0).toLocaleString(locale)+" kg"],
     [tr("Tiêu hao","Burned","消費"),burned.length?burned.reduce((a,b)=>a+b,0).toLocaleString(locale)+" kcal":"—"]
   ];
-  return <Card className={goalSurface}>
+  return <Card variant="featured">
     <CardContent className="flex flex-wrap items-center justify-between gap-2">
       <CardTitle className={heading}>{tr("Giai đoạn","Phase","フェーズ")} {index+1}/{list.length} · {goal?.name}</CardTitle>
       <div className="flex items-center gap-2">

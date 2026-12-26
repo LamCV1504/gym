@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect,useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {useAuthStore,type User} from "@/stores/auth-store";
 import {useProfileStore} from "@/modules/member/profile/hooks/useProfile";
 import type {memberProfile} from "@/lib/member-profile";
@@ -26,7 +26,7 @@ export function DashboardLayout({
   const [expandedChat, setExpandedChat] = useState<ChatPanel>(null);
   const pathname = usePathname();
   const route = pathname.split("/")[2];
-  const [scrolled, setScrolled] = useState(false);
+  const headerBackdrop = useRef<HTMLDivElement>(null);
   const [breadcrumb, setBreadcrumb] = useState<HTMLDivElement | null>(null);
   useEffect(scrollContentToTop, [pathname]);
   const user=useAuthStore(s=>s.user);
@@ -60,8 +60,8 @@ export function DashboardLayout({
 
         <div className="relative flex min-w-0 flex-1 flex-col">
           <header className="pointer-events-none relative z-40 shrink-0 pl-4 pr-22 pt-20 sm:pl-8 sm:pr-28 [&>*:not([aria-hidden])]:pointer-events-auto">
-            {route === "home" && scrolled && (
-              <div aria-hidden="true" className="dashboard-header-background pointer-events-none absolute inset-0 -z-10" />
+            {route === "home" && (
+              <div ref={headerBackdrop} aria-hidden="true" className="dashboard-header-background pointer-events-none absolute inset-0 -z-10 opacity-0 [mask-image:linear-gradient(black_65%,transparent)]" />
             )}
             <TopActions messagesOpen={expandedChat === "group"} onOpenMessages={() => setExpandedChat(expandedChat === "group" ? null : "group")} />
             <div ref={setBreadcrumb} className="pb-4 empty:hidden">
@@ -71,7 +71,12 @@ export function DashboardLayout({
           {/* Let the home hero extend above its card into the header space. */}
           <div
             id="dashboard-content"
-            onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)}
+            onScroll={(event) => {
+              const backdrop = headerBackdrop.current;
+              if (backdrop) {
+                backdrop.style.opacity = String(Math.min(1, Math.max(0, event.currentTarget.scrollTop / 32)));
+              }
+            }}
             className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto ${route === "home" ? "-mt-20 pt-20" : ""}`}
           >
             <main className="pl-4 pr-22 pb-4 sm:pl-8 sm:pr-28">

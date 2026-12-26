@@ -58,7 +58,7 @@ export function WorkoutSchedule() {
   const totalSets = exercises.reduce((total, exercise) => total + exercise.sets, 0);
 
   return (
-    <Card data-home-highlight className="relative h-[650px] min-h-0 min-w-0 gap-0 overflow-hidden border border-primary/5 bg-card/75 py-0 shadow-[0_20px_60px_rgba(0,0,0,0.1)] backdrop-blur-2xl">
+    <Card className="relative h-[650px] min-h-0 min-w-0 gap-0 overflow-hidden py-0">
       <DailySummary completedSets={completedSets} totalSets={totalSets} cardioMinutes={cardioMinutes} onCardioMinutesChange={setCardioMinutes} />
       <div className="flex items-center justify-between border-b border-border/70 px-5 py-4 sm:px-6">
         <div>
@@ -129,7 +129,7 @@ function ExerciseProgressCard({
         aria-expanded={open}
         aria-controls={detailsId}
         onClick={onToggle}
-        className="grid min-h-21 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl p-2 text-left hover:bg-foreground/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+        className="grid min-h-21 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-input bg-foreground/5 p-2 text-left hover:border-primary-text hover:bg-foreground/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
       >
         <ExerciseThumbnail name={key} />
         <span className="grid min-w-0 gap-0.5">

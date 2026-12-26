@@ -43,7 +43,7 @@ export default function CurrentBranch() {
   const forecastLabel = tr("Dự báo", "Forecast", "予測");
 
   return (
-    <section aria-label={t("home.branch.title", "Current branch")} className="flex h-[410px] min-w-0 flex-col gap-2 overflow-hidden rounded-2xl bg-card/75 px-3 py-3 text-card-foreground shadow-lg backdrop-blur-2xl xl:h-full">
+    <section aria-label={t("home.branch.title", "Current branch")} className="flex h-[410px] min-w-0 flex-col gap-2 overflow-hidden rounded-2xl px-3 py-3 text-card-foreground xl:h-full" data-surface="glass">
       <div className="shrink-0">
         <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
           {t("home.branch.title", "Current branch")} · {t("home.branch.preview", "Preview data")}

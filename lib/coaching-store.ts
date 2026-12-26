@@ -1,4 +1,5 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { services } from "../modules/member/membership/catalog";
+import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { memberDb } from "./member-db.mjs";
@@ -102,8 +103,9 @@ const command = z.object({
   assignment: text.optional(),
   version: n.optional(),
   text: text.optional(),
-  code: text.optional(),
-  expires: date.optional(),
+  pass: text.optional(),
+  product: text.optional(),
+  memberId: text.optional(),
   phase: date.optional(),
   plan: payload.optional(),
   draft: draft.optional(),
@@ -155,14 +157,23 @@ function validate(plan: Plan, existing: Plan | undefined, today: number) {
   }
 }
 
+// For a verified server-side membership event. This entry point is never populated from a request body.
+export function activatePTService(member: User, service: { pass: string; product: string; trainerId: string }) {
+  return transact(member, { action: "purchasePT", id: service.trainerId, pass: service.pass, product: service.product }, true);
+}
+
 export function coaching(user: User, input?: unknown): CoachingData {
+  return transact(user, input, false);
+}
+
+function transact(user: User, input: unknown, verifiedPurchase: boolean): CoachingData {
   const trainer = user.role === "trainer";
   check(trainer || user.role === "member");
   const db = memberDb();
   try {
     db.exec(`
       CREATE TABLE IF NOT EXISTS pt_templates(id TEXT PRIMARY KEY,trainer TEXT,data TEXT);
-      CREATE TABLE IF NOT EXISTS pt_invites(code TEXT PRIMARY KEY,trainer TEXT,trainerName TEXT,valid INTEGER,expires INTEGER);
+      CREATE TABLE IF NOT EXISTS pt_services(member TEXT, pass TEXT, assignment TEXT, PRIMARY KEY(member,pass));
       CREATE TABLE IF NOT EXISTS pt_assignments(id TEXT PRIMARY KEY,trainer TEXT,member TEXT,trainerName TEXT,memberName TEXT,expires INTEGER);
       CREATE TABLE IF NOT EXISTS pt_plans(id TEXT PRIMARY KEY,assignment TEXT REFERENCES pt_assignments(id),data TEXT);
     `);
@@ -175,8 +186,8 @@ export function coaching(user: User, input?: unknown): CoachingData {
         const c = args?.data;
         const list = () =>
           db
-            .prepare("SELECT * FROM pt_assignments WHERE trainer=? AND expires>?")
-            .all(user.id, now) as Assignment[];
+            .prepare("SELECT * FROM pt_assignments WHERE trainer=? ORDER BY expires DESC")
+            .all(user.id) as Assignment[];
         const assignments = () =>
           trainer
             ? list()
@@ -187,44 +198,41 @@ export function coaching(user: User, input?: unknown): CoachingData {
               (r) => JSON.parse(r.data) as CoachingPlan,
             ),
           );
-        let code: string | undefined;
-        if (c?.action === "invite") {
-          check(trainer && c.expires && c.expires >= today);
-          code = randomBytes(8).toString("hex");
-          db.prepare("DELETE FROM pt_invites WHERE valid<=? OR trainer=?").run(now, user.id);
-          db.prepare("INSERT INTO pt_invites VALUES (?,?,?,?,?)").run(
-            code,
-            user.id,
-            user.name,
-            now + day,
-            c.expires + day,
-          );
-        } else if (c?.action === "join") {
-          check(!trainer && c.code);
-          const invite = db
-            .prepare("SELECT * FROM pt_invites WHERE code=? AND valid>? AND expires>?")
-            .get(c.code, now, now) as { trainer: string; trainerName: string; expires: number } | undefined;
-          check(
-            invite &&
-              invite.trainer !== user.id &&
-              invite.trainer.startsWith("member-") === user.id.startsWith("member-"),
-            400,
-            "Mã không hợp lệ hoặc đã hết hạn.",
-          );
-          check(
-            !assignments().some((a) => a.expires > now),
-            409,
-            "Hãy ngắt kết nối hiện tại trước khi đổi PT.",
-          );
-          db.prepare("INSERT INTO pt_assignments VALUES (?,?,?,?,?,?)").run(
-            randomUUID(),
-            invite.trainer,
-            user.id,
-            invite.trainerName,
-            user.name,
-            invite.expires,
-          );
-          db.prepare("DELETE FROM pt_invites WHERE code=?").run(c.code);
+        const trainers = trainer
+          ? []
+          : user.id.startsWith("member-")
+            ? (process.env.TRAINER_ACCOUNT_IDS ?? "").split(",").flatMap((id) => {
+                const row = db.prepare("SELECT id,name FROM members WHERE id=?").get(id.trim()) as
+                  | { id: string; name: string }
+                  | undefined;
+                return row ? [row] : [];
+              })
+            : [{ id: "2", name: "Trainer User" }];
+        if (c?.action === "purchasePT") {
+          // Membership checkout is a simulator. Never accept a browser as proof of payment in production.
+          check(!trainer && c.pass && (verifiedPurchase ||
+            (process.env.NODE_ENV !== "production" && c.memberId === user.id)));
+          const product = services.find((service) => service.name === c.product && service.name.startsWith("PT "));
+          check(product, 400, "Gói PT không hợp lệ.");
+          const active = assignments().find((a) => a.expires > now);
+          const coach = trainers.find((t) => t.id === (active?.trainer ?? c.id));
+          check(coach && coach.id !== user.id && coach.id === c.id, 409, "PT không còn khả dụng.");
+          const receipt = db.prepare("SELECT assignment FROM pt_services WHERE member=? AND pass=?")
+            .get(user.id, c.pass) as { assignment: string } | undefined;
+          if (receipt) {
+            check(receipt.assignment === active?.id, 409, "Gói này đã được sử dụng.");
+          } else {
+            const id = active?.id ?? randomUUID();
+            const expires = (active?.expires ?? now) + product.days * day;
+            if (active) {
+              db.prepare("UPDATE pt_assignments SET expires=? WHERE id=?").run(expires, id);
+            } else {
+              db.prepare("INSERT INTO pt_assignments VALUES (?,?,?,?,?,?)").run(
+                id, coach.id, user.id, coach.name, user.name, expires,
+              );
+            }
+            db.prepare("INSERT INTO pt_services VALUES (?,?,?)").run(user.id, c.pass, id);
+          }
         } else if (c?.action === "template") {
           check(trainer && c.text);
           const source = read().find((r) => r.id === c.id);
@@ -233,7 +241,7 @@ export function coaching(user: User, input?: unknown): CoachingData {
           const copy = copyPlan(plan, midnight(day));
           const zero = { weight: 0, fat: 0, muscle: 0 };
           const template: Plan = {
-            goal: { ...copy.goal, name: c.text, baseline: zero, target: zero },
+            goal: { ...copy.goal, description: undefined, name: c.text, baseline: zero, target: zero },
             phases: copy.phases.map((p, i) => ({
               ...p,
               ...zero,
@@ -258,133 +266,140 @@ export function coaching(user: User, input?: unknown): CoachingData {
           const all = read();
           const previous = all.find((p) => p.id === c.id);
           const a = assignments().find((v) => v.id === (previous?.assignment ?? c.assignment));
-          check(a && (c.action === "retire" ? !trainer && a.expires <= now : a.expires > now));
-          if (c.action === "disconnect") {
-            check(!trainer);
-            db.prepare("UPDATE pt_assignments SET expires=? WHERE id=?").run(now, a.id);
-          } else {
-            check(previous || (!c.id && trainer && ["submit", "draft"].includes(c.action)));
-            const r: CoachingPlan = previous ?? {
-              id: randomUUID(),
-              assignment: a.id,
-              version: 0,
-              reviews: {},
-              messages: [],
-            };
-            check(!r.closed);
-            if (c.action !== "share")
-              check((c.version ?? 0) === r.version, 409, "Kế hoạch đã thay đổi. Vui lòng tải lại.");
-            const note = () => {
-              if (c.text) r.messages.push({ author: user.name, time: now, text: c.text });
-            };
-            switch (c.action) {
-              case "retire":
-                check(r.approved);
-                r.closed = today;
-                r.retired = true;
-                delete r.proposal;
-                delete r.draft;
-                break;
-              case "draft":
-                check(trainer && c.draft && c.draft.index < c.draft.phases.length);
-                r.draft = c.draft;
-                break;
-              case "submit": {
-                check(trainer && c.plan);
-                const next = identify(c.plan, r.id, randomUUID);
-                next.goal = {
-                  ...next.goal,
-                  memberId: a.member,
-                  source: "TRAINER",
-                  trainerId: a.trainer,
-                  trainerName: a.trainerName,
-                };
-                validate(next, r.approved, today);
-                r.proposal = next;
-                r.decision = "pending";
-                delete r.draft;
-                break;
-              }
-              case "accept": {
-                check(!trainer && r.decision === "pending" && r.proposal);
-                validate(r.proposal, r.approved, today);
-                const goal = r.proposal.goal;
-                check(
-                  !all.some(
-                    (x) =>
-                      x.id !== r.id &&
-                      x.approved &&
-                      overlaps(goal, {
-                        ...x.approved.goal,
-                        end: x.retired ? x.closed! : x.approved.goal.end,
-                      }),
-                  ),
-                  409,
-                  "Trùng thời gian với kế hoạch đã duyệt.",
-                );
-                r.approved = r.proposal;
-                r.approved.goal.approvedAt = now;
-                r.decision = "accepted";
-                delete r.proposal;
-                break;
-              }
-              case "reject":
-              case "changes":
-                check(!trainer && r.decision === "pending" && r.proposal);
-                check(c.action === "reject" || c.text, 400, "Nhập nội dung cần điều chỉnh.");
-                r.decision = c.action === "reject" ? "rejected" : "changes";
-                note();
-                break;
-              case "feedback":
-                check(r.approved && c.text);
-                note();
-                break;
-              case "share": {
-                check(!trainer && c.actuals && r.approved);
-                const incoming = observations(c.actuals, r.approved, today);
-                if (r.actuals) {
-                  for (const [key, link] of Object.entries(r.actuals.links ?? {})) {
-                    const d = Number(key);
-                    if (incoming.links![d]) continue;
-                    incoming.links![d] = link;
-                    for (const field of ["logs", "body", "meals", "habits"] as const) {
-                      if (r.actuals[field]?.[d])
-                        Object.assign(incoming[field]!, { [d]: r.actuals[field]![d] });
-                    }
+          check(a && a.expires > now);
+          check(previous || (!c.id && trainer && ["submit", "draft"].includes(c.action)));
+          const r: CoachingPlan = previous ?? {
+            id: randomUUID(),
+            assignment: a.id,
+            version: 0,
+            reviews: {},
+            messages: [],
+          };
+          check(!r.closed);
+          if (c.action !== "share")
+            check((c.version ?? 0) === r.version, 409, "Kế hoạch đã thay đổi. Vui lòng tải lại.");
+          const note = () => {
+            if (c.text) r.messages.push({ author: user.name, time: now, text: c.text });
+          };
+          switch (c.action) {
+            case "draft":
+              check(trainer && c.draft && c.draft.index < c.draft.phases.length);
+              r.draft = c.draft;
+              break;
+            case "submit": {
+              check(trainer && c.plan);
+              const next = identify(c.plan, r.id, randomUUID);
+              next.goal = {
+                ...next.goal,
+                memberId: a.member,
+                source: "TRAINER",
+                trainerId: a.trainer,
+                ptContractId: a.id,
+                trainerName: a.trainerName,
+              };
+              validate(next, r.approved, today);
+              check(r.approved || next.goal.start >= today, 409, "Hãy cập nhật ngày bắt đầu.");
+              check(next.goal.start < a.expires, 409, "Ngày bắt đầu nằm ngoài hợp đồng.");
+              r.proposal = next;
+              r.decision = "pending";
+              delete r.draft;
+              break;
+            }
+            case "accept": {
+              check(!trainer && r.decision === "pending" && r.proposal);
+              validate(r.proposal, r.approved, today);
+              const goal = r.proposal.goal;
+              check(goal.start < a.expires, 409, "Ngày bắt đầu nằm ngoài hợp đồng.");
+              if (!r.approved) check(goal.start >= today, 409, "Hãy yêu cầu PT cập nhật ngày bắt đầu.");
+              check(
+                !all.some(
+                  (x) =>
+                    x.id !== r.id &&
+                    x.approved &&
+                    overlaps(goal, {
+                      ...x.approved.goal,
+                      end: Math.min(
+                        x.approved.goal.end,
+                        x.closed ?? Infinity,
+                        midnight(assignments().find((a) => a.id === x.assignment)!.expires - 1),
+                      ),
+                    }),
+                ),
+                409,
+                "Trùng thời gian với kế hoạch đã duyệt.",
+              );
+              r.approved = r.proposal;
+              r.approved.goal.approvedAt = now;
+              r.decision = "accepted";
+              delete r.proposal;
+              break;
+            }
+            case "reject":
+            case "changes":
+              check(!trainer && r.decision === "pending" && r.proposal);
+              check(c.action === "reject" || c.text, 400, "Nhập nội dung cần điều chỉnh.");
+              r.decision = c.action === "reject" ? "rejected" : "changes";
+              note();
+              break;
+            case "feedback":
+              check(r.approved && c.text);
+              note();
+              break;
+            case "share": {
+              check(!trainer && c.actuals && r.approved);
+              const incoming = observations(c.actuals, r.approved, today);
+              if (r.actuals) {
+                for (const [key, link] of Object.entries(r.actuals.links ?? {})) {
+                  const d = Number(key);
+                  if (incoming.links![d]) continue;
+                  incoming.links![d] = link;
+                  for (const field of ["logs", "body", "meals", "habits"] as const) {
+                    if (r.actuals[field]?.[d])
+                      Object.assign(incoming[field]!, { [d]: r.actuals[field]![d] });
                   }
                 }
-                r.actuals = incoming;
-                break;
               }
-              case "review":
-                check(
-                  trainer && r.approved?.phases.some((p) => p.start === c.phase && p.end <= today) && c.phase,
-                );
-                r.reviews[c.phase] = { date: today, note: c.text ?? "" };
-                break;
-              case "complete":
-                check(
-                  trainer &&
-                    r.approved &&
-                    r.approved.phases.every((p) => r.reviews[p.start]) &&
-                    r.decision !== "pending",
-                );
-                r.closed = today;
-                note();
-                break;
-              default:
-                throw new PlanError(400, "Thao tác không hợp lệ.");
+              r.actuals = incoming;
+              break;
             }
-            if (c.action !== "share") r.version++;
-            db.prepare(
-              "INSERT INTO pt_plans VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",
-            ).run(r.id, a.id, JSON.stringify(r));
+            case "review":
+              check(
+                trainer && r.approved?.phases.some((p) => p.start === c.phase && p.end <= today) && c.phase,
+              );
+              r.reviews[c.phase] = { date: today, note: c.text ?? "" };
+              break;
+            case "complete":
+              check(
+                trainer &&
+                  r.approved &&
+                  r.approved.phases.every((p) => r.reviews[p.start]) &&
+                  r.decision !== "pending",
+              );
+              r.closed = today;
+              note();
+              break;
+            default:
+              throw new PlanError(400, "Thao tác không hợp lệ.");
           }
+          if (c.action !== "share") r.version++;
+          db.prepare(
+            "INSERT INTO pt_plans VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",
+          ).run(r.id, a.id, JSON.stringify(r));
         }
         const links = assignments();
+        // Materialize the immutable cutoff on the first read after expiry.
+        for (const r of read()) {
+          const contract = links.find((a) => a.id === r.assignment)!;
+          if (contract.expires > now || r.closed) continue;
+          r.closed = midnight(contract.expires - 1);
+          r.retired = true;
+          r.version++;
+          db.prepare("UPDATE pt_plans SET data=? WHERE id=?").run(JSON.stringify(r), r.id);
+        }
         const plans = read()
-          .filter((p) => trainer || p.approved || p.proposal)
+          .filter((p) => trainer || p.approved || (!p.closed && p.proposal))
           .map((p) => {
+            if (p.approved) p.approved.goal.ptContractId = p.assignment;
             if (!trainer) {
               delete p.draft;
               delete p.actuals;
@@ -400,7 +415,7 @@ export function coaching(user: User, input?: unknown): CoachingData {
               }[]
             ).map((row) => ({ id: row.id, plan: JSON.parse(row.data) as Plan }))
           : undefined;
-        return { assignments: links, plans, code, templates };
+        return { assignments: links, plans, trainers, templates, demoCheckout: process.env.NODE_ENV !== "production" };
       })
       .immediate();
   } finally {

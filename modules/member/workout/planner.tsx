@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,24 @@ import type { Save } from "./use-journal";
 
 export type Setup = { template?:Plan; editing: boolean; initial?: Goal; source?: Phase; append?: boolean; resume?: boolean };
 const lengthOf = (p: { start: number; end: number }) => 1 + (p.end - p.start) / day;
-const panel = "min-w-0 p-4";
+function PhaseNavigation({ back, next }: { back?: () => void; next?: () => void }) {
+  const { tr } = useClasses();
+  const previousLabel = tr("Quay lại", "Back", "戻る");
+  const nextLabel = tr("Tiếp tục", "Next", "次へ");
+  return (
+    <div className="flex items-center justify-between gap-2 border-t pt-4">
+      <h3 className="font-semibold">{tr("Kế hoạch", "Plan", "計画")}</h3>
+      <div className="flex gap-2">
+        <Button type="button" variant="outline" size="icon" disabled={!back} onClick={back} aria-label={previousLabel} title={previousLabel}>
+          <ChevronLeft />
+        </Button>
+        <Button type="button" variant="outline" size="icon" disabled={!next} onClick={next} aria-label={nextLabel} title={nextLabel}>
+          <ChevronRight />
+        </Button>
+      </div>
+    </div>
+  );
+}
 const unit = { weight: "kg", fat: "%", muscle: "kg", waist: "cm" };
 
 export function Planner({
@@ -65,7 +83,11 @@ export function Planner({
     if (setup.resume && j.builder) return j.builder;
     const editing = setup.editing;
     const start = Math.max(today, (j.phases.at(-1)?.end ?? 0) + day);
-    if(setup.template)return copyPlan(setup.template,start);
+    if(setup.template){
+      const copy=copyPlan(setup.template,start);
+      if(setup.template===j.paused)copy.resumedAt=j.paused.since;
+      return copy;
+    }
     const last = Object.keys(j.body)
       .map(Number)
       .filter((d) => d <= today)
@@ -389,6 +411,7 @@ export function Planner({
       save({
         ...base,
         goal:approved.goal,
+        paused: state.resumedAt === j.paused?.since ? undefined : j.paused,
         builder: ownsDraft ? undefined : j.builder,
         ...(setup.resume && !j.builder ? { draft: undefined, pending: undefined, goalDraft: undefined } : {}),
         phases: [...others, ...approved.phases].sort((a, b) => a.start - b.start),
@@ -401,6 +424,8 @@ export function Planner({
   const startLabel = tr("Bắt đầu", "Start", "開始");
   const endLabel = tr("Kết thúc", "End", "終了");
   const days = tr("ngày", "days", "日");
+  const detailId = useId();
+  const draftOnly = j.goal?.source === "TRAINER" && !trainer;
   const last = index === phases.length - 1;
   const completed = editing && index<locked;
   const canEditDates = index >= locked;
@@ -408,9 +433,9 @@ export function Planner({
   const duration = lengths.length ? Math.max(...lengths) : 0;
   const shortest = lengths.length ? Math.min(...lengths) : 0;
   return (
-    <div className="space-y-5 pt-px">
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">{tr("Thông tin chung", "General information", "基本情報")}</h2>
+    <div className="@container space-y-5 pt-px pb-36 sm:pb-24">
+      <Card surface="glass" role="region" aria-labelledby={detailId + "-general"} className="min-w-0 p-4">
+        <h2 id={detailId + "-general"} className="text-lg font-semibold">{tr("Thông tin chung", "General information", "基本情報")}</h2>
         <div className="grid gap-4 md:grid-cols-2">
             <Field>
             {tr("Tên mục tiêu", "Goal name", "目標名")}
@@ -422,7 +447,7 @@ export function Planner({
           </Field>
           <Field>
             {tr("Mô tả", "Description", "説明")}
-            <Textarea name="description" rows={1} maxLength={1000} className="min-h-8 resize-y"
+            <Textarea name="description" maxLength={1000} className="resize-y"
               value={goal.description ?? ""}
               onChange={(e) => update({ goal: { ...goal, description: e.target.value } })} />
           </Field>
@@ -431,7 +456,7 @@ export function Planner({
           <legend className="pr-3 font-semibold">{tr("Chỉ số mục tiêu", "Goal metrics", "目標値")}</legend>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {metrics.map((k) => (
-              <div key={k} className="min-w-0 space-y-2">
+              <div key={k} data-surface="inset" className="min-w-0 space-y-2 rounded-xl p-3">
                 <p className="text-sm font-medium">{labels[k]} ({unit[k]})</p>
                 <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
                   <Field className="min-w-0 text-xs text-muted-foreground">
@@ -491,7 +516,7 @@ export function Planner({
           {total} {days} · {phases.length} Phase
           {!!duration && <> · {shortest === duration ? duration : `${shortest}–${duration}`} {days}/Phase</>}
         </p>
-      </section>
+      </Card>
         <div className="min-w-0 space-y-4">
           {!phase || !hasDates ? (
             <Card className="p-8">
@@ -514,11 +539,15 @@ export function Planner({
                     <button
                       type="button"
                       key={i}
+                      aria-controls={detailId}
                       aria-pressed={index === i}
                       onClick={() => choose(i)}
-                      className="min-w-0 cursor-pointer rounded-xl border bg-card/60 p-3 transition-colors hover:border-primary/60 text-left aria-pressed:border-primary aria-pressed:bg-primary/10"
+                      className="relative min-w-0 cursor-pointer rounded-xl border bg-card/60 lg:aria-pressed:after:absolute lg:aria-pressed:after:left-full lg:aria-pressed:after:top-1/2 lg:aria-pressed:after:h-px lg:aria-pressed:after:w-[calc(1.25rem+1px)] lg:aria-pressed:after:bg-primary p-3 transition-colors hover:border-primary/60 text-left aria-pressed:border-primary aria-pressed:bg-primary/10"
                     >
-                      <strong className="block truncate">{p.goal || phaseName(i)}</strong>
+                      <strong className="flex items-center gap-2">
+                        <span className="text-xs tabular-nums text-primary-text">{String(i + 1).padStart(2, "0")}</span>
+                        <span className="truncate">{p.goal || phaseName(i)}</span>
+                      </strong>
                       <span className="text-xs text-muted-foreground">
                         {iso(p.start).slice(5)} → {iso(p.end).slice(5)} · {lengthOf(p)} {days}
                       </span>
@@ -538,9 +567,19 @@ export function Planner({
                   </button>
                 </div>
               </aside>
-              <div className="min-w-0 space-y-4">
-                <Card className={panel}>
-                  {completed ? <CardTitle>{phase.goal}</CardTitle> : (
+              <Card id={detailId} role="region" aria-labelledby={detailId + "-title"} surface="glass" className="min-w-0 self-stretch p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 id={detailId + "-title"} className="flex min-w-0 items-center gap-2 text-base font-semibold">
+                      <span className="rounded-lg bg-primary/15 px-2 py-1 text-sm tabular-nums text-primary-text">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="min-w-0 break-words">{phase.goal || phaseName(index)}</span>
+                    </h2>
+                    <CardDescription className="ml-auto text-right tabular-nums">
+                      {iso(phase.start)} → {iso(phase.end)} · {lengthOf(phase)} {days}
+                    </CardDescription>
+                  </div>
+                  {!completed && (
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr]">
                       <Field>
                         {tr("Tên giai đoạn", "Phase name", "フェーズ名")}
@@ -568,14 +607,11 @@ export function Planner({
                       </Field>
                     </div>
                   )}
-                  <CardDescription>
-                    {iso(phase.start)} → {iso(phase.end)} · {lengthOf(phase)} {days}
-                  </CardDescription>
                   <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
                     {metrics.map((k) => {
                       const delta = Number(((phase[k] || 0) - (prev[k] || 0)).toFixed(2));
                       return (
-                        <div key={k} className="rounded-xl bg-muted/50 p-3">
+                        <div key={k} className="min-w-0 space-y-1">
                           <CardDescription>{labels[k]} ({unit[k]})</CardDescription>
                           {completed ? <strong>{phase[k] || "—"} {unit[k]}</strong> :
                             metricInput(k, phase, (n) => updatePhase({ ...phase, [k]: n }), phase.goal + " (" + unit[k] + ")")}
@@ -619,15 +655,18 @@ export function Planner({
                       )}
                     </div>
                   )}
-                </Card>
+                <PhaseNavigation
+                  back={!completed && step > 0 ? () => update({ step: step - 1 }) : index > 0 ? () => choose(index - 1, 2) : undefined}
+                  next={!completed && step < 2 ? () => update({ step: step + 1 }) : !last ? () => choose(index + 1) : undefined}
+                />
                 {completed ? (
-                  <Card className={panel}>
+                  <CardDescription>
                     {tr(
                       "Giai đoạn đã bắt đầu. Kế hoạch được khóa để giữ lịch sử.",
                       "Past phase preserved.",
                       "履歴を保持しています。",
                     )}
-                  </Card>
+                  </CardDescription>
                 ) : (
                   <PhaseConfig
                     key={index}
@@ -641,44 +680,23 @@ export function Planner({
                     go={(step) => update({ step })}
                   />
                 )}
-              </div>
+              </Card>
             </div>
           )}
         </div>
-      <footer className="sticky bottom-0 z-20 flex flex-wrap items-center justify-end gap-2 border-t bg-background/95 py-3 backdrop-blur">
-        <span role="status" className="mr-auto text-sm">
-          {message}
+      <footer className="planner-footer fixed bottom-0 w-[100cqw] z-20 flex flex-wrap items-center justify-end gap-2 border-t py-3">
+        <span role="status" className="mr-auto min-w-0 text-sm empty:hidden">
+          {message || (draftOnly && tr("Chỉ lưu nháp khi kế hoạch PT đang hoạt động.", "Only drafts can be saved during an active PT plan.", "PT計画中は下書きのみ保存できます"))}
         </span>
-        <Button variant="ghost" onClick={cancel}>
+        <Button type="button" variant="ghost" onClick={cancel}>
           {tr("Hủy", "Cancel", "キャンセル")}
         </Button>
-        {(index > 0 || step > 0) && (
-          <Button
-            variant="outline"
-            onClick={() => (step ? update({ step: step - 1 }) : choose(index - 1, 2))}
-          >
-            {tr("Quay lại", "Back", "戻る")}
-          </Button>
-        )}
-        <Button variant="secondary" onClick={() => persist(true)}>
+        <Button type="button" variant="secondary" onClick={() => persist(true)}>
           {tr("Lưu nháp", "Save draft", "下書き保存")}
         </Button>
-        {phase && (!last || step < 2) && (
-          <Button
-            variant={editing ? "outline" : "default"}
-            onClick={() =>
-              step < 2 && !completed
-                ? update({ step: step + 1 })
-                : choose(Math.min(index + 1, phases.length - 1), last ? 2 : 0)
-            }
-          >
-            {step < 2 ? tr("Tiếp tục", "Next", "次へ") : tr("Phase tiếp theo", "Next phase", "次のフェーズ")}{" "}
-            →
-          </Button>
-        )}
-        {(editing || (last && step === 2)) && (
-          <Button onClick={() => persist(false)}>{trainer?tr("Gửi hội viên xác nhận","Send for approval","承認依頼"):tr("Xác nhận & áp dụng", "Confirm & apply", "確認して適用")}</Button>
-        )}
+        <Button type="button" disabled={draftOnly} onClick={() => persist(false)}>
+          {trainer ? tr("Gửi hội viên xác nhận", "Send for approval", "承認依頼") : tr("Hoàn thành", "Complete", "完了")}
+        </Button>
       </footer>
     </div>
   );

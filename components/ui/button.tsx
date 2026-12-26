@@ -11,31 +11,16 @@ const buttonVariants = cva(
     variants: {
       variant: {
         custom: "border-0 whitespace-normal",
-        default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
-        gradient: `
-    bg-linear-to-r from-primary to-primary/85
-    text-primary-foreground font-semibold
-    border-none
-    shadow-lg
-    hover:from-primary/90 hover:to-primary/75
-  `,
-        "gradient-light": `
-    bg-linear-to-r from-primary/85 to-primary/75
-    backdrop-blur-xl
-    text-primary-foreground
-    border border-border
-    shadow-lg shadow-primary/25
-    hover:from-primary/80 hover:to-primary/70
-  `,
-        outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+        default: "material-action",
+        gradient: "material-action",
+        "gradient-light": "material-action",
+        outline: "border-input bg-foreground/5 hover:border-primary-text hover:bg-foreground/10 aria-expanded:border-primary-text aria-expanded:bg-primary/10",
+        secondary: "material-secondary border-input hover:border-primary-text",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "bg-foreground/5 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary-text underline-offset-4 hover:underline",
+        link: "text-primary-text underline underline-offset-4 hover:decoration-2",
       },
       size: {
         default:

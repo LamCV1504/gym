@@ -37,7 +37,7 @@ function Gauge({ rings, value, caption }: { rings: Ring[]; value: string; captio
   );
 }
 
-const panel = "@container flex min-w-0 flex-col gap-1 rounded-2xl bg-card/75 px-3 py-2.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.09)] backdrop-blur-xl dark:bg-white/5";
+const panel = "@container flex min-w-0 flex-col gap-1 rounded-2xl px-3 py-2.5";
 const heading = "flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-foreground/75 @min-[10rem]:text-[11px] [&>svg]:hidden @min-[9rem]:[&>svg]:block";
 const content = "flex flex-1 flex-col justify-between gap-1 text-[10px] tabular-nums @min-[10rem]:text-[11px] @min-[15rem]:text-xs";
 const arc = "M 16 100 A 84 84 0 0 1 184 100";
@@ -62,7 +62,7 @@ export function WellnessCards() {
 
   return (
     <div data-wellness className="grid grid-cols-2 gap-3">
-      <section className={panel}>
+      <section data-surface="clear" className={panel}>
         <h2 className={heading}><Link href={"/"+locale+"/workout?tab=nutrition"}>{t("home.daily.nutrition")}</Link><Utensils size={15} aria-hidden="true" /></h2>
         <div className={content}>
           <svg viewBox="0 0 200 110" className="m-auto w-full max-w-40 filter-none" role="img"
@@ -105,7 +105,7 @@ export function WellnessCards() {
           </dl>
         </div>
       </section>
-      <section className={panel}>
+      <section data-surface="clear" className={panel}>
         <h2 className={heading}><Link href={"/"+locale+"/workout?tab=habits"}>{t("home.daily.habits")}</Link><Activity size={15} aria-hidden="true" /></h2>
         <div className={content}>
           <div className="m-auto w-full max-w-28"><Gauge rings={rings} value={String(score)} caption="/ 100" /></div>

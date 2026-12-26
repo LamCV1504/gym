@@ -12,6 +12,7 @@ import type { Row } from "./model";
 export type ExerciseOptions = { all: string[]; recent: string[]; saved: string[] };
 
 export function ExerciseForm({
+  editing,
   options,
   split = "auto",
   rows,
@@ -20,6 +21,7 @@ export function ExerciseForm({
   cancel,
 }: {
   split?: Split;
+  editing?: number[];
   cancel?: () => void;
   options: ExerciseOptions;
   rows: Row[];
@@ -30,15 +32,30 @@ export function ExerciseForm({
   const recommended = suggestions[split];
   const [filter, setFilter] = useState(recommended.length ? "recommended" : "all");
   const lists = { ...options, all: [...new Set([...options.all, ...recommended])], recommended };
-  const [name, setName] = useState("");
-  const [values, set] = useState({ sets: 3, reps: 10, kg: 0, rest: 60, secondsPerRep: 3 });
+  const first = editing ? rows[editing[0]] : undefined;
+  const [name, setName] = useState(first?.name ?? "");
+  const [values, set] = useState({
+    sets: editing?.length ?? 3, reps: first?.reps ?? 10, kg: first?.kg ?? 0,
+    rest: first?.rest ?? (first ? 0 : 60), secondsPerRep: first?.secondsPerRep ?? 3,
+  });
+  const [changes, setChanges] = useState<Partial<Row>>({});
   const { sets, ...row } = values;
-  const next = name.trim()
-    ? [
-        ...rows,
-        ...Array.from({ length: Math.min(50, sets) }, () => ({ ...row, name: name.trim(), done: false })),
-      ]
-    : rows;
+  function preview(): Row[] {
+    if (!name.trim()) return rows;
+    const count = Math.min(50, Math.floor(sets));
+    const extra = Array.from({ length: count - (editing?.length ?? 0) },
+      () => ({ ...row, name: name.trim(), done: false }));
+    if (!editing) return [...rows, ...extra];
+    // Preserve interleaved exercises and untouched values in mixed sets.
+    return rows.flatMap((item, i) => {
+      const position = editing.indexOf(i);
+      if (position < 0) return [item];
+      if (position >= count) return [];
+      const updated = { ...item, ...changes, name: name.trim() };
+      return position === editing.length - 1 ? [updated, ...extra] : [updated];
+    });
+  }
+  const next = preview();
   const total = estimate(next, weight);
   function number(key: keyof typeof values, label: string, min: number, max?: number, step = 1) {
     return (
@@ -51,7 +68,11 @@ export function ExerciseForm({
           max={max}
           step={step}
           value={values[key] || ""}
-          onChange={(e) => set({ ...values, [key]: Number(e.target.value) })}
+          onChange={(e) => {
+            const value = Number(e.target.value);
+            set({ ...values, [key]: value });
+            if (key !== "sets") setChanges({ ...changes, [key]: value });
+          }}
         />
       </Field>
     );
@@ -131,7 +152,7 @@ export function ExerciseForm({
           </Button>
         )}
         <Button disabled={!name.trim()} type="submit">
-          + {tr("Thêm", "Add", "追加")}
+          {editing ? tr("Lưu", "Save", "保存") : "+ " + tr("Thêm", "Add", "追加")}
         </Button>
       </div>
     </form>

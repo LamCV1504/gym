@@ -50,9 +50,9 @@ export function DailySummary({ completedSets, totalSets, cardioMinutes, onCardio
         <span className="flex items-center gap-1"><Dumbbell size={13} aria-hidden="true" />{t("home.streak.strength", "Strength")} {format.format(strengthCalories)} kcal</span>
         <span className="flex items-center gap-1"><HeartPulse size={13} aria-hidden="true" />{t("home.streak.cardio", "Cardio")} {format.format(cardioCalories)} kcal</span>
         <div className="flex items-center gap-1 rounded-full border border-border/70 px-1 py-0.5">
-          <Button variant="custom" type="button" onClick={() => onCardioMinutesChange(Math.max(0, cardioMinutes - 5))} disabled={cardioMinutes === 0} aria-label={t("home.daily.lessCardio", "Subtract 5 cardio minutes")} className="flex size-5 items-center justify-center rounded-full text-sm hover:bg-muted disabled:opacity-40">−</Button>
+          <Button variant="custom" type="button" onClick={() => onCardioMinutesChange(Math.max(0, cardioMinutes - 5))} disabled={cardioMinutes === 0} aria-label={t("home.daily.lessCardio", "Subtract 5 cardio minutes")} className="flex size-5 items-center justify-center rounded-full border border-input bg-foreground/5 text-sm hover:bg-muted disabled:opacity-40">−</Button>
           <span className="min-w-12 text-center tabular-nums">{cardioMinutes} {t("home.daily.minutes", "min")}</span>
-          <Button variant="custom" type="button" onClick={() => onCardioMinutesChange(cardioMinutes + 5)} aria-label={t("home.daily.moreCardio", "Add 5 cardio minutes")} className="flex size-5 items-center justify-center rounded-full text-sm hover:bg-muted">+</Button>
+          <Button variant="custom" type="button" onClick={() => onCardioMinutesChange(cardioMinutes + 5)} aria-label={t("home.daily.moreCardio", "Add 5 cardio minutes")} className="flex size-5 items-center justify-center rounded-full border border-input bg-foreground/5 text-sm hover:bg-muted">+</Button>
         </div>
       </div>
 

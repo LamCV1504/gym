@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./materials.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -54,9 +55,9 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.15 0 0);
 
-  /* 🔥 PRIMARY (amber) */
-  --primary: oklch(0.75 0.16 70);
-  --primary-foreground: oklch(0.1 0 0);
+  /* Energy theme */
+  --primary: #d23800;
+  --primary-foreground: #fefcfa;
   --primary-text-mix: 52%;
 
   --secondary: oklch(0.94 0 0);
@@ -73,8 +74,8 @@
   --warning: oklch(0.46 0.10 70);
 
   --border: oklch(0.9 0 0);
-  --input: oklch(0.9 0 0);
-  --ring: oklch(0.7 0 0);
+  --input: rgb(24 18 13 / 46%);
+  --ring: var(--primary);
 
   --radius: 0.75rem;
 }
@@ -83,28 +84,28 @@
    🌑 DARK MODE (GYM STYLE)
 ========================= */
 .dark {
-  --background: oklch(0.18 0.02 30);
-  --foreground: oklch(0.95 0 0);
+  --background: #121212;
+  --foreground: #fefcfa;
 
-  --card: oklch(0.22 0.02 30 / 0.6);
-  --card-foreground: oklch(0.95 0 0);
+  --card: rgb(21 21 25 / 78%);
+  --card-foreground: #fefcfa;
 
-  --popover: oklch(0.22 0.02 30);
+  --popover: #151519;
   --popover-foreground: oklch(0.95 0 0);
 
-  /* 🔥 amber/orange primary */
-  --primary: oklch(0.75 0.16 70);
-  --primary-foreground: oklch(0.1 0 0);
-  --primary-text-mix: 0%;
+  /* Energy theme */
+  --primary: #fe5105;
+  --primary-foreground: #010002;
+  --primary-text-mix: 30%;
   --page-highlight: var(--primary);
 
-  --secondary: oklch(0.3 0.01 30);
+  --secondary: #28282c;
   --secondary-foreground: oklch(0.95 0 0);
 
-  --muted: oklch(0.3 0.01 30);
-  --muted-foreground: oklch(0.7 0 0);
+  --muted: #28282c;
+  --muted-foreground: #c9c6c4;
 
-  --accent: oklch(0.3 0.01 30);
+  --accent: #28282c;
   --accent-foreground: oklch(0.95 0 0);
 
   --destructive: oklch(0.72 0.18 25);
@@ -112,16 +113,17 @@
   --warning: oklch(0.8 0.14 80);
 
   --border: oklch(1 0 0 / 0.1);
-  --input: oklch(1 0 0 / 0.15);
-  --ring: oklch(0.7 0 0);
+  --input: rgb(255 255 255 / 42%);
+  --ring: var(--primary);
 }
 
 /* =========================
    🎨 MULTI THEME
 ========================= */
 
-.theme-energy {
-  --primary: oklch(0.75 0.16 70);
+.theme-calm, .theme-premium {
+  --primary-foreground: #010002;
+  --cta-highlight: color-mix(in oklab, var(--primary), white 20%);
 }
 
 .theme-calm {
@@ -133,31 +135,11 @@
 }
 
 /* =========================
-   🧊 GLASS SYSTEM
-========================= */
-
-.glass {
-  background: var(--card);
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--border);
-}
-
-.glass-strong {
-  background: var(--secondary);
-  backdrop-filter: blur(24px);
-  border: 1px solid var(--border);
-}
-
-/* =========================
    💎 GRADIENT CTA
 ========================= */
 
 .gradient-primary {
-  background: linear-gradient(
-    to right,
-    var(--primary),
-    color-mix(in oklab, var(--primary) 85%, var(--primary-foreground))
-  );
+  background: var(--action-fill);
 }
 
 .gradient-premium {
@@ -213,46 +195,13 @@
     }
   }
 
-  body,
-  .dashboard-header-background {
-    @apply bg-background text-foreground;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    background-image: radial-gradient(
-      ellipse at top left,
-      color-mix(in oklab, var(--page-highlight, var(--background)) 18%, var(--background)),
-      transparent 55%
-    );
+  body, .dashboard-header-background {
+    @apply text-foreground;
   }
-
-  .dark body,
-  .dark .dashboard-header-background {
-    background-image: radial-gradient(
-      ellipse at top left,
-      color-mix(in oklab, var(--page-highlight, var(--background)) 6%, var(--background)),
-      transparent 55%
-    );
+  body:not(:has(#dashboard-content)) {
+    background-color: var(--background);
+    background-image: radial-gradient(ellipse at top left, color-mix(in oklab, var(--page-highlight, var(--background)) 6%, var(--background)), transparent 55%);
   }
-
-  .dark body:has([data-member-home]),
-  .dark body:has([data-member-home]) .dashboard-header-background {
-    background-color: #090706;
-    background-image:
-      radial-gradient(ellipse 46% 56% at 12% 19%, rgb(166 74 24 / 16%), transparent),
-      radial-gradient(ellipse 38% 36% at 78% 0%, rgb(215 160 111 / 12%), transparent),
-      linear-gradient(180deg, #1b130e, #100c09 48%, #090706);
-  }
-
-  .dark [data-member-home] :is(.home-goal-glow, .home-activity-card) {
-    background-image: linear-gradient(
-      145deg,
-      rgb(231 134 65 / 18%),
-      rgb(190 93 37 / 8%) 48%,
-      rgb(139 65 26 / 2%)
-    );
-  }
-
-
 
   .branch-class-list {
     scrollbar-width: thin;
@@ -261,43 +210,5 @@
 
   .branch-class-list:is(:hover, :focus-visible) {
     scrollbar-color: var(--primary) transparent;
-  }
-
-  [data-member-home] [data-home-highlight]::before {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    z-index: 1;
-    top: 0;
-    left: 1rem;
-    width: 112px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--primary) 20%, white 40%, var(--primary) 60%, transparent);
-    filter: drop-shadow(0 0 2px var(--primary)) drop-shadow(0 0 5px var(--primary));
-  }
-
-  [data-member-home] [data-home-highlight]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    padding: 1px;
-    background: radial-gradient(ellipse 100px 65px at top left, white, transparent),
-      linear-gradient(
-      135deg,
-      rgb(255 220 177 / 58%),
-      rgb(224 136 70 / 30%) 19%,
-      rgb(255 255 255 / 4%) 44%,
-      transparent 70%,
-      rgb(210 128 67 / 22%)
-    );
-    mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
-    mask-composite: exclude;
-  }
-
-  svg {
-    filter: drop-shadow(0 0 12px color-mix(in oklab, var(--page-highlight, transparent) 25%, transparent));
   }
 }

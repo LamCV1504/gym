@@ -98,12 +98,11 @@ export function Sidebar() {
   return (
     <aside className="sticky top-0 self-start py-4 pl-4">
       <div
+        data-surface="glass"
         className={cn(
           "h-[calc(100dvh-2rem)] rounded-2xl flex flex-col relative transition-all duration-300",
           collapsed ? "w-16" : "w-56",
-          " backdrop-blur-4xl",
-          "border border-primary/4",
-          "shadow-[0_20px_60px_rgba(0,0,0,0.1)]",
+          "border border-transparent",
         )}
       >
         <div className="pointer-events-none absolute left-0 top-0 h-full w-px">

@@ -51,11 +51,11 @@ export default function Hero() {
 
   return (
     <section
-      data-home-highlight
       aria-label={t("home.hero.title")}
-      className="@container relative isolate flex w-full min-w-0 rounded-2xl bg-[#08090b]/45 text-white backdrop-blur-xl backdrop-saturate-150 dark:bg-white/4 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_16px_40px_rgb(0_0_0/0.14)]"
+      data-surface="glass"
+      data-card-variant="hero"
+      className="@container relative isolate flex w-full min-w-0 rounded-2xl text-white"
     >
-      <div aria-hidden="true" className="home-goal-glow pointer-events-none absolute inset-0 rounded-[inherit] [mask-image:linear-gradient(to_right,black_20%,transparent_80%)]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-[4.75rem] bottom-0 overflow-hidden rounded-b-[inherit]">
         <Image
           src={heroImage}
@@ -69,7 +69,7 @@ export default function Hero() {
           unoptimized
         />
       </div>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] bg-black/20 backdrop-blur-md [mask-image:linear-gradient(to_right,black_25%,transparent_60%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] bg-black/20 [mask-image:linear-gradient(to_right,black_25%,transparent_60%)]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] bg-linear-to-t from-black/25 to-transparent to-28%" />
 
       <div className="relative z-10 flex w-full flex-col justify-between gap-2 px-4 py-3 sm:px-5">

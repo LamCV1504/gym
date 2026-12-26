@@ -1,5 +1,6 @@
 "use client";
 
+import { useCoaching } from "../workout/use-coaching";
 import { counts } from "../classes/booking";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -22,6 +23,7 @@ const box = "gap-3 p-5";
 const heading = "text-lg font-semibold";
 
 export default function Membership() {
+  const coaching = useCoaching();
   const { query, mutation, user } = useMembership();
   const { now, locale, tr } = useClasses();
   const params = useSearchParams();
@@ -60,7 +62,14 @@ export default function Membership() {
   const renew = tr("Gia hạn","Renew","更新");
   const demo = tr("Dữ liệu mẫu · Không thu tiền thật","Demo · No real charges","デモ · 実際の請求なし");
   const q = order && quote(a,order,now);
-  const open = (value:Order) => { mutation.reset(); done(false); setOrder(value); };
+  const contract = coaching.data?.assignments.find(a => a.expires > now);
+  const trainers = coaching.data?.trainers ?? [];
+  const ptOrder = q && q.product?.name.startsWith("PT ");
+  const trainerId = contract?.trainer ?? order?.trainerId ?? (trainers.length === 1 ? trainers[0].id : undefined);
+  const canBuyPT = coaching.data?.demoCheckout && trainers.some(t => t.id === trainerId);
+  const assigned = coaching.data?.plans.filter(p => p.assignment === contract?.id && !p.closed) ?? [];
+  const pending = assigned.some(p => p.decision === "pending");
+  const open = (value:Order) => { mutation.reset(); done(false); setOrder({...value, purchaseId:"pt-" + crypto.getRandomValues(new Uint32Array(4)).join("-")}); };
   const go = (key:string) => {
     const next = new URLSearchParams(params);
     next.set("tab",key);
@@ -85,7 +94,7 @@ export default function Membership() {
       </TabsList>
       <TabsContent value="my" className="space-y-6">
         <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-          <Card className="justify-between bg-gradient-to-br from-zinc-950 via-zinc-800 to-stone-700 p-6 text-white">
+          <Card variant="premium" accent={a.tier === "Elite" ? "gold" : "primary"} className="justify-between p-6">
             <div className="flex justify-between"><span className="tracking-[.3em]">FALIZ</span>
               <Badge variant="secondary">{a.frozenAt ? tr("Tạm dừng","Frozen","休止") : active ? tr("Hiệu lực","Active","有効") : tr("Hết hạn","Expired","期限切れ")}</Badge>
             </div>
@@ -99,7 +108,7 @@ export default function Membership() {
             </div>
             {blocked && <small>{tr("Hủy các lớp dùng thẻ trước khi tạm dừng.","Cancel plan bookings before freezing.","休止前に予約を解除してください。")}</small>}
           </Card>
-          <Card className="justify-center border border-primary/20 bg-primary/5 p-6">
+          <Card className="justify-center p-6">
             <small className="font-semibold uppercase tracking-widest text-primary-text">{tr("Dành cho bạn","Just for you","おすすめ")}</small>
             <strong className="text-3xl">{active && a.tier !== "Trial" ? "15–30%" : "−20%"}</strong>
             <p>{active && a.tier !== "Trial" ? tr("Gia hạn giảm ít nhất 15%. Áp dụng mức cao hơn giữa ưu đãi cá nhân và thời hạn.","Renew with at least 15% off. Best term or renewal rate applies.","更新は15%以上割引。高い割引率を適用。") : tr("Giảm 20% dịch vụ mua cùng thẻ.","20% off bundled services.","同時購入でサービス20%引き")}</p>
@@ -109,6 +118,14 @@ export default function Membership() {
         <h2 className={heading}>{tr("Quyền lợi trong thẻ","Included benefits","特典")}</h2>
         <div className="flex flex-wrap gap-2">{included.map(b => <Badge key={b} variant="secondary" className="px-3 py-2">{b} · {a.tier === "Trial" ? "5" : "∞"}</Badge>)}{!active && "—"}</div>
         <div className="flex justify-between"><h2 className={heading}>{tr("Dịch vụ của tôi","My services","購入済み")}</h2><Button variant="link" onClick={() => go("services")}>{buy} →</Button></div>
+        {contract && <Card className={box}>
+          <strong>PT · {contract.trainerName} · {date(contract.expires - 1)}</strong>
+          {pending || assigned.some(p => p.approved) ?
+            <Link className="text-primary-text underline" href={"/"+locale+"/workout?tab=overview"}>
+              {pending ? tr("Xem và kích hoạt chương trình","Review and activate program","プログラムを確認して有効化") : tr("Xem chương trình","View program","プログラムを見る")} →
+            </Link> :
+            <p>{tr("PT chưa gửi chương trình tập luyện.","Waiting for your trainer’s program.","トレーナーからのプログラムを待っています。")}</p>}
+        </Card>}
         <div className={grid}>{passes.map(p => {
           const { held, used, returned } = counts(a,p.id,now);
           return <Card key={p.id} className={box}>
@@ -184,9 +201,19 @@ export default function Membership() {
             </label>)}
           </>}
           {q.product && <p>{q.product.name} · {q.product.count || "∞"} {credits} · {q.product.days} {days} · {money(q.price)}</p>}
+          {ptOrder && <fieldset className="space-y-2">
+            <legend className="font-semibold">{tr("PT phụ trách","Assigned trainer","担当トレーナー")}</legend>
+            {contract ? <p>{contract.trainerName}</p> : trainers.map(t =>
+              <label className="flex items-center gap-2" key={t.id}>
+                <input type="radio" name="trainer" checked={trainerId===t.id} onChange={()=>setOrder({...order,trainerId:t.id})} />
+                {t.name}
+              </label>)}
+            {coaching.data && !coaching.data.demoCheckout && <p role="alert">{tr("Gói PT cần được kích hoạt qua hệ thống hội viên.","PT service requires membership activation.","会員システムで有効化が必要です。")}</p>}
+            {!coaching.loading && !trainers.length && <p role="alert">{coaching.error ?? tr("Chưa có PT khả dụng.","No trainer available.","担当可能なトレーナーがいません。")}</p>}
+          </fieldset>}
           <p className="border-t pt-3">{tr("Tiết kiệm","Savings","割引")} · {money(q.savings)}</p>
           <strong className="block text-2xl">{money(q.total)}</strong>
-          <Button disabled={mutation.isPending} className="w-full" onClick={() => mutation.mutate(order,{onSuccess:() => {setOrder(null);done(true);go("my");}})}>
+          <Button disabled={mutation.isPending || (!!ptOrder && !canBuyPT)} className="w-full" onClick={() => mutation.mutate({...order,trainerId:ptOrder ? trainerId : undefined},{onSuccess:() => {setOrder(null);done(true);go("my");}})}>
             {tr("Xác nhận mua thử","Confirm demo purchase","デモ購入")}
           </Button>
         </> : <p>{fail}</p>}

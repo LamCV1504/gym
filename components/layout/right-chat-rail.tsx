@@ -41,13 +41,13 @@ export function RightChatRail({
         <RailBlock title="Personal chat" icon={<MessageCircle size={18} />} items={directChats} active={expanded === "direct"} onOpen={(id) => openChat("direct", id)} />
         </div>
         {home && <FloatingMoments hidden={!!expanded} />}
-        <Hint text="AI Coach"><Button variant="custom" type="button" aria-label="AI Coach" aria-expanded={expanded === "ai"} onClick={() => onExpandedChange(expanded === "ai" ? null : "ai")} className={`mt-auto flex w-14 items-center justify-center rounded-2xl border border-border bg-popover/95 p-3 shadow-lg backdrop-blur-xl hover:bg-accent ${expanded === "ai" ? "text-primary-text" : "text-muted-foreground"}`}>
+        <Hint text="AI Coach"><Button variant="custom" type="button" aria-label="AI Coach" aria-expanded={expanded === "ai"} onClick={() => onExpandedChange(expanded === "ai" ? null : "ai")} className={`mt-auto flex w-14 items-center justify-center rounded-2xl border border-border material-overlay p-3 shadow-lg hover:bg-accent ${expanded === "ai" ? "text-primary-text" : "text-muted-foreground"}`}>
           <Sparkles size={20} />
         </Button></Hint>
       </aside>
 
       {(expanded === "group" || expanded === "direct") && (
-        <section aria-label={expanded === "group" ? "Group chats" : "Personal chats"} className="fixed right-[5rem] top-20 z-40 w-[min(18rem,calc(100vw-6rem))] overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-xl sm:right-[5.5rem]">
+        <section aria-label={expanded === "group" ? "Group chats" : "Personal chats"} className="fixed right-[5rem] top-20 z-40 w-[min(18rem,calc(100vw-6rem))] overflow-hidden rounded-2xl border border-border material-overlay text-popover-foreground shadow-xl sm:right-[5.5rem]">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <h2 className="text-sm font-semibold">{expanded === "group" ? "Group chat" : "Personal chat"}</h2>
             <Button variant="custom" type="button" aria-label="Close chat list" onClick={() => onExpandedChange(null)} className="rounded-lg p-1 text-muted-foreground hover:bg-accent hover:text-foreground"><X size={16} /></Button>
@@ -87,7 +87,7 @@ function RailBlock({
   onOpen: (chatId?: string) => void;
 }) {
   return (
-    <section aria-label={title} className="flex w-14 shrink-0 flex-col items-center gap-2 rounded-2xl border border-border bg-popover/95 p-2 shadow-lg backdrop-blur-xl">
+    <section aria-label={title} className="flex w-14 shrink-0 flex-col items-center gap-2 rounded-2xl border border-border material-overlay p-2 shadow-lg">
       <Hint text={title}><Button variant="custom" type="button" aria-label={title} aria-expanded={active} onClick={() => onOpen()} className={`flex size-9 items-center justify-center rounded-xl hover:bg-accent ${active ? "bg-accent text-primary-text" : "text-muted-foreground"}`}>
         {icon}
       </Button></Hint>

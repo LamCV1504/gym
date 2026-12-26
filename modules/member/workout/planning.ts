@@ -14,6 +14,7 @@ export type Builder = {
   amount: number;
   editing: boolean;
   originalStart?: number;
+  resumedAt?: number;
 };
 
 export const emptyPlan = (): Targets => ({

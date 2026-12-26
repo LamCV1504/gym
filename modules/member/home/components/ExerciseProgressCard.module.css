@@ -1,17 +1,14 @@
 .card {
-  --exercise-surface: #f0f1f4;
   --exercise-reflection: var(--metal-edge, #ffffffb3);
   --exercise-legs: #007e70;
   --exercise-core: #996b00;
 
   border: 1px solid var(--border);
   border-radius: 0.875rem;
-  background: linear-gradient(150deg, var(--exercise-reflection), transparent 60%),
-    var(--exercise-surface);
+  background: rgb(var(--glass-rgb) / var(--glass-inset));
 }
 
 :global(.dark) .card {
-  --exercise-surface: #1c1d22;
   --exercise-reflection: var(--metal-edge, #ffffff14);
   --exercise-legs: #2dd4bf;
   --exercise-core: #eab308;

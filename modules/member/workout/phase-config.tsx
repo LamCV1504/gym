@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useConfirmation } from "@/components/ui/form-feedback";
 import { EmptyArt } from "@/components/common/empty-art";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription } from "@/components/ui/card";
+import { CardDescription } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useClasses } from "../classes/hooks/use-classes";
@@ -10,6 +10,7 @@ import { day, format } from "../classes/schedule";
 import { Field } from "./fields";
 import { ExerciseForm, type ExerciseOptions } from "./exercise-form";
 import { applySplits, splitLabels, weeklySplits, type Split } from "./workout-splits";
+import { PlannedExercises } from "./planned-exercises";
 import { ExercisePicker } from "./exercise-picker";
 import { TargetsEditor, PlanSummary } from "./phase-panels";
 import { emptyPlan, progress, sessionTargets } from "./planning";
@@ -43,6 +44,7 @@ export function PhaseConfig({
 }) {
   const { tr, locale } = useClasses();
   const ask = useConfirmation();
+  const [editing, setEditing] = useState<number[]>();
   const [modal, show] = useState(false);
   const [draft, setDraft] = useState<Targets>(emptyPlan);
   const t = phase.targets ?? emptyPlan();
@@ -112,7 +114,7 @@ export function PhaseConfig({
   };
   const week = phase.week.slice(0, 1 + (phase.end - phase.start) / day);
   return (
-    <Card className="p-4">
+    <>
       <nav className="grid grid-cols-3 gap-1">
         {labels.map((label, i) => (
           <button
@@ -120,7 +122,7 @@ export function PhaseConfig({
             type="button"
             onClick={() => go(i)}
             aria-current={step === i ? "step" : undefined}
-            className={`border-t-4 pt-3 text-sm font-medium ${step === i ? "border-primary text-primary-text" : done[i] ? "border-primary/50" : "border-muted text-muted-foreground"}`}
+            className={`cursor-pointer rounded-b-lg border-t-4 py-2 text-sm font-medium transition-colors hover:bg-foreground/10 ${step === i ? "border-primary bg-primary/10 text-primary-text" : done[i] ? "border-primary/50" : "border-muted text-muted-foreground"}`}
           >
             {done[i] ? "✓" : i + 1} {label}
           </button>
@@ -200,9 +202,11 @@ export function PhaseConfig({
       </div>
       <Dialog open={modal} onOpenChange={show}>
         <DialogContent className={popup}>
-          <DialogTitle className="font-semibold">{step ? labels[step] : add}</DialogTitle>
+          <DialogTitle className="font-semibold">{step ? labels[step] : editing ? tr("Sửa bài tập", "Edit exercise", "種目を編集") : add}</DialogTitle>
           {!step ? (
             <ExerciseForm
+              key={editing?.[0] ?? "add"}
+              editing={editing}
               split={split}
               options={options}
               weight={weight}
@@ -232,7 +236,7 @@ export function PhaseConfig({
           )}
         </DialogContent>
       </Dialog>
-    </Card>
+    </>
   );
 
   function renderTraining() {
@@ -278,12 +282,12 @@ export function PhaseConfig({
             </div>
           </div>
         )}
-        <div className="grid grid-cols-3 gap-1 sm:grid-cols-4 2xl:grid-cols-7">
+        <div className="grid auto-cols-[minmax(5rem,1fr)] grid-flow-col gap-1 overflow-x-auto py-1">
           {week.map((sets, i) => (
             <Button
               key={i}
               size="sm"
-              className="h-auto min-w-0 flex-col gap-1 py-2"
+              className="h-auto min-w-0 flex-col gap-1 px-1 py-2"
               aria-pressed={weekday === i}
               variant={weekday === i ? "default" : "outline"}
               onClick={() => pick(i)}
@@ -291,7 +295,7 @@ export function PhaseConfig({
               <span>
                 {format(phase.start + i * day, locale, { weekday: "short" })} · {sets.length || "—"}
               </span>
-              <span className="text-xs">{splitLabels[splits[i]] || "—"}</span>
+              <span className="max-w-full truncate text-xs">{splitLabels[splits[i]] || "—"}</span>
             </Button>
           ))}
         </div>
@@ -352,29 +356,11 @@ export function PhaseConfig({
                 }
               />
             ) : (
-              <div className="divide-y">
-                {rows.map((row, i) => (
-                  <div key={i} className="flex items-center justify-between gap-2 py-1">
-                    <span>
-                      {row.name} · {row.kg} kg × {row.reps} · {row.rest ?? 0}s
-                    </span>
-                    {!locked && (
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        aria-label={tr("Xóa set", "Delete set", "削除") + " " + (i + 1)}
-                        onClick={() => setRows(rows.filter((_, n) => n !== i))}
-                      >
-                        ×
-                      </Button>
-                    )}
-                  </div>
-                ))}
-              </div>
+              <PlannedExercises key={weekday} rows={rows} locked={locked} onEdit={(indices) => { setEditing(indices); show(true); }} onChange={setRows} />
             )}
             {!locked && (
               <div className={actions}>
-                <Button variant="secondary" onClick={() => show(true)}>
+                <Button variant="secondary" onClick={() => { setEditing(undefined); show(true); }}>
                   + {add}
                 </Button>
               </div>

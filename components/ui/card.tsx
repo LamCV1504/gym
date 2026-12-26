@@ -2,17 +2,30 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+type CardMaterial = {
+  surface?: "glass" | "clear" | "dense" | "inset"
+  variant?: "default" | "featured" | "hero" | "premium"
+  accent?: "primary" | "gold"
+}
+
 function Card({
+  surface = "glass",
+  variant = "default",
+  accent = "primary",
   className,
   size = "default",
   ...props
-}: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
+}: React.ComponentProps<"div"> & CardMaterial & { size?: "default" | "sm" }) {
   return (
     <div
       data-slot="card"
       data-size={size}
+      data-surface={surface}
+      data-card-variant={variant}
+      data-card-accent={accent}
       className={cn(
-        "group/card flex flex-col gap-4 overflow-hidden rounded-xl bg-card py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
+        "group/card flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
+        variant !== "premium" && variant !== "hero" && "text-card-foreground",
         className
       )}
       {...props}

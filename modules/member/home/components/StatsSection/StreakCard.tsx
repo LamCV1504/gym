@@ -98,7 +98,7 @@ export function StreakCard() {
       <div className="grid grid-cols-3 gap-2">
         {summary.map(({ icon: Icon, label, value, detail }) => (
           <Hint key={label} text={detail}>
-          <div role="group" tabIndex={0} aria-label={`${label}: ${value}. ${detail}`} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-linear-to-br from-white/70 to-primary/10 px-1 py-1.5 text-center shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_4px_12px_rgb(0_0_0/0.06)] backdrop-blur-xl outline-none focus-visible:ring-2 focus-visible:ring-primary dark:from-white/12 dark:to-white/3">
+          <div role="group" tabIndex={0} aria-label={`${label}: ${value}. ${detail}`} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-foreground/5 px-1 py-1.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <p className="flex max-w-full items-center justify-center gap-1 text-[10px] font-medium text-foreground/75">
               <Icon size={13} className="hidden shrink-0 text-primary-text @min-[19rem]:block" aria-hidden="true" />
               <span className="text-balance">{label}</span>

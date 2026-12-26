@@ -1,0 +1,247 @@
+/* One backdrop per page. A surface controls transmission, a variant controls decoration. */
+@layer base {
+  :root {
+    --glass-rgb: 255 255 255;
+    --glass-opacity: 60%;
+    --glass-clear: 40%;
+    --glass-dense: 84%;
+    --glass-inset: 35%;
+    --glass-stroke: rgb(24 18 13 / 17%);
+    --glass-edge: linear-gradient(135deg, #ffffff1a, transparent 40% 80%, #ffffff12);
+    --glass-solid: #fff;
+    --scene:
+      radial-gradient(ellipse 58% 60% at 5% 0%, #ffd2b652, transparent),
+      radial-gradient(ellipse 45% 65% at 95% 95%, #d9deee73, transparent), #fefcfa;
+    --cta-highlight: color-mix(in oklab, var(--primary), black 15%);
+    --action-fill: linear-gradient(110deg, var(--cta-highlight), var(--primary));
+    --surface-gold: #d3a055;
+  }
+
+  .dark {
+    --glass-rgb: 9 10 14;
+    --glass-opacity: 36%;
+    --glass-clear: 20%;
+    --glass-dense: 68%;
+    --glass-inset: 14%;
+    --glass-stroke: rgb(255 255 255 / 17%);
+    --glass-edge: linear-gradient(133deg, #ffffff38, transparent 29% 68%, #ffe2c72b);
+    --glass-solid: #151519;
+    --scene:
+      radial-gradient(ellipse 42% 58% at 4% 3%, #452310, transparent),
+      radial-gradient(ellipse 30% 45% at 74% 36%, #ba55242e, transparent),
+      radial-gradient(ellipse 46% 52% at 76% 94%, #202735, transparent),
+      linear-gradient(
+        132deg,
+        transparent 46%,
+        #7786a11c 54%,
+        transparent 61%,
+        #ff8c4812 66%,
+        transparent 72%
+      ),
+      #09090c;
+    --cta-highlight: #ff9c59;
+  }
+
+  .planner-footer {
+    background: var(--scene);
+    background-size: 100vw 100vh;
+    background-position: right -7rem bottom;
+  }
+  @media (width < 40rem) {
+    .planner-footer {
+      background-position: right -5.5rem bottom;
+    }
+  }
+
+  body:has(#dashboard-content),
+  .dashboard-header-background {
+    background: var(--scene) fixed;
+    background-size: 100vw 100vh;
+  }
+}
+
+@layer components {
+  :where([data-surface], .glass, .glass-strong) {
+    --surface-tint: var(--glass-opacity);
+    --surface-blur: 10px;
+    --surface-accent: var(--primary);
+    position: relative;
+    background-color: var(--glass-solid);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 7%);
+  }
+  [data-surface="clear"] {
+    --surface-tint: var(--glass-clear);
+    --surface-blur: 6px;
+  }
+  [data-surface="dense"],
+  .glass-strong {
+    --surface-tint: var(--glass-dense);
+    --surface-blur: 12px;
+  }
+  [data-card-accent="gold"] {
+    --surface-accent: var(--surface-gold);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    [data-surface],
+    .glass,
+    .glass-strong {
+      background-color: rgb(var(--glass-rgb) / var(--surface-tint));
+      -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(112%);
+      backdrop-filter: blur(var(--surface-blur)) saturate(112%);
+    }
+  }
+
+  /* Children borrow the parent blur. Never blur a second copy of the same scene. */
+  [data-surface="inset"],
+  [data-surface] [data-surface] {
+    background-color: rgb(var(--glass-rgb) / var(--glass-inset));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  :is([data-surface], .glass, .glass-strong)::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid var(--glass-stroke);
+  }
+  @supports (mask-composite: exclude) {
+    :is([data-surface], .glass, .glass-strong)::after {
+      border: 0;
+      padding: 1px;
+      background: var(--glass-edge), var(--glass-stroke);
+      mask:
+        linear-gradient(white 0 0) content-box,
+        linear-gradient(white 0 0);
+      mask-composite: exclude;
+    }
+  }
+  [data-surface="inset"]::after,
+  [data-surface] [data-surface]::after {
+    border: 1px solid var(--glass-stroke);
+    background: none;
+    mask: none;
+    padding: 0;
+  }
+
+  [data-card-variant="featured"] {
+    background-image: radial-gradient(
+      ellipse 75% 95% at 0 0,
+      color-mix(in srgb, var(--surface-accent) 10%, transparent),
+      transparent
+    );
+  }
+  :root:not(.theme-calm, .theme-premium) [data-card-variant="hero"] {
+    --primary: #fe5105;
+    --primary-foreground: #010002;
+    --action-fill: linear-gradient(110deg, #ff9c59, var(--primary));
+  }
+  [data-card-variant="hero"] {
+    background-image:
+      radial-gradient(
+        ellipse 66% 95% at 18% 0,
+        color-mix(in srgb, var(--surface-accent) 21%, transparent),
+        transparent
+      ),
+      linear-gradient(110deg, #100d0be6, #1412179c);
+    color: #fefcfa;
+    isolation: isolate;
+  }
+  /* Keep both light layers behind the artwork that extends above the card. */
+  [data-card-variant="hero"]::after {
+    z-index: -1;
+    --hero-flare: radial-gradient(ellipse 10rem 5rem at 0 0, #ffe1b5, #ffab65aa 48%, transparent);
+    --glass-edge: var(--hero-flare);
+  }
+  [data-card-variant="hero"]::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid #ff8129;
+    mask-image: radial-gradient(ellipse 10rem 5rem at 0 0, #0009, transparent);
+    filter: blur(3px);
+  }
+  [data-card-variant="premium"] {
+    background-image:
+      linear-gradient(125deg, #101015f5, #222129d9 56%, #161515aa),
+      linear-gradient(145deg, transparent 28%, var(--surface-accent));
+    color: #fefcfa;
+  }
+  .material-overlay {
+    background-color: var(--popover);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .material-overlay {
+      --overlay-alpha: 84%;
+      --overlay-blur: 18px;
+      background-color: color-mix(in srgb, var(--popover) var(--overlay-alpha), transparent);
+      -webkit-backdrop-filter: blur(var(--overlay-blur));
+      backdrop-filter: blur(var(--overlay-blur));
+    }
+    .material-dialog {
+      --overlay-alpha: 90%;
+      --overlay-blur: 20px;
+    }
+  }
+  [data-slot="progress-indicator"] {
+    background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--primary) 80%, black),
+      var(--primary)
+    );
+  }
+  :where([data-surface]) :is(h2, h3, [data-slot="card-title"]) a[href] {
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.25em;
+  }
+  :where([data-surface]) :is(h2, h3, [data-slot="card-title"]) a[href]:hover {
+    text-decoration-thickness: 2px;
+  }
+  .material-action {
+    background-image: var(--action-fill);
+    color: var(--primary-foreground);
+    font-weight: 600;
+  }
+  .material-action:hover:not(:disabled) {
+    background-position: right;
+    background-size: 130% 100%;
+  }
+  .material-action:disabled {
+    box-shadow: none;
+  }
+  .material-secondary {
+    background-color: color-mix(in srgb, var(--foreground) 12%, transparent);
+    color: inherit;
+    border-color: var(--border);
+  }
+  .material-secondary:hover,
+  .material-secondary[aria-expanded="true"] {
+    background-color: color-mix(in srgb, var(--foreground) 18%, transparent);
+  }
+  [data-card-variant="premium"] .material-secondary {
+    border-color: #ffffff40;
+    background-color: #ffffff14;
+  }
+  [data-card-variant="premium"] .material-secondary:hover {
+    background-color: #ffffff24;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-surface],
+  .glass,
+  .glass-strong,
+  .material-overlay {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--glass-solid);
+  }
+}

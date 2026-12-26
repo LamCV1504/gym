@@ -31,7 +31,7 @@ export type Account = {
   passes: Pass[]; bookings: Record<string,string>; revision: number;
   history: { date: number; title: string; amount?: number }[];
 };
-export type Order = { tier?: Tier; months: number; extra?: string };
+export type Order = { purchaseId?: string; trainerId?: string; tier?: Tier; months: number; extra?: string };
 export type Command = import("../classes/manage").ScheduleCommand | Order | "freeze" | "resume" | BookingCommand | import("../classes/attendance").AttendanceCommand;
 
 export function access(a: Account, item: Session) {

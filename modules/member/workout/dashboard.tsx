@@ -1,7 +1,7 @@
 "use client";
 import {useCoaching,type Coaching} from "./use-coaching";
 import {withCoaching,personalOnly,overlaps} from "./coaching";
-import {MemberCoaching,ShareJournal} from "./coaching-panel";
+import {ShareJournal} from "./coaching-panel";
 import {trainingProgress} from "./tracking";
 import {linkDay,plannedPhase} from "./model";
 import { useConfirmation } from "@/components/ui/form-feedback";
@@ -62,9 +62,14 @@ function Dashboard({home=false}:{home?:boolean}){
   const journal=withCoaching(data,plans,today);
   function persist(next:Journal,d?:number){
     if(!data)return false;
-    if(next.goal?.source==="SELF"&&next.goal!==journal.goal&&plans.some(r=>r.approved&&overlaps({...r.approved.goal,end:r.retired?r.closed!:r.approved.goal.end},next.goal!)))return false;
+    if(next.goal?.source==="SELF"&&next.goal!==journal.goal&&plans.some(r=>r.approved&&!r.closed&&overlaps(r.approved.goal,next.goal!)&&r.approved.goal.start<=today))return false;
     if(d!==undefined&&!journal.links?.[d]&&!next.links?.[d])next=linkDay(next,d,phaseAt(journal,d)??null);
+    const archivePause=journal.paused&&!next.paused&&journal.goal===next.goal;
     const raw=personalOnly(next,data,plans);
+    if(archivePause&&!data.paused){
+      raw.goal=undefined;
+      raw.history=next.history?.filter(h=>h.goal.source!=="TRAINER");
+    }
     if(raw.goal?.source==="TRAINER")return false;
     return save(raw,d);
   }
@@ -158,7 +163,7 @@ function Workspace({j,today,home,save,api,preview=false}:{api?:Coaching;preview?
   const history=tr("Lịch sử","History","履歴");
   const empty=!log.rows.length&&!log.cardio&&!log.minutes&&!log.finished;
   const entry=!log.finished&&<WorkoutEntryDialog {...{tr,log,patch,add}}/>;
-  const journal=<Card key={d} className={"gap-4 p-5 "+(home?"h-[650px] overflow-y-auto":"")}>
+  const journal=<Card surface={home?"glass":"dense"} key={d} className={"gap-4 p-5 "+(home?"h-[650px] overflow-y-auto":"")}>
     <div className="flex items-center justify-between">
       <strong>{home?tr("Bài tập hôm nay","Today's workout","今日の運動"):iso(d)}{r.split!=="auto"&&<span className="ml-2 text-primary-text">· {splitLabels[r.split]}</span>}</strong>
       {home && <Link className="text-sm text-primary-text" href={"/"+locale+"/workout?tab=history"}>Workout →</Link>}
@@ -208,17 +213,20 @@ function Workspace({j,today,home,save,api,preview=false}:{api?:Coaching;preview?
       }}>{tr("Liên kết kế hoạch","Link plan","予定と連携")}</Button>}</Card>}
     <JournalPanel {...{j,d,today,pick,save,tab,change,labels}} workout={journal}/></>;
   function backToGoals(){configure(undefined);select(0)}
-  if(setup&&j.goal?.source!=="TRAINER")return <>
+  if(setup&&(!setup.editing||j.goal?.source!=="TRAINER"))return <>
     <MemberBreadcrumb onBack={backToGoals} detail={setup.editing?tr("Sửa kế hoạch","Edit plan","編集"):tr("Thêm mục tiêu","New goal","目標追加")}/>
     <Planner {...{setup,j,today,save,options}} cancel={backToGoals} finish={backToGoals}/>
   </>;
   if(!phase||(!selected&&tab==="overview"))return <Goals
-    pendingPlans={api?.data?.plans.filter(r=>r.decision==="pending"&&r.proposal).length}
-    coaching={api&&<MemberCoaching copy={template=>configure({editing:false,template})} api={api} j={j} today={today}/>} {...{j,today,save,grid,groups}} view={select}
+    coaching={api} {...{j,today,save,grid,groups}} view={select}
     create={()=>configure({editing:false})}
     edit={()=>configure({editing:true})} add={()=>configure({editing:true,append:true})}
     resume={index=>{
       scrollContentToTop();
+      if(index===-1&&j.paused){
+        configure({editing:false,template:j.paused});
+        return;
+      }
       if(index===undefined){
         if(j.builder)configure({editing:j.builder.editing,resume:true});
         else if(j.goalDraft)configure({editing:false,resume:true,initial:j.goalDraft});
@@ -227,6 +235,11 @@ function Workspace({j,today,home,save,api,preview=false}:{api?:Coaching;preview?
       }
       const previous=j.history?.[index]?.goal;
       if(!previous)return;
+      if(previous.source==="TRAINER"){
+        const template=api?.data?.plans.find(r=>r.id===previous.id)?.approved;
+        if(template)configure({editing:false,template});
+        return;
+      }
       const start=Math.max(today,(j.phases.at(-1)?.end??0)+day);
       const latest=Object.keys(j.body).map(Number).filter(d=>d<=today).sort((a,b)=>b-a)[0];
       configure({editing:false,initial:{...previous,start,end:start+previous.end-previous.start,
@@ -290,7 +303,7 @@ function Workspace({j,today,home,save,api,preview=false}:{api?:Coaching;preview?
       {tab==="recovery"&&<PhaseHabits {...{j,phase}} today={archive?.closed??today} date={input>=phase.start&&input<=phase.end?input:archive?.closed??today} choose={choosePhaseDay} openDay={d=>openDay(d,"habits")}/>}
     {tab==="body" && <>
       <PhaseBody key={phase.start} body={j.body} dates={past.filter(d=>j.body[d])}/>
-      {!archived&&past.length>0&&<Card className="p-5"><form className={grid} onSubmit={async e=>{
+      {!archived&&past.length>0&&<Card surface="dense" className="p-5"><form className={grid} onSubmit={async e=>{
         e.preventDefault();
         const f=new FormData(e.currentTarget),t=parse(String(f.get("date")));
         if(!j.body[t]||await ask(tr("Thay kết quả?","Replace?","更新？"))) save({...j,body:{...j.body,[t]:{waist:Number(f.get("waist"))||undefined,weight:Number(f.get("weight")),fat:Number(f.get("fat")),muscle:Number(f.get("muscle"))}}},t);

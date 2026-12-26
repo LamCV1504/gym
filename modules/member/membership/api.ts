@@ -1,3 +1,4 @@
+import { coachingRequest } from "../workout/use-coaching";
 import { manage } from "../classes/manage";
 import { applyBooking, lookup } from "../classes/booking";
 import { demoMember, demoTrainer, mark, validTarget, type Ticket } from "../classes/attendance";
@@ -84,7 +85,25 @@ export const membershipApi: MembershipApi = {
         a.end = q.expires;
         a.trialUsed ||= command.tier === "Trial";
       }
-      if (q.product) a.passes.push({ id:"pass-" + a.revision, name:q.product.name, count:q.product.count, expires:date + q.product.days * day });
+      if (q.product) {
+        const product = q.product;
+        let expires = date + product.days * day;
+        let passId = "pass-" + a.revision;
+        if (product.name.startsWith("PT ")) {
+          const actor = useAuthStore.getState().user;
+          if (actor?.role !== "member" || actor.id !== id || !command.purchaseId || !command.trainerId)
+            throw new Error("Invalid PT order");
+          passId = command.purchaseId;
+          const result = await coachingRequest({
+            action: "purchasePT", memberId: id, pass: passId, product: product.name, id: command.trainerId,
+          });
+          const contract = result.assignments.find(a => a.member === id && a.trainer === command.trainerId && a.expires > date);
+          if (!contract) throw new Error("PT service inactive");
+          expires = contract.expires;
+          if (get(id).revision !== revision) throw new Error("Stale account");
+        }
+        a.passes.push({ id: passId, name: product.name, count: product.count, expires });
+      }
       title = [command.tier,command.extra].filter(Boolean).join(" + ");
       amount = q.total;
     }
