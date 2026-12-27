@@ -5,7 +5,7 @@ import { Hint } from "@/components/ui/tooltip";
 import { Fragment } from "react";
 import { CalendarCheck2, Trophy, Flame } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/stores/auth-store";
+import { useMember } from "@/stores/demo-member";
 import Link from "next/link";
 import type {CheckIn,HeatmapDay} from "./streak-mock";
 import {useJournal} from "../../../workout/use-journal";
@@ -29,7 +29,7 @@ function primaryShade(intensity: number) {
 
 export function StreakCard() {
   const { t, i18n } = useTranslation();
-  const registeredAt = useAuthStore((state) => state.user?.registeredAt) ?? "";
+  const registeredAt = useMember()?.registeredAt ?? "";
   const {data,today,locale:language}=useJournal(true);
   const {query}=useMembership();
   const byDay=new Map<string,CheckIn>();

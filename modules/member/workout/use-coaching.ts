@@ -1,6 +1,6 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuthStore } from "@/stores/auth-store";
+import { useMember } from "@/stores/demo-member";
 import type { CoachingData, Command } from "./coaching";
 
 export async function coachingRequest(command?: Command): Promise<CoachingData> {
@@ -15,13 +15,14 @@ export async function coachingRequest(command?: Command): Promise<CoachingData> 
   return payload;
 }
 export function useCoaching() {
-  const user = useAuthStore((s) => s.user);
+  const user = useMember();
+  const demo = user?.id === "showcase";
   const client = useQueryClient();
   const queryKey = ["coaching", user?.role, user?.id];
   const query = useQuery({
     queryKey,
     queryFn: () => coachingRequest(),
-    enabled: !!user,
+    enabled: !!user && !demo,
     refetchInterval: 15000,
     retry: 1,
   });
@@ -31,11 +32,11 @@ export function useCoaching() {
     onError: () => client.invalidateQueries({ queryKey }),
   });
   return {
-    data: query.data,
-    loading: query.isPending,
+    data: demo ? {plans:[], assignments:[]} as CoachingData : query.data,
+    loading: !demo && query.isPending,
     error: mutation.error?.message ?? query.error?.message,
     pending: mutation.isPending,
-    run: async (cmd: Command) => mutation.mutateAsync(cmd).catch(() => null),
+    run: async (cmd: Command) => demo ? null : mutation.mutateAsync(cmd).catch(() => null),
   };
 }
 export type Coaching = ReturnType<typeof useCoaching>;

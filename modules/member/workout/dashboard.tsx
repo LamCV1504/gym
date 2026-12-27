@@ -79,7 +79,7 @@ function Dashboard({home=false}:{home?:boolean}){
     {plans.filter(r=>r.approved&&!r.closed&&api.data?.assignments.some(a=>a.id===r.assignment&&a.expires>now)).map(r=>
       <ShareJournal key={r.id} record={r} j={journal} today={today}/>)}
     <Workspace key={id} j={journal} today={today} home={home} save={persist} api={api}/>
-    <JournalSync key={`sync:${id}`} {...{id,data,home}}/>
+    {id !== "faliz:workout:v1:showcase" && <JournalSync key={`sync:${id}`} {...{id,data,home}}/>}
   </div>
 }
 

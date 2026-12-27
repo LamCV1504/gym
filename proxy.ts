@@ -1,3 +1,4 @@
+import {localGym} from "./lib/local-gym";
 import { NextRequest, NextResponse } from "next/server";
 import {sessionUser} from "./lib/member-session";
 
@@ -35,6 +36,12 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  if (/^\/(en|vi|ja)\/demo\/?$/.test(pathname)) return NextResponse.next();
+  if(localGym() && /^\/(en|vi|ja)\/(member|login|register)\/?$/.test(pathname)){
+    const [,lang,page]=pathname.split("/");
+    if(page==="member")return NextResponse.next();
+    return NextResponse.redirect(new URL("/"+lang+"/member?mode="+page,req.url));
+  }
   const cookie=req.cookies.get("accessToken")?.value;
   const token=sessionUser(cookie);
   if(cookie&&!token)req.cookies.delete("accessToken");

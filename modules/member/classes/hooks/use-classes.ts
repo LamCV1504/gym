@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { useAuthStore } from "@/stores/auth-store";
+import { useMember } from "@/stores/demo-member";
 
 export function useClasses() {
   const { locale } = useParams<{ locale: string }>();
-  const user = useAuthStore(s => s.user);
+  const user = useMember();
   const key = user?.role === "member" ? "faliz:classes:v1:" + user.id : "";
   const [now, setNow] = useState(0);
   useEffect(() => {

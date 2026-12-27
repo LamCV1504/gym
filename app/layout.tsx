@@ -1,12 +1,12 @@
 import { QueryProvider } from "@/providers/query-providers";
 import { ThemeProvider } from "@/theme/theme-provider";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import Inter from "next/font/local";
 import "./globals.css";
 import { FormFeedback } from "@/components/ui/form-feedback";
 
 const inter = Inter({
-  subsets: ["latin", "vietnamese"],
+  src: "./Inter.ttf",
   variable: "--font-inter",
   display: "swap",
 });

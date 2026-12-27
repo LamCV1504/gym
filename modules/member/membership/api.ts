@@ -32,7 +32,7 @@ function get(id: string): Account {
 
 export const membershipApi: MembershipApi = {
   async issue(id,target) {
-    const actor = useAuthStore.getState().user;
+    const actor = id === "showcase" ? {id, role:"member"} : useAuthStore.getState().user;
     const a = get(id);
     const now = Date.now();
     if (actor?.role !== "member" || actor.id !== id || !validTarget(a,target,lookup(target,a),now)) throw new Error("Unavailable");
@@ -59,12 +59,12 @@ export const membershipApi: MembershipApi = {
       }
       title = command === "freeze" ? "Freeze" : "Resume";
     } else if ("schedule" in command) {
-      const actor = useAuthStore.getState().user;
+      const actor = id === "showcase" ? {id, role:"member"} : useAuthStore.getState().user;
       if (actor?.role !== "trainer" || actor.id !== "2" || id !== demoMember) throw new Error("Not assigned");
       title = manage(a,command,date);
     } else if ("attendance" in command) {
       const item = lookup(command.target,a);
-      const actor = useAuthStore.getState().user;
+      const actor = id === "showcase" ? {id, role:"member"} : useAuthStore.getState().user;
       const trainer = actor?.role === "trainer" && actor.id === "2" && id === demoMember && item?.trainer === demoTrainer;
       if (command.attendance === "scan") {
         const ticket: Ticket | null = JSON.parse(localStorage.getItem(ticketKey(id)) ?? "null");

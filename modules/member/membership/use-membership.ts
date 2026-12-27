@@ -1,12 +1,12 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuthStore } from "@/stores/auth-store";
+import { useMember } from "@/stores/demo-member";
 import { membershipApi } from "./api";
 import type { Command } from "./catalog";
 
 export function useMembership() {
-  const user = useAuthStore(s => s.user);
+  const user = useMember();
   const id = user?.role === "member" ? user.id : "";
   const client = useQueryClient();
   const queryKey = ["membership", id];
