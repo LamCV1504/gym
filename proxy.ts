@@ -35,6 +35,7 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  if (/^\/(en|vi|ja)\/demo\/?$/.test(pathname)) return NextResponse.next();
   const cookie=req.cookies.get("accessToken")?.value;
   const token=sessionUser(cookie);
   if(cookie&&!token)req.cookies.delete("accessToken");

@@ -26,7 +26,7 @@ import {
 } from "./planning";
 import { PhaseConfig, actions } from "./phase-config";
 import type { ExerciseOptions } from "./exercise-form";
-import {useAuthStore} from "@/stores/auth-store";
+import {useMember} from "@/stores/demo-member";
 import {copyPlan,identify,phaseLocked,type Plan} from "./coaching";
 import type { Save } from "./use-journal";
 
@@ -57,7 +57,7 @@ export function Planner({
   const { tr } = useClasses();
   const { t } = useTranslation();
   const ask = useConfirmation();
-  const memberId=useAuthStore(s=>s.user?.id);
+  const memberId=useMember()?.id;
   const profile = useProfileStore((s) => trainer?undefined:s.profile);
   const active = activePhases(j);
   const phaseName = (i: number) => tr("Giai đoạn", "Phase", "フェーズ") + " " + (i + 1);

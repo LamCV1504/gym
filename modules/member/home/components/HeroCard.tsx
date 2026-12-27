@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useAuthStore } from "@/stores/auth-store";
+import { useMember } from "@/stores/demo-member";
 import { useProfileStore } from "@/modules/member/profile/hooks/useProfile";
 import { GoalMetrics } from "./StatsSection/StatsOverview";
 import { GymCheckIn } from "../../classes/components/check-in";
@@ -18,7 +18,7 @@ export default function Hero() {
   const stats=data&&goalStats(data,today);
   const goal=data?.goal?.name??tr("Thiết lập mục tiêu","Set your goal","目標を設定");
   const currentProgress=stats?.progress??0;
-  const accountGender = useAuthStore((state) => state.user?.gender);
+  const accountGender = useMember()?.gender;
   const profileGender = useProfileStore((state) => state.profile?.gender);
   const [displayPercent, setDisplayPercent] = useState(0);
   const { t, i18n } = useTranslation();
