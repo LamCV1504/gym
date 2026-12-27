@@ -5,6 +5,7 @@
   "engines": { "node": "22.x" },
   "scripts": {
     "dev": "next dev",
+    "dev:gym": "node scripts/dev-gym.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

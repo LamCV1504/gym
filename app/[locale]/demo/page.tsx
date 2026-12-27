@@ -14,7 +14,10 @@ export default function Demo(){
 function Preview(){
   const view=useSearchParams().get("view")||"dashboard";
   const [ready,setReady]=useState(false);
-  useEffect(()=>{seedDemo();setReady(true)},[]);
+  useEffect(()=>{
+    const frame=requestAnimationFrame(()=>{seedDemo();setReady(true)});
+    return ()=>cancelAnimationFrame(frame);
+  },[]);
   function reset(){
     if(!confirm("Restore sample workouts and class bookings on this device?"))return;
     for(const k of Object.keys(localStorage))if(/^faliz:((classes|workout|account):v1|qr):showcase(:|$)/.test(k))localStorage.removeItem(k);
