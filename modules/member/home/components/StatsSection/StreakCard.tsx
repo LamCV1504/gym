@@ -6,7 +6,7 @@ import { Fragment } from "react";
 import { CalendarCheck2, Trophy, Flame } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useMember } from "@/stores/demo-member";
-import Link from "next/link";
+import Link from "@/components/layout/member-link";
 import type {CheckIn,HeatmapDay} from "./streak-mock";
 import {useJournal} from "../../../workout/use-journal";
 import {useMembership} from "../../../membership/use-membership";

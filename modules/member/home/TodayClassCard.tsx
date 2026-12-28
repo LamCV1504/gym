@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/layout/member-link";
 import { usePathname } from "next/navigation";
 import { Clock3, MapPin, Waves, Wind } from "lucide-react";
 import { useTranslation } from "react-i18next";

@@ -10,6 +10,7 @@ import { ChevronDown, Globe, LogOut, MessageCircle, Moon, Settings, Sun, User } 
 import { useState } from "react";
 import { locales } from "@/i18n/types";
 import {usePreferences} from "@/modules/member/profile/hooks/use-preferences";
+import {useMember} from "@/stores/demo-member";
 import { useAuthStore } from "@/stores/auth-store";
 
 const accountItem = "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-popover-foreground hover:bg-accent";
@@ -21,7 +22,7 @@ export function TopActions({
   onOpenMessages: () => void;
   messagesOpen: boolean;
 }) {
-  const user = useAuthStore((state) => state.user);
+  const user = useMember();
   const logout = useAuthStore((state) => state.logout);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -75,9 +76,10 @@ export function TopActions({
               <ChevronDown size={15} className="hidden text-muted-foreground sm:block" />
             </PopoverTrigger>
             <PopoverContent align="end" className="w-44 gap-0 p-1">
+              {user.id === "showcase" ? <a href={`/${currentLocale}/home`} className={accountItem}><LogOut size={16}/>Exit demo</a> : <>
               {user.role === "member" && <Link href={`/${currentLocale}/profile`} onClick={() => setAccountOpen(false)} className={accountItem}><User size={16} />Profile</Link>}
               <Link href={`/${currentLocale}/settings`} onClick={() => setAccountOpen(false)} className={accountItem}><Settings size={16} />Settings</Link>
-              <Button variant="custom" type="button" onClick={signOut} className={accountItem}><LogOut size={16} />Log out</Button>
+              <Button variant="custom" type="button" onClick={signOut} className={accountItem}><LogOut size={16} />Log out</Button></> }
             </PopoverContent>
         </Popover>
         )}

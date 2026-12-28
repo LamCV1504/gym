@@ -2,7 +2,7 @@
 
 import { Activity, Droplets, Footprints, Moon, StretchHorizontal, Utensils } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import Link from "next/link";
+import Link from "@/components/layout/member-link";
 import {useJournal} from "../../workout/use-journal";
 import {daily,units,energy,macroEnergy,nutrients as macroKeys} from "../../workout/tracking";
 

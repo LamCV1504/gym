@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/layout/member-link";
 import {createContext, useContext} from "react";
 import {createPortal} from "react-dom";
 import {usePathname} from "next/navigation";

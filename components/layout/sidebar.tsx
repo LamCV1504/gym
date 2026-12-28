@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/layout/member-link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Compass, Dumbbell, Home, IdCard } from "lucide-react";
@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { LogoLiquid } from "@/components/layout/logo";
-import { useAuthStore } from "@/stores/auth-store";
+import {useMember} from "@/stores/demo-member";
 import { CurrentPlanCard } from "@/modules/member/components/current-plan-card";
 
 type Destination = { label: string; href: string; external?: boolean };
@@ -84,7 +84,7 @@ function MenuGroup({ group, current, prefix, collapsed }: {
 }
 
 export function Sidebar() {
-  const user = useAuthStore(s => s.user);
+  const user = useMember();
   const { collapsed, toggle } = useSidebar();
   const pathname = usePathname();
   const params = useSearchParams();

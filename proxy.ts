@@ -1,3 +1,4 @@
+import {previewScreen} from "./lib/member-preview";
 import {localGym} from "./lib/local-gym";
 import { NextRequest, NextResponse } from "next/server";
 import {sessionUser} from "./lib/member-session";
@@ -36,7 +37,14 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (/^\/(en|vi|ja)\/demo\/?$/.test(pathname)) return NextResponse.next();
+  if (/^\/(en|vi|ja)\/demo\/?$/.test(pathname)) {
+    const view = req.nextUrl.searchParams.get("view");
+    const screen = view === "workout" || view === "classes" ? view : "home";
+    return NextResponse.redirect(new URL(`/${getLocale(pathname)}/${screen}?demo=1`, req.url));
+  }
+  if (getLocale(pathname) && previewScreen(pathname) && req.nextUrl.searchParams.get("demo") === "1") {
+    return NextResponse.next();
+  }
   if(localGym() && /^\/(en|vi|ja)\/(member|login|register)\/?$/.test(pathname)){
     const [,lang,page]=pathname.split("/");
     if(page==="member")return NextResponse.next();

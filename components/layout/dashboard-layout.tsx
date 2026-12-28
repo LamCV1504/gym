@@ -8,11 +8,30 @@ import {useTheme} from "@/theme/use-theme";
 import {useLocaleSwitcher} from "@/i18n/use-locale-switcher";
 import { Sidebar } from "@/components/layout/sidebar";
 import { BreadcrumbSlot, MemberBreadcrumb, scrollContentToTop } from "./member-breadcrumb";
-import { usePathname } from "next/navigation";
+import { DemoMember, useMember } from "@/stores/demo-member";
+import { previewScreen } from "@/lib/member-preview";
+import { usePathname, useSearchParams } from "next/navigation";
 import { TopActions } from "@/components/layout/top-action";
 import { RightChatRail, type ChatPanel } from "@/components/layout/right-chat-rail";
 import { SidebarProvider } from "@/context/sidebar-context";
 import { TooltipProvider } from "@/components/ui/tooltip";
+
+const sample: User = {id:"showcase", name:"Demo", phone:"", avatar:"", gender:"male", role:"member"};
+const samplePreferences = {profile:sample, revision:0, locale:null, mode:null};
+
+export function MemberShell({account, children}: {
+  account: {session:User; preferences:ReturnType<typeof memberProfile>} | null;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  if (params.get("demo") === "1" && previewScreen(pathname)) {
+    return <DemoMember.Provider value={sample}>
+      <DashboardLayout session={sample} preferences={samplePreferences}>{children}</DashboardLayout>
+    </DemoMember.Provider>;
+  }
+  return account ? <DashboardLayout {...account}>{children}</DashboardLayout> : children;
+}
 
 export function DashboardLayout({
   children,
@@ -29,7 +48,7 @@ export function DashboardLayout({
   const headerBackdrop = useRef<HTMLDivElement>(null);
   const [breadcrumb, setBreadcrumb] = useState<HTMLDivElement | null>(null);
   useEffect(scrollContentToTop, [pathname]);
-  const user=useAuthStore(s=>s.user);
+  const user=useMember();
   const profileId=useProfileStore(s=>s.profile?.id);
   const {setMode}=useTheme();
   const {currentLocale,changeLocale}=useLocaleSwitcher();
@@ -37,6 +56,7 @@ export function DashboardLayout({
   useEffect(()=>{
     const {profile,revision,mode,locale}=preferences;
     useProfileStore.setState({profile,revision});
+    if(session === sample)return;
     const gender=profile.gender;
     useAuthStore.getState().setUser({...session,name:profile.name,gender:gender==="male"||gender==="female"?gender:undefined});
     if(mode)initial.setMode(mode);

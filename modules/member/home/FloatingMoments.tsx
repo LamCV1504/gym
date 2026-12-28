@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useEffect, useState } from "react";
 import { Camera, ChevronLeft, ChevronRight, Images, Minus, Plus, Send, Upload, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/stores/auth-store";
+import {useMember} from "@/stores/demo-member";
 import styles from "./moments.module.css";
 
 type Story = {
@@ -43,7 +43,7 @@ async function resize(file: File) {
 }
 
 export function FloatingMoments({ hidden }: { hidden: boolean }) {
-  const user = useAuthStore(s => s.user);
+  const user = useMember();
   return user?.role === "member" ? <Moments key={user.id} uid={user.id} name={user.name} hidden={hidden} /> : null;
 }
 

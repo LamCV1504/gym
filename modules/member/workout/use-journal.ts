@@ -2,6 +2,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect,useState } from "react";
 import { useClasses } from "../classes/hooks/use-classes";
+import {demoJournal} from "./demo";
 import { midnight } from "../classes/schedule";
 import { workoutApi, type Journal } from "./model";
 
@@ -9,8 +10,10 @@ export function useJournal(home=false){
   const {key,now,tr,locale}=useClasses();
   const id=key.replace(":classes:",":workout:");
   const client=useQueryClient();
-  const queryKey=["workout",id];
-  const {data,error}=useQuery({queryKey,enabled:!!id,queryFn:()=>workoutApi.get(id)});
+  const preview=id==="faliz:workout:v1:showcase";
+  const today=midnight(now);
+  const queryKey=preview?["preview",id,today]:["workout",id];
+  const {data,error}=useQuery({queryKey,enabled:!!id&&(!preview||!!now),staleTime:preview?Infinity:0,queryFn:()=>preview?demoJournal(today):workoutApi.get(id)});
   useEffect(()=>{
     if(!id)return;
     function sync(event:StorageEvent){
@@ -24,6 +27,7 @@ export function useJournal(home=false){
   const [failed,fail]=useState(false);
   function save(next:Journal,date?:number){
     if(!data)return false;
+    if(preview){client.setQueryData(queryKey,next);return true;}
     try{
       client.setQueryData(queryKey,workoutApi.save(id,data,next,date,home));
       fail(false);

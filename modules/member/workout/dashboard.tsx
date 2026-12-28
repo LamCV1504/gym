@@ -10,14 +10,14 @@ import { useState } from "react";
 import {EmptyArt} from "@/components/common/empty-art";
 import {Goals} from "./goals";
 import {MemberBreadcrumb, scrollContentToTop} from "@/components/layout/member-breadcrumb";
-import {demoJournal} from "./demo";
+
 import {Field} from "./fields";
 import type {Setup} from "./planner";
 import {PhaseTraining} from "./phase-training";
 import {PhaseNutrition} from "./phase-nutrition";
 import {PhaseHeader,PhaseOverview} from "./phase-overview";
 import {useSearchParams} from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/layout/member-link";
 import {useJournal} from "./use-journal";
 
 import {PhaseHabits} from "./phase-habits";
@@ -52,10 +52,10 @@ export default function Workout(){return <Dashboard/>}
 function Dashboard({home=false}:{home?:boolean}){
   const {id,now,tr,data,error,failed,save}=useJournal(home);
   const api=useCoaching();
-  const demo=useSearchParams().get("demo")==="1"&&!home;
+  const demo=id==="faliz:workout:v1:showcase";
   if(error || !id) return <p>{tr("Cần tài khoản hội viên","Member account required","会員限定")}</p>;
   if(!data || !now) return <Skeleton className="h-[650px]"/>;
-  if(demo)return <Preview key={id+midnight(now)} today={midnight(now)}/>;
+  if(demo)return <Preview today={midnight(now)} j={data} home={home} save={save}/>;
   if(api.loading)return <Skeleton className="h-48"/>;
   const plans=api.data?.plans??[];
   const today=midnight(now);
@@ -86,12 +86,11 @@ function Dashboard({home=false}:{home?:boolean}){
 const names=[...new Set(["Squat","Bench Press","Deadlift","Leg Press","Lunges","Hip Thrust",...exercises.map(e=>e.name)])];
 const groups="flex flex-wrap items-center gap-2";
 const grid="grid gap-3 sm:grid-cols-2 lg:grid-cols-3";
-function Preview({today}:{today:number}){
-  const [j,set]=useState(()=>demoJournal(today));
+function Preview({today,j,home,save}:{today:number;j:Journal;home:boolean;save:(j:Journal,date?:number)=>boolean}){
   const {tr,locale}=useClasses();
-  return <div className="space-y-4 pb-20">
-    <Link href={"/"+locale+"/workout?tab=overview"}>{tr("Dữ liệu mẫu · Thoát xem thử","Demo data · Exit preview","サンプル · 終了")} →</Link>
-    <Workspace j={j} today={today} home={false} preview save={next=>{set(next);return true}}/>
+  return <div className={home?"min-w-0":"space-y-4 pb-20"}>
+    {!home && <a href={"/"+locale+"/home"}>{tr("Dữ liệu mẫu · Thoát xem thử","Demo data · Exit preview","サンプル · 終了")} →</a>}
+    <Workspace j={j} today={today} home={home} preview save={save}/>
   </div>
 }
 

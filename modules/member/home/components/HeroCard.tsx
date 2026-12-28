@@ -9,7 +9,7 @@ import { useProfileStore } from "@/modules/member/profile/hooks/useProfile";
 import { GoalMetrics } from "./StatsSection/StatsOverview";
 import { GymCheckIn } from "../../classes/components/check-in";
 
-import Link from "next/link";
+import Link from "@/components/layout/member-link";
 import {useJournal} from "../../workout/use-journal";
 import {goalStats} from "../../workout/tracking";
 export default function Hero() {

@@ -2,7 +2,7 @@
 
 import { useCoaching } from "../workout/use-coaching";
 import { counts } from "../classes/booking";
-import Link from "next/link";
+import Link from "@/components/layout/member-link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";

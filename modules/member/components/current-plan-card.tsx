@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/layout/member-link";
 import { useParams } from "next/navigation";
 import { useMembership } from "../membership/use-membership";
 

@@ -3,7 +3,7 @@ import { labels as bookingLabels, replacement, type BookingCommand } from "../..
 import { canAttend } from "../../attendance";
 import { TicketPanel } from "../check-in";
 import { day, midnight, sessions, cancellationLead } from "../../schedule";
-import Link from "next/link";
+import Link from "@/components/layout/member-link";
 import { useMembership } from "../../../membership/use-membership";
 import { access } from "../../../membership/catalog";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";

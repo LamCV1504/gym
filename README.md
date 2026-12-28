@@ -386,4 +386,4 @@ It writes workout sets to PostgreSQL through the Nest API. New users may have no
 Next.js holds both tokens in HTTP-only cookies scoped to /api/gym.
 The local mode routes login and registration to /en/member for English and the matching locale path otherwise.
 The member area currently uses English labels. Phone-based SQLite accounts and plans stay separate.
-Vercel disables this integration. The public /en/demo uses only sample data in browser storage.
+Vercel disables this integration. Open /en/home?demo=1 for the member dashboard or /en/workout?demo=1 for the original training preview. Both use demoJournal in memory. Sample bookings use separate browser storage. The old /en/demo URL redirects to the dashboard.

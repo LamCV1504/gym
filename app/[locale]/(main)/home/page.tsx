@@ -40,11 +40,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage({
-  params,
+  params, searchParams,
 }: {
+  searchParams: Promise<{demo?:string}>;
   params: Promise<{ locale: Locale }>;
 }) {
-  if ((await cookies()).get("accessToken")?.value) {
+  if ((await searchParams).demo === "1" || (await cookies()).get("accessToken")?.value) {
     return <DashboardHome />;
   }
 

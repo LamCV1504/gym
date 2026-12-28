@@ -2,7 +2,7 @@
 import { toast } from "sonner";
 import {useTheme} from "@/theme/use-theme";
 import {useLocaleSwitcher} from "@/i18n/use-locale-switcher";
-import {useAuthStore} from "@/stores/auth-store";
+import {useMember} from "@/stores/demo-member";
 import type {Locale} from "@/i18n/types";
 
 export async function saveProfile(id:string,body:object){
@@ -12,7 +12,7 @@ export async function saveProfile(id:string,body:object){
 export function usePreferences(){
   const {currentLocale,changeLocale}=useLocaleSwitcher();
   const {mode,setMode}=useTheme();
-  const id=useAuthStore(s=>s.user?.id);
+  const id=useMember()?.id;
   async function apply(body:object,update:()=>void){
     if(id?.startsWith("member-")){
       const res=await saveProfile(id,body).catch(()=>null);
