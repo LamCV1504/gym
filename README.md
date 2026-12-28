@@ -365,11 +365,11 @@ Use Node 22, Docker Compose v2 and sibling checkouts of gym and gym-be.
 Run these commands from gym.
 
 ```bash
-npm ci --legacy-peer-deps
-npm run dev:gym
+yarn install --frozen-lockfile
+yarn dev:gym
 ```
 
-Open http://127.0.0.1:3000/en/register to create a local member using email and a password of at least 12 characters.
+Open http://127.0.0.1:3000/en/register to create a local member using email and a password of at least 6 characters.
 The launcher starts the gym-be Compose project (API on 3001, PostgreSQL and Redis), then starts Next.js on 3000.
 It generates a JWT secret for this run unless JWT_SECRET is set in the shell.
 A restart with a new secret invalidates previous access tokens. Use a separate development database.
@@ -380,7 +380,7 @@ To stop the containers without deleting the database, run this from the gym-be d
 JWT_SECRET=unused docker compose -p faliz-local down
 ```
 
-If gym-be already runs on port 3001, use `GYM_EXTERNAL=1 npm run dev:gym`.
+If gym-be already runs on port 3001, use `GYM_EXTERNAL=1 yarn dev:gym`.
 The local member area reads the profile, membership, classes, personal bookings and recent workouts.
 It writes workout sets to PostgreSQL through the Nest API. New users may have no branch or classes.
 Next.js holds both tokens in HTTP-only cookies scoped to /api/gym.

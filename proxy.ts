@@ -1,4 +1,8 @@
+<<<<<<< Updated upstream
 import {previewScreen} from "./lib/member-preview";
+=======
+import {demoRole} from "./modules/portfolio/identity";
+>>>>>>> Stashed changes
 import {localGym} from "./lib/local-gym";
 import { NextRequest, NextResponse } from "next/server";
 import {sessionUser} from "./lib/member-session";
@@ -83,7 +87,8 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (!token && !isAuthPage && pathnameWithoutLocale !== "/home") {
+  const demo = demoRole(req.cookies.get("falizDemo")?.value) && /^\/(home|workout|classes|membership|profile|feeds|explore|settings|about)\/?$/.test(pathnameWithoutLocale);
+  if (!token && !demo && !isAuthPage && pathnameWithoutLocale !== "/home") {
     return NextResponse.redirect(new URL(`/${locale}/login`, req.url));
   }
 

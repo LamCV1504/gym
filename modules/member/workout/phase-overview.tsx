@@ -47,7 +47,7 @@ export function PhaseHeader({j,phase,today,select}:Context&{select:(d:number)=>v
       </div>
     </CardContent>
     <CardContent className="flex flex-wrap items-center gap-2">
-      <h1 className="text-2xl font-semibold">{phase.goal}</h1>
+      <h1 className="sr-only">{phase.goal}</h1>
       <GradientBadge variant={ended?"default":future?"default":"warning"}>{ended?tr("Đã kết thúc","Ended","終了"):future?tr("Sắp tới","Upcoming","予定"):tr("Đang tập","Active","進行中")}</GradientBadge>
       <GoalTimeline goal={phase} until={ended?Math.min(end,phase.end):end} archived={ended}/>
     </CardContent>

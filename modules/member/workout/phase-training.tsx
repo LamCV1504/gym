@@ -1,6 +1,6 @@
 "use client";
 
-import {ChevronLeft,ChevronRight} from "lucide-react";
+import {PhaseWeekHeader} from "./phase-week";
 import {Button} from "@/components/ui/button";
 import {Card,CardHeader,CardTitle,CardContent,CardDescription} from "@/components/ui/card";
 import {GradientBadge} from "@/components/common/gradient-badge";
@@ -46,17 +46,9 @@ export function PhaseTraining({j,phase,today,date,choose,openDay,labels}:{
   ] as const;
   return <>
     <Card>
-      <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className={heading}>{tr("Tuần","Week","週")} {week+1} · {iso(start)} → {iso(end)}</CardTitle>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" aria-label={tr("Tuần trước","Previous week","前週")} disabled={start===phase.start} onClick={()=>choose(selected-7*day)}><ChevronLeft/></Button>
-            {today>=phase.start&&today<=phase.end&&<Button variant="secondary" onClick={()=>choose(today)}>{tr("Hôm nay","Today","今日")}</Button>}
-            <Button variant="outline" size="icon" aria-label={tr("Tuần sau","Next week","翌週")} disabled={end===phase.end} onClick={()=>choose(Math.min(phase.end,selected+7*day))}><ChevronRight/></Button>
-          </div>
-        </div>
+      <PhaseWeekHeader {...{phase,date,choose}}>
         <CardDescription>{completed.length}/{scheduledDays.length} {tr("buổi theo lịch","scheduled sessions","予定回数")} · {tr("Tăng tải","Load increase","増量")} +{targets?.increase??0} kg/{tr("tuần","week","週")}</CardDescription>
-      </CardHeader>
+      </PhaseWeekHeader>
       <CardContent className="grid grid-cols-7 gap-1">{range.map(d=>{
         const label=labels[status(j,d,today)];
         return <Button key={d} className="h-auto flex-col px-1 py-2" aria-pressed={d===selected}

@@ -7,7 +7,7 @@ const pair=z.object({accessToken:z.string().min(1),refreshToken:z.string().min(1
 const credentials=z.object({email:z.string().trim().email().max(254),password:z.string().min(1).max(128)});
 const action=z.discriminatedUnion("action",[
  credentials.extend({action:z.literal("login")}),
- credentials.extend({action:z.literal("register"),name:z.string().trim().min(1).max(100),password:z.string().min(12).max(128)}),
+ credentials.extend({action:z.literal("register"),name:z.string().trim().min(1).max(100),password:z.string().min(6).max(128)}),
  z.object({action:z.literal("logout")}),
  z.object({action:z.literal("workout"),name:z.string().trim().min(1).max(100),sets:z.number().int().min(1).max(30),reps:z.number().int().min(1).max(1000),weightKg:z.number().min(0).max(9999.99)}),
 ]);

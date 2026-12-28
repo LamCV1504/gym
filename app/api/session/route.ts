@@ -2,6 +2,7 @@ import {NextResponse,type NextRequest} from "next/server";
 import {randomBytes,scrypt,timingSafeEqual} from "node:crypto";
 import {promisify} from "node:util";
 import {memberDb} from "@/lib/member-db.mjs";
+import {startSession} from "@/lib/start-session";
 import {accountRole,hashToken,sessionUser} from "@/lib/member-session";
 import {loginSchema} from "@/services/schema/login.schema";
 import {loginMockService} from "@/services/mock/auth.mock";
@@ -22,7 +23,6 @@ export async function POST(req:NextRequest){
   const db=memberDb();
   try{
     const now=Date.now();
-    db.prepare("DELETE FROM sessions WHERE expires<=?").run(now);
     db.prepare("DELETE FROM attempts WHERE expires<=?").run(now);
     const key=hashToken(identifier.toLowerCase());
     const attempt=db.prepare("INSERT INTO attempts VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count").get(key,now+600000) as {count:number};
@@ -37,13 +37,7 @@ export async function POST(req:NextRequest){
     }
     if(!user||row&&!db.prepare("SELECT 1 FROM members WHERE id=? AND digest=?").get(row.id,row.digest))return fail(401);
     db.prepare("DELETE FROM attempts WHERE key=?").run(key);
-    const token=randomBytes(32).toString("hex"),ttl=body.remember===true?2592000:86400;
-    db.prepare("DELETE FROM sessions WHERE hash=?").run(hashToken(req.cookies.get("accessToken")?.value??""));
-    db.prepare("INSERT INTO sessions VALUES (?,?,?)").run(hashToken(token),JSON.stringify(user),now+ttl*1000);
-    const res=response(user);
-    res.cookies.set("accessToken",token,{path:"/",httpOnly:true,sameSite:"lax",secure:process.env.NODE_ENV==="production"||req.nextUrl.protocol==="https:",maxAge:body.remember===true?ttl:undefined});
-    res.cookies.delete("role");
-    return res;
+    return startSession(db,req,response(user),user,body.remember===true);
   }finally{db.close()}
 }
 export function DELETE(req:NextRequest){

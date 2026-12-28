@@ -1,15 +1,9 @@
-import { Pencil, Dumbbell, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useClasses } from "../classes/hooks/use-classes";
-import { ExerciseThumbnail, type ExerciseKey } from "../home/components/ExerciseThumbnail";
+import { ExerciseImage } from "./exercise-image";
 import styles from "../home/components/ExerciseProgressCard.module.css";
 import type { Row } from "./model";
-
-const thumbnails = new Map<string, ExerciseKey>([
-  ["squat", "squat"], ["leg press", "legPress"], ["lunges", "lunges"],
-  ["leg curl", "legCurl"], ["calf raise", "calfRaise"], ["hip thrust", "hipThrust"],
-  ["plank", "plank"],
-]);
 
 export function PlannedExercises({ rows, locked, onEdit, onChange }: {
   rows: Row[];
@@ -30,7 +24,7 @@ export function PlannedExercises({ rows, locked, onEdit, onChange }: {
     <div className="grid gap-2">
       {Array.from(groups, ([key, indices]) => {
         const first = rows[indices[0]];
-        const pose = thumbnails.get(key);
+
         const same = indices.every((i) =>
           rows[i].reps === first.reps && rows[i].kg === first.kg && rows[i].rest === first.rest
         );
@@ -38,11 +32,7 @@ export function PlannedExercises({ rows, locked, onEdit, onChange }: {
           <div key={key} className={`${styles.card} flex items-center gap-2 rounded-xl border border-input bg-foreground/5 p-2`}>
             <button type="button" disabled={locked} onClick={() => onEdit(indices)}
               className="group grid min-h-16 min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 text-left enabled:cursor-pointer enabled:hover:text-primary-text">
-              {pose ? <ExerciseThumbnail name={pose} /> : (
-                <span className="grid size-12 place-items-center rounded-lg bg-background/45 text-primary-text sm:size-15">
-                  <Dumbbell aria-hidden />
-                </span>
-              )}
+              <ExerciseImage name={first.name}/>
               <span className="grid min-w-0 gap-1">
                 <strong className="wrap-anywhere">{first.name}</strong>
                 <span className="text-xs text-muted-foreground tabular-nums">

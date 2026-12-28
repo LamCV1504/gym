@@ -1,5 +1,4 @@
-import { ListFilter } from "lucide-react";
-import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { FilterMenu } from "@/components/ui/list-tools";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useClasses } from "../classes/hooks/use-classes";
@@ -22,21 +21,7 @@ export function GoalFilter({
   const title = tr("Lọc mục tiêu", "Filter goals", "目標の絞り込み");
   const count = statuses.length + Number(source !== "all");
   return (
-    <Popover>
-      <PopoverTrigger
-        render={<Button variant={count ? "secondary" : "outline"} size="icon-sm" />}
-        className="relative"
-        aria-label={title}
-        title={title}
-      >
-        <ListFilter aria-hidden />
-        {!!count && (
-          <span className="absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-primary text-[10px] text-primary-foreground">
-            {count}
-          </span>
-        )}
-      </PopoverTrigger>
-      <PopoverContent align="end" className="max-h-[var(--available-height)] overflow-y-auto p-4">
+    <FilterMenu title={title} count={count}>
         <fieldset className="grid grid-cols-2 gap-2">
           <legend className="mb-3 font-semibold">{tr("Trạng thái", "Status", "状態")}</legend>
           {(Object.keys(labels) as GoalStatus[]).map((key) => (
@@ -86,7 +71,6 @@ export function GoalFilter({
         >
           {tr("Xóa bộ lọc", "Clear filters", "リセット")}
         </Button>
-      </PopoverContent>
-    </Popover>
+    </FilterMenu>
   );
 }

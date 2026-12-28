@@ -11,6 +11,7 @@ const schema=z.union([
   z.strictObject({mode:z.enum(["light","dark"])}),
   z.strictObject({revision:z.number().int().nonnegative(),name:z.string().trim().min(1).max(100),
     details:z.strictObject({
+      avatar:z.string().max(400000).regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/).optional(),
       email:z.string().email().max(254).optional(),gender:z.enum(["male","female","other"]).optional(),
       yearOfBirth:z.number().int().min(1900).max(new Date().getFullYear()).optional(),
       weight:measure,height:measure,bodyFat:z.number().min(0).max(100).optional(),

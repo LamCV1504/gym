@@ -17,7 +17,7 @@ const alternative = "flex min-h-11 w-full items-center justify-center gap-3 roun
 
 const subscribe = () => () => {};
 
-export function LoginForm({ locale, googleUrl }: { locale: Locale; googleUrl?: string }) {
+export function LoginForm({ locale, googleUrl, initialError = "" }: { locale: Locale; googleUrl?: string; initialError?: string }) {
   // The mock login handler only runs in the browser, after hydration.
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const t = messages[locale];
@@ -26,7 +26,7 @@ export function LoginForm({ locale, googleUrl }: { locale: Locale; googleUrl?: s
   const identifier = useRef<HTMLInputElement>(null);
   const [visible, setVisible] = useState(false);
   const [emailOnly, setEmailOnly] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,12 +76,19 @@ export function LoginForm({ locale, googleUrl }: { locale: Locale; googleUrl?: s
         <label className="flex items-center gap-2"><Checkbox name="remember" />{t.remember}</label>
         <Link href={`/${locale}/forgot-password`} className="text-primary-text hover:underline">{t.forgot}</Link>
       </div>
-      {error && <p role="alert" className="font-medium">{error}</p>}
+      {error && <p role="alert" className="font-medium text-destructive">{error}</p>}
       <Button type="submit" variant="gradient" className="h-11 w-full" disabled={!ready || login.isPending || login.isSuccess}>
         {login.isPending ? t.pending : t.login}
       </Button>
       <div className="flex items-center gap-3 text-xs before:h-px before:flex-1 before:bg-foreground/20 after:h-px after:flex-1 after:bg-foreground/20">{t.or}</div>
-      <Button variant="custom" type="button" className={alternative} onClick={() => googleUrl ? window.location.assign(googleUrl) : setError(t.googleUnavailable)}>
+      <Button variant="custom" type="button" className={alternative} disabled={login.isPending} onClick={event => {
+        if (!googleUrl) return setError(t.googleUnavailable);
+        const url = new URL(googleUrl, window.location.origin);
+        if (url.origin === window.location.origin && event.currentTarget.form && new FormData(event.currentTarget.form).has("remember")) {
+          url.searchParams.set("remember", "1");
+        }
+        window.location.assign(url.href);
+      }}>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48">
           <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/>
           <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2A20.4 20.4 0 0 0 24 44z"/>

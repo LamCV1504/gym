@@ -34,7 +34,7 @@ export function PhaseHabits({j,phase,date,today,choose,openDay}:{
   const empty=tr("Chưa có kế hoạch thói quen","No habit plan","習慣の計画なし");
   return <>
     <Card>
-      <PhaseWeekHeader {...{phase,date,today,choose}}/>
+      <PhaseWeekHeader {...{phase,date,choose}}/>
       <CardContent className="grid gap-3 sm:grid-cols-3">
         <div><CardDescription>{tr("Tuân thủ trên dữ liệu đã ghi","Adherence on logged days","記録日の達成率")}</CardDescription><strong>{score==null?"—":Math.round(score*100)+"%"}</strong></div>
         <div><CardDescription>{tr("Đã ghi / Đến hạn","Logged / Due","記録済み / 対象")}</CardDescription><strong>{planned.length?logged.length+" / "+planned.length:"—"}</strong></div>

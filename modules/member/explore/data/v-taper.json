@@ -1,0 +1,3245 @@
+[
+  {
+    "name": "Ab Crunch Machine",
+    "vi": "Gập bụng máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Rectus abdominis"
+    ],
+    "musclesVi": "Cơ bụng thẳng",
+    "description": "Fix hips. Exhale and curl ribs toward pelvis. Inhale on return.",
+    "stepsVi": "Cố định hông. Thở ra cuộn sườn về chậu. Hít vào trở lại chậm.",
+    "cue": "Avoid pulling neck or hinging at hips. Hold weight at chest when supine.",
+    "cueVi": "Không kéo cổ hoặc chỉ gập hông. Ôm tạ sát ngực khi nằm.",
+    "youtubeId": "JSBuaT1tHfM",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–15"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Ankle Mobility Knee to Wall",
+    "vi": "Đưa gối về tường",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Ankle",
+      "Calf"
+    ],
+    "musclesVi": "Cổ chân, bắp chân",
+    "description": "Plant foot near wall. Guide knee toward wall in line with toes. Return.",
+    "stepsVi": "Đặt bàn chân gần tường. Đưa gối về tường theo hướng mũi chân. Trở lại.",
+    "cue": "Keep heel down. Skip if knee hurts.",
+    "cueVi": "Giữ gót chạm đất. Bỏ nếu đau gối.",
+    "youtubeId": "uippmmTdoWw",
+    "plan": [
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Nên tập / Suggested",
+        "sets": "10min"
+      }
+    ]
+  },
+  {
+    "name": "Back Extension Machine",
+    "vi": "Duỗi lưng máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Spinal erectors"
+    ],
+    "musclesVi": "Cơ dựng sống",
+    "description": "Adjust back pad and secure hips. Extend to neutral. Return slowly.",
+    "stepsVi": "Căn đệm lưng và cố định hông. Duỗi thân về trung tính. Trở lại chậm.",
+    "cue": "Avoid hyperextension.",
+    "cueVi": "Không ngửa quá mức.",
+    "youtubeId": "P489_62b8JU",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Barbell Glute Bridge",
+    "vi": "Nằm sàn nâng hông tạ đòn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Glute max",
+      "Hamstrings"
+    ],
+    "musclesVi": "Mông lớn, đùi sau",
+    "description": "Support upper back on bench or floor for bridges. Pad load over hips. Extend hips and lower slowly.",
+    "stepsVi": "Tựa lưng trên ghế hoặc sàn khi tập bridge. Đặt tải có đệm trên hông. Đẩy hông lên rồi hạ chậm.",
+    "cue": "Finish in line without arching lower back.",
+    "cueVi": "Đỉnh động tác giữ thân thẳng, không ngửa lưng.",
+    "youtubeId": "svKCmXU52MQ",
+    "plan": [
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Barbell Hip Thrust",
+    "vi": "Đẩy hông tạ đòn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Glute max",
+      "Hamstrings"
+    ],
+    "musclesVi": "Mông lớn, đùi sau",
+    "description": "Support upper back on bench or floor for bridges. Pad load over hips. Extend hips and lower slowly.",
+    "stepsVi": "Tựa lưng trên ghế hoặc sàn khi tập bridge. Đặt tải có đệm trên hông. Đẩy hông lên rồi hạ chậm.",
+    "cue": "Finish in line without arching lower back.",
+    "cueVi": "Đỉnh động tác giữ thân thẳng, không ngửa lưng.",
+    "youtubeId": "Zp26q4BY5HE",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Bayesian Cable Curl",
+    "vi": "Cuốn cáp từ sau người",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Biceps",
+      "Brachialis"
+    ],
+    "musclesVi": "Tay trước, cơ cánh tay",
+    "description": "Support upper arms on pad or keep them slightly behind torso. Curl palms up. Lower slowly.",
+    "stepsVi": "Tựa tay lên đệm hoặc giữ cánh tay hơi sau thân. Ngửa tay, cuốn lên. Hạ chậm.",
+    "cue": "Avoid bouncing at bottom. Set Bayesian pulley low behind you.",
+    "cueVi": "Tránh bật khuỷu ở đáy. Cáp Bayesian đặt thấp phía sau.",
+    "youtubeId": "6TvtR2N9_eg",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Bent Knee Cable Calf Raise",
+    "vi": "Nhón gót gối gập với cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Calves",
+      "Soleus"
+    ],
+    "musclesVi": "Bắp chân, cơ dép",
+    "description": "Plant forefoot. Raise heels and pause. Lower slowly.",
+    "stepsVi": "Đặt phần trước bàn chân vững. Nâng gót lên, dừng ngắn. Hạ chậm.",
+    "cue": "Keep knee angle steady. Rest seated load on thighs away from kneecaps.",
+    "cueVi": "Giữ góc gối ổn định. Ngồi đặt tạ trên đùi, tránh đè xương bánh chè.",
+    "youtubeId": "NcMjGCO_-J0",
+    "plan": [
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Bent Over Dumbbell Reverse Fly",
+    "vi": "Cúi người dang tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Rear delts",
+      "Rhomboids",
+      "Mid traps"
+    ],
+    "musclesVi": "Vai sau, trám, cầu vai giữa",
+    "description": "Start arms forward with soft elbows. Spread to torso level. Return slowly.",
+    "stepsVi": "Bắt đầu tay trước ngực, khuỷu mềm. Mở ngang tới gần đường thân. Khép chậm.",
+    "cue": "Hinge with dumbbells. Avoid reaching far behind torso.",
+    "cueVi": "Gập hông nếu dùng tạ đơn. Không cố kéo quá xa sau lưng.",
+    "youtubeId": "Gfr4pQ8dZfY",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 12–20"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 12–20"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Bird Dog",
+    "vi": "Duỗi tay chân đối bên",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Core",
+      "Spinal stabilizers",
+      "Glutes"
+    ],
+    "musclesVi": "Core, dựng sống, mông",
+    "description": "Start on all fours. Reach opposite arm and leg out. Pause and switch.",
+    "stepsVi": "Chống bốn điểm. Duỗi tay và chân đối bên. Giữ ngắn rồi đổi bên.",
+    "cue": "Keep hips square. Use very light hand resistance for cables.",
+    "cueVi": "Không xoay hông. Nếu dùng cáp, chọn lực rất nhẹ ở tay.",
+    "youtubeId": "ZdAHe9_HeEw",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10"
+      }
+    ]
+  },
+  {
+    "name": "Brisk Walking",
+    "vi": "Đi bộ nhanh",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Cardiorespiratory system",
+      "Legs"
+    ],
+    "musclesVi": "Tim phổi, chân",
+    "description": "Start easy. Build to a conversational pace. Cool down before stopping.",
+    "stepsVi": "Khởi động chậm. Tăng tới mức vẫn nói được cả câu. Giảm dần trước khi dừng.",
+    "cue": "Choose one mode. Reduce resistance for knee discomfort.",
+    "cueVi": "Chọn một hình thức. Giảm lực cản nếu gối khó chịu.",
+    "youtubeId": "tVpUCkMLgms",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Bắt buộc / Key",
+        "sets": "25–35min"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Bắt buộc / Key",
+        "sets": "25–35min"
+      }
+    ]
+  },
+  {
+    "name": "Cable Bird Dog",
+    "vi": "Duỗi chéo với cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Core",
+      "Spinal stabilizers",
+      "Glutes"
+    ],
+    "musclesVi": "Core, dựng sống, mông",
+    "description": "Start on all fours. Reach opposite arm and leg out. Pause and switch.",
+    "stepsVi": "Chống bốn điểm. Duỗi tay và chân đối bên. Giữ ngắn rồi đổi bên.",
+    "cue": "Keep hips square. Use very light hand resistance for cables.",
+    "cueVi": "Không xoay hông. Nếu dùng cáp, chọn lực rất nhẹ ở tay.",
+    "youtubeId": "QOjMt4AIz1M",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Cable Calf Raise",
+    "vi": "Nhón gót đứng cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Calves",
+      "Soleus"
+    ],
+    "musclesVi": "Bắp chân, cơ dép",
+    "description": "Plant forefoot. Raise heels and pause. Lower slowly.",
+    "stepsVi": "Đặt phần trước bàn chân vững. Nâng gót lên, dừng ngắn. Hạ chậm.",
+    "cue": "Keep knee angle steady. Rest seated load on thighs away from kneecaps.",
+    "cueVi": "Giữ góc gối ổn định. Ngồi đặt tạ trên đùi, tránh đè xương bánh chè.",
+    "youtubeId": "Z6l_MUXvonY",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Cable Crunch",
+    "vi": "Quỳ gập bụng cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Rectus abdominis"
+    ],
+    "musclesVi": "Cơ bụng thẳng",
+    "description": "Fix hips. Exhale and curl ribs toward pelvis. Inhale on return.",
+    "stepsVi": "Cố định hông. Thở ra cuộn sườn về chậu. Hít vào trở lại chậm.",
+    "cue": "Avoid pulling neck or hinging at hips. Hold weight at chest when supine.",
+    "cueVi": "Không kéo cổ hoặc chỉ gập hông. Ôm tạ sát ngực khi nằm.",
+    "youtubeId": "dkGwcfo9zto",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–15"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Cable Dead Bug",
+    "vi": "Nằm duỗi chân giữ cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Anti-extension core"
+    ],
+    "musclesVi": "Core chống ưỡn",
+    "description": "Lie supine, knees at 90°. Extend opposite limbs or hold cable still while extending leg. Alternate.",
+    "stepsVi": "Nằm ngửa, gối gập 90°. Duỗi chân và tay đối bên, hoặc giữ cáp cố định khi duỗi chân. Đổi bên.",
+    "cue": "Shorten reach if back arches.",
+    "cueVi": "Rút ngắn tầm với nếu lưng ưỡn.",
+    "youtubeId": "TvTNiwYLTxM",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10"
+      }
+    ]
+  },
+  {
+    "name": "Cable Dorsiflexion",
+    "vi": "Gập cổ chân với cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Tibialis anterior"
+    ],
+    "musclesVi": "Chày trước",
+    "description": "Anchor heels. Pull toes toward shins. Lower slowly.",
+    "stepsVi": "Giữ gót cố định. Nâng mũi chân về cẳng chân. Hạ chậm.",
+    "cue": "Secure low cable to forefoot with strap. Keep heels down.",
+    "cueVi": "Cáp thấp gắn vào bàn chân bằng đai chắc. Không nhấc gót.",
+    "youtubeId": "",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 15–20"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Cable External Rotation",
+    "vi": "Xoay ngoài vai cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Infraspinatus",
+      "Teres minor"
+    ],
+    "musclesVi": "Cơ dưới gai, tròn bé",
+    "description": "Keep elbow bent 90° by ribs. Rotate forearm outward. Return slowly.",
+    "stepsVi": "Giữ khuỷu gập 90° sát sườn. Xoay cẳng tay ra ngoài. Trở lại chậm.",
+    "cue": "Go light. Use top arm when side lying. Avoid trunk rotation.",
+    "cueVi": "Tải nhẹ. Khi nằm nghiêng dùng tay trên, không xoay cả thân.",
+    "youtubeId": "LpNgc6Vx4iY",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 15–20"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Cable Hip Abduction",
+    "vi": "Dạng đùi cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Glute medius and minimus"
+    ],
+    "musclesVi": "Mông nhỡ và bé",
+    "description": "Level pelvis. Move thigh outward. Return slowly.",
+    "stepsVi": "Giữ chậu thẳng. Dang đùi ra ngoài. Thu về chậm.",
+    "cue": "Lift top leg when side lying. Avoid leaning.",
+    "cueVi": "Nằm nghiêng nâng chân trên. Không nghiêng thân lấy đà.",
+    "youtubeId": "EHq78mQYLbI",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Cable Hip Adduction",
+    "vi": "Khép đùi cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Hip adductors"
+    ],
+    "musclesVi": "Cơ khép đùi",
+    "description": "Start with legs apart. Draw thigh inward. Release slowly.",
+    "stepsVi": "Bắt đầu chân mở. Kéo đùi vào giữa. Mở lại chậm.",
+    "cue": "Side lying, lift bottom leg with top foot planted in front. Keep pelvis still.",
+    "cueVi": "Nằm nghiêng nâng chân dưới, chân trên gác phía trước. Không xoay chậu.",
+    "youtubeId": "ub5aKCfAtSU",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Cable Lateral Raise",
+    "vi": "Dang vai cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Lateral delts",
+      "Supraspinatus"
+    ],
+    "musclesVi": "Vai giữa, cơ trên gai",
+    "description": "Start with soft elbows. Raise arms slightly forward of your sides to shoulder level. Lower slowly.",
+    "stepsVi": "Thả tay hai bên, khuỷu hơi cong. Dang tay chếch trước tới gần ngang vai. Hạ chậm.",
+    "cue": "Avoid swinging or pinning the shoulder blades down. Use a low pulley for cables.",
+    "cueVi": "Không lấy đà hoặc cố ghì bả vai xuống. Dùng ròng rọc thấp nếu tập cáp.",
+    "youtubeId": "JlT2xB92lY8",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "4 × 12–20"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Cable Leg Extension",
+    "vi": "Duỗi gối cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Quadriceps"
+    ],
+    "musclesVi": "Đùi trước",
+    "description": "Sit supported with pad or cuff above ankle. Extend knee. Lower slowly.",
+    "stepsVi": "Ngồi tựa chắc, đặt đệm hoặc đai trên mắt cá. Duỗi gối. Hạ chậm.",
+    "cue": "Align pivot with knee. Avoid kicking or painful ranges.",
+    "cueVi": "Căn trục máy ngang gối. Không đá giật hoặc cố qua đau.",
+    "youtubeId": "Go1GuuRbJ54",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 12–20"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Cable Pull Through",
+    "vi": "Kéo cáp qua chân",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Glutes",
+      "Hamstrings",
+      "Spinal erectors"
+    ],
+    "musclesVi": "Mông, đùi sau, dựng sống",
+    "description": "Soften knees. Send hips back with neutral spine. Extend hips to stand.",
+    "stepsVi": "Gối hơi chùng. Đẩy hông ra sau, giữ lưng trung tính. Siết mông đứng thẳng.",
+    "cue": "Keep weights close. For pull-through face away with rope between legs.",
+    "cueVi": "Tạ sát chân. Với pull-through quay lưng về cáp, luồn dây qua chân.",
+    "youtubeId": "A30YKvpWGu4",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Cable Rear Delt Fly",
+    "vi": "Dang vai sau cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Rear delts",
+      "Rhomboids",
+      "Mid traps"
+    ],
+    "musclesVi": "Vai sau, trám, cầu vai giữa",
+    "description": "Start arms forward with soft elbows. Spread to torso level. Return slowly.",
+    "stepsVi": "Bắt đầu tay trước ngực, khuỷu mềm. Mở ngang tới gần đường thân. Khép chậm.",
+    "cue": "Hinge with dumbbells. Avoid reaching far behind torso.",
+    "cueVi": "Gập hông nếu dùng tạ đơn. Không cố kéo quá xa sau lưng.",
+    "youtubeId": "kDhyOrL_1io",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 12–20"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 12–20"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Cable Reverse Crunch",
+    "vi": "Cuộn chậu với cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Rectus abdominis",
+      "Hip flexors"
+    ],
+    "musclesVi": "Bụng thẳng, gấp hông",
+    "description": "Support forearms on station or lie supine. Bend knees and curl pelvis toward ribs. Lower slowly.",
+    "stepsVi": "Tựa cẳng tay trên ghế hoặc nằm ngửa. Gập gối, cuộn chậu về sườn. Hạ chậm.",
+    "cue": "Avoid swinging. Secure ankle cuffs for cables.",
+    "cueVi": "Tránh đung đưa. Cáp dùng đai cổ chân chắc chắn.",
+    "youtubeId": "b8oUb_6POhQ",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Cable Romanian Deadlift",
+    "vi": "Gập hông với cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Glutes",
+      "Hamstrings",
+      "Spinal erectors"
+    ],
+    "musclesVi": "Mông, đùi sau, dựng sống",
+    "description": "Soften knees. Send hips back with neutral spine. Extend hips to stand.",
+    "stepsVi": "Gối hơi chùng. Đẩy hông ra sau, giữ lưng trung tính. Siết mông đứng thẳng.",
+    "cue": "Keep weights close. For pull-through face away with rope between legs.",
+    "cueVi": "Tạ sát chân. Với pull-through quay lưng về cáp, luồn dây qua chân.",
+    "youtubeId": "kMdsruYbF9k",
+    "plan": [
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      }
+    ]
+  },
+  {
+    "name": "Cable Serratus Punch",
+    "vi": "Đấm cáp vươn bả vai",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Serratus anterior",
+      "Shoulders"
+    ],
+    "musclesVi": "Cơ răng trước, vai",
+    "description": "Support yourself or hold cable forward. With elbows nearly straight, reach shoulder blades forward. Return.",
+    "stepsVi": "Chống tay hoặc giữ cáp trước ngực. Giữ khuỷu gần thẳng, vươn bả vai ra trước. Trở lại.",
+    "cue": "Keep neck relaxed and torso square. Add the reach at the top of a push-up.",
+    "cueVi": "Không rụt cổ hoặc xoay thân. Với chống đẩy, vươn thêm ở đỉnh.",
+    "youtubeId": "LfgQfO2KNos",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      },
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Cable Shoulder Press",
+    "vi": "Đẩy vai cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Anterior and lateral delts",
+      "Triceps"
+    ],
+    "musclesVi": "Vai trước và giữa, tay sau",
+    "description": "Start at shoulder height with elbows slightly forward. Press overhead. Lower slowly.",
+    "stepsVi": "Đưa tay ngang vai, khuỷu hơi hướng trước. Đẩy qua đầu. Hạ chậm về vị trí đầu.",
+    "cue": "Keep ribs stacked over pelvis. Avoid arching or pressing into pain.",
+    "cueVi": "Giữ sườn trên chậu, không ưỡn lưng. Bỏ nếu cấn.",
+    "youtubeId": "Zy1dc-20Uik",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 8–12"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 10–12"
+      }
+    ]
+  },
+  {
+    "name": "Cable Shrug",
+    "vi": "Nhún vai cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Upper traps"
+    ],
+    "musclesVi": "Cầu vai trên",
+    "description": "Stand tall, arms straight. Elevate shoulders. Pause and lower.",
+    "stepsVi": "Đứng cao, tay thẳng. Nâng vai lên. Dừng ngắn rồi hạ.",
+    "cue": "Do not roll shoulders or thrust head forward.",
+    "cueVi": "Không xoay vòng vai hoặc rướn cổ.",
+    "youtubeId": "P0fRNKw61iQ",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Cable Squat",
+    "vi": "Ngồi xổm với cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Quads",
+      "Glutes"
+    ],
+    "musclesVi": "Đùi trước, mông",
+    "description": "Plant feet. Bend hips and knees to a comfortable depth. Drive through whole feet to rise.",
+    "stepsVi": "Đặt chân vững. Gập hông và gối tới độ sâu dễ chịu. Đạp cả bàn chân đứng lên.",
+    "cue": "Set machine stops. Tap box softly if used. Skip with knee pain.",
+    "cueVi": "Máy trượt cần chốt an toàn. Nếu có hộp, chạm nhẹ. Bỏ khi gối đau.",
+    "youtubeId": "JDcJtVcUwwo",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Nên tập / Suggested",
+        "sets": "3 × 10–15"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Cable Static Hold Grip",
+    "vi": "Giữ tay cầm cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Forearms",
+      "Grip"
+    ],
+    "musclesVi": "Cẳng tay, lực nắm",
+    "description": "Grip firmly with straight wrists. Hold for time or take short steps for carries. Set down safely.",
+    "stepsVi": "Nắm chắc dụng cụ, cổ tay thẳng. Giữ theo thời gian hoặc đi bước ngắn khi xách tạ. Đặt xuống an toàn.",
+    "cue": "Breathe normally. Stop before losing grip.",
+    "cueVi": "Không nín thở. Dừng trước khi tuột tay.",
+    "youtubeId": "",
+    "plan": [
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 30s"
+      }
+    ]
+  },
+  {
+    "name": "Cable Suitcase Hold",
+    "vi": "Giữ cáp một bên",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Lateral core",
+      "Grip"
+    ],
+    "musclesVi": "Core chống nghiêng, lực nắm",
+    "description": "Stand tall holding load on one side. Keep shoulders level. Lower and switch.",
+    "stepsVi": "Đứng thẳng, giữ tải một bên. Giữ hai vai ngang. Hạ tải rồi đổi bên.",
+    "cue": "Do not rest load on thigh. Use low pulley.",
+    "cueVi": "Không tựa tải lên đùi. Cáp đặt thấp.",
+    "youtubeId": "aSkA37z-R3I",
+    "plan": [
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 20–40s"
+      }
+    ]
+  },
+  {
+    "name": "Cable Wrist Curl",
+    "vi": "Gập cổ tay cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Wrist flexors"
+    ],
+    "musclesVi": "Cơ gấp cổ tay",
+    "description": "Support forearms palms up. Curl wrists upward. Lower slowly.",
+    "stepsVi": "Tựa cẳng tay, lòng bàn tay ngửa. Gập cổ tay lên. Hạ chậm.",
+    "cue": "Use light load and move only wrists.",
+    "cueVi": "Tạ nhẹ, chỉ di chuyển cổ tay.",
+    "youtubeId": "3qgE3rPV5VE",
+    "plan": [
+      {
+        "day": "T6 · Upper",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Cable Wrist Extension",
+    "vi": "Duỗi cổ tay cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Wrist extensors"
+    ],
+    "musclesVi": "Cơ duỗi cổ tay",
+    "description": "Support forearms palms down. Lift knuckles. Lower slowly.",
+    "stepsVi": "Tựa cẳng tay, lòng bàn tay sấp. Nâng mu bàn tay. Hạ chậm.",
+    "cue": "Do not force painful end ranges.",
+    "cueVi": "Tránh ép hết biên độ nếu đau.",
+    "youtubeId": "z9Rb2ZC95q8",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Cable Y Raise",
+    "vi": "Nâng cáp chữ Y",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Lower traps",
+      "Deltoids"
+    ],
+    "musclesVi": "Cầu vai dưới, vai",
+    "description": "Start with thumbs up. Lift arms into a Y. Lower slowly.",
+    "stepsVi": "Tay chếch trước, ngón cái lên. Nâng tay thành chữ Y. Hạ chậm.",
+    "cue": "Use a prone incline bench or low cables. Avoid craning neck.",
+    "cueVi": "Nằm sấp ghế nghiêng hoặc dùng cáp thấp. Không rướn cổ.",
+    "youtubeId": "NBkMIWWkIKQ",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Captains Chair Knee Raise",
+    "vi": "Nâng gối trên ghế tựa",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Rectus abdominis",
+      "Hip flexors"
+    ],
+    "musclesVi": "Bụng thẳng, gấp hông",
+    "description": "Support forearms on station or lie supine. Bend knees and curl pelvis toward ribs. Lower slowly.",
+    "stepsVi": "Tựa cẳng tay trên ghế hoặc nằm ngửa. Gập gối, cuộn chậu về sườn. Hạ chậm.",
+    "cue": "Avoid swinging. Secure ankle cuffs for cables.",
+    "cueVi": "Tránh đung đưa. Cáp dùng đai cổ chân chắc chắn.",
+    "youtubeId": "rKvO1o_Pq-Q",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Dead Bug",
+    "vi": "Nằm duỗi chéo tay chân",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Anti-extension core"
+    ],
+    "musclesVi": "Core chống ưỡn",
+    "description": "Lie supine, knees at 90°. Extend opposite limbs or hold cable still while extending leg. Alternate.",
+    "stepsVi": "Nằm ngửa, gối gập 90°. Duỗi chân và tay đối bên, hoặc giữ cáp cố định khi duỗi chân. Đổi bên.",
+    "cue": "Shorten reach if back arches.",
+    "cueVi": "Rút ngắn tầm với nếu lưng ưỡn.",
+    "youtubeId": "bxn9FBrt4-A",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10"
+      }
+    ]
+  },
+  {
+    "name": "Decline Chest Press",
+    "vi": "Đẩy ngực dốc xuống máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Sternal pecs",
+      "Triceps"
+    ],
+    "musclesVi": "Ngực phần ức, tay sau",
+    "description": "Secure yourself on a decline. Start at lower chest. Press away and lower slowly.",
+    "stepsVi": "Cố định thân trên ghế dốc xuống. Bắt đầu ngang ngực dưới. Đẩy ra và hạ chậm.",
+    "cue": "Use secure supports. Avoid awkward heavy setups.",
+    "cueVi": "Cần điểm tựa chắc. Không tự nâng tạ nặng vào tư thế khó.",
+    "youtubeId": "9kK0gJrh0wA",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Decline Dumbbell Press",
+    "vi": "Đẩy ngực dốc xuống tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Sternal pecs",
+      "Triceps"
+    ],
+    "musclesVi": "Ngực phần ức, tay sau",
+    "description": "Secure yourself on a decline. Start at lower chest. Press away and lower slowly.",
+    "stepsVi": "Cố định thân trên ghế dốc xuống. Bắt đầu ngang ngực dưới. Đẩy ra và hạ chậm.",
+    "cue": "Use secure supports. Avoid awkward heavy setups.",
+    "cueVi": "Cần điểm tựa chắc. Không tự nâng tạ nặng vào tư thế khó.",
+    "youtubeId": "4R_GwRhG0rY",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Dumbbell Calf Raise",
+    "vi": "Nhón gót đứng tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Calves",
+      "Soleus"
+    ],
+    "musclesVi": "Bắp chân, cơ dép",
+    "description": "Plant forefoot. Raise heels and pause. Lower slowly.",
+    "stepsVi": "Đặt phần trước bàn chân vững. Nâng gót lên, dừng ngắn. Hạ chậm.",
+    "cue": "Keep knee angle steady. Rest seated load on thighs away from kneecaps.",
+    "cueVi": "Giữ góc gối ổn định. Ngồi đặt tạ trên đùi, tránh đè xương bánh chè.",
+    "youtubeId": "wxwY7GXxL4k",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Dumbbell Hip Row",
+    "vi": "Kéo tạ đơn về hông",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Lats",
+      "Mid back",
+      "Biceps"
+    ],
+    "musclesVi": "Xô, lưng giữa, tay trước",
+    "description": "Brace on bench and hinge. Row toward hip or lower ribs. Lower slowly.",
+    "stepsVi": "Chống tay lên ghế, gập hông. Kéo khuỷu về hông hoặc sườn. Hạ tạ chậm.",
+    "cue": "Keep hips and shoulders square. Aim toward hip for lat emphasis.",
+    "cueVi": "Giữ vai và hông không xoay. Kéo về hông để ưu tiên xô.",
+    "youtubeId": "xUgh5CIlbk8",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Dumbbell Kickback",
+    "vi": "Duỗi tay sau cúi người",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Triceps"
+    ],
+    "musclesVi": "Tay sau",
+    "description": "Hinge and keep upper arm by ribs. Straighten elbow behind you. Lower forearm.",
+    "stepsVi": "Gập hông, giữ cánh tay sát thân. Duỗi khuỷu ra sau. Hạ cẳng tay.",
+    "cue": "Avoid shoulder swing.",
+    "cueVi": "Không vung vai.",
+    "youtubeId": "HyqTb_jE_oI",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Nên tập / Suggested",
+        "sets": "1 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Dumbbell Lateral Raise",
+    "vi": "Dang vai tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Lateral delts",
+      "Supraspinatus"
+    ],
+    "musclesVi": "Vai giữa, cơ trên gai",
+    "description": "Start with soft elbows. Raise arms slightly forward of your sides to shoulder level. Lower slowly.",
+    "stepsVi": "Thả tay hai bên, khuỷu hơi cong. Dang tay chếch trước tới gần ngang vai. Hạ chậm.",
+    "cue": "Avoid swinging or pinning the shoulder blades down. Use a low pulley for cables.",
+    "cueVi": "Không lấy đà hoặc cố ghì bả vai xuống. Dùng ròng rọc thấp nếu tập cáp.",
+    "youtubeId": "WJm9zA2NY8E",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "4 × 12–20"
+      },
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Bắt buộc / Key",
+        "sets": "4 × 12–20"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Dumbbell Overhead Triceps Extension",
+    "vi": "Duỗi tay qua đầu tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Triceps",
+      "Long head emphasis"
+    ],
+    "musclesVi": "Tay sau, ưu tiên đầu dài",
+    "description": "Set elbows beside head. Extend elbows. Slowly bend to lower behind head.",
+    "stepsVi": "Đưa khuỷu lên cạnh đầu. Duỗi tay lên. Gập khuỷu từ từ để hạ tải sau đầu.",
+    "cue": "Avoid arching. Use pushdowns if the overhead position irritates shoulders.",
+    "cueVi": "Không ưỡn lưng. Nếu vai khó chịu chọn đẩy dây xuống.",
+    "youtubeId": "T1EO7u2n7WU",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Dumbbell Pullover",
+    "vi": "Kéo vòng tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Lats",
+      "Teres major",
+      "Pecs"
+    ],
+    "musclesVi": "Xô, tròn lớn, ngực",
+    "description": "Start arms high with soft elbows. Sweep arms toward torso. Return slowly.",
+    "stepsVi": "Bắt đầu với tay cao, khuỷu hơi cong. Kéo theo cung về thân. Trở lại chậm.",
+    "cue": "Finish over chest with dumbbell or at thighs with cable. Avoid back arch.",
+    "cueVi": "Tạ đơn dừng trên ngực, cáp dừng gần đùi. Không ưỡn lưng.",
+    "youtubeId": "AvmgqlkuZ3A",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Dumbbell Romanian Deadlift",
+    "vi": "Gập hông tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Glutes",
+      "Hamstrings",
+      "Spinal erectors"
+    ],
+    "musclesVi": "Mông, đùi sau, dựng sống",
+    "description": "Soften knees. Send hips back with neutral spine. Extend hips to stand.",
+    "stepsVi": "Gối hơi chùng. Đẩy hông ra sau, giữ lưng trung tính. Siết mông đứng thẳng.",
+    "cue": "Keep weights close. For pull-through face away with rope between legs.",
+    "cueVi": "Tạ sát chân. Với pull-through quay lưng về cáp, luồn dây qua chân.",
+    "youtubeId": "aa57T45iFSE",
+    "plan": [
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      }
+    ]
+  },
+  {
+    "name": "Dumbbell Shoulder Press",
+    "vi": "Đẩy vai tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Anterior and lateral delts",
+      "Triceps"
+    ],
+    "musclesVi": "Vai trước và giữa, tay sau",
+    "description": "Start at shoulder height with elbows slightly forward. Press overhead. Lower slowly.",
+    "stepsVi": "Đưa tay ngang vai, khuỷu hơi hướng trước. Đẩy qua đầu. Hạ chậm về vị trí đầu.",
+    "cue": "Keep ribs stacked over pelvis. Avoid arching or pressing into pain.",
+    "cueVi": "Giữ sườn trên chậu, không ưỡn lưng. Bỏ nếu cấn.",
+    "youtubeId": "0JfYxMRsUCQ",
+    "plan": [
+      {
+        "day": "T6 · Upper",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 10–12"
+      }
+    ]
+  },
+  {
+    "name": "Dumbbell Shrug",
+    "vi": "Nhún vai tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Upper traps"
+    ],
+    "musclesVi": "Cầu vai trên",
+    "description": "Stand tall, arms straight. Elevate shoulders. Pause and lower.",
+    "stepsVi": "Đứng cao, tay thẳng. Nâng vai lên. Dừng ngắn rồi hạ.",
+    "cue": "Do not roll shoulders or thrust head forward.",
+    "cueVi": "Không xoay vòng vai hoặc rướn cổ.",
+    "youtubeId": "8lP_eJvClSA",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Dumbbell Wrist Curl",
+    "vi": "Gập cổ tay tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Wrist flexors"
+    ],
+    "musclesVi": "Cơ gấp cổ tay",
+    "description": "Support forearms palms up. Curl wrists upward. Lower slowly.",
+    "stepsVi": "Tựa cẳng tay, lòng bàn tay ngửa. Gập cổ tay lên. Hạ chậm.",
+    "cue": "Use light load and move only wrists.",
+    "cueVi": "Tạ nhẹ, chỉ di chuyển cổ tay.",
+    "youtubeId": "VGkF2NTtao0",
+    "plan": [
+      {
+        "day": "T6 · Upper",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Farmers Carry",
+    "vi": "Đi bộ xách tạ",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Forearms",
+      "Grip"
+    ],
+    "musclesVi": "Cẳng tay, lực nắm",
+    "description": "Grip firmly with straight wrists. Hold for time or take short steps for carries. Set down safely.",
+    "stepsVi": "Nắm chắc dụng cụ, cổ tay thẳng. Giữ theo thời gian hoặc đi bước ngắn khi xách tạ. Đặt xuống an toàn.",
+    "cue": "Breathe normally. Stop before losing grip.",
+    "cueVi": "Không nín thở. Dừng trước khi tuột tay.",
+    "youtubeId": "vW81EITekU0",
+    "plan": [
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 30s"
+      }
+    ]
+  },
+  {
+    "name": "Flat Dumbbell Fly",
+    "vi": "Ép ngực ngang tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Pecs",
+      "Front delts"
+    ],
+    "musclesVi": "Ngực giữa, vai trước",
+    "description": "Open at chest level, elbows soft. Bring arms together in an arc. Return slowly.",
+    "stepsVi": "Mở tay ngang ngực, khuỷu mềm. Khép tay theo cung. Mở lại chậm.",
+    "cue": "Avoid deep stretch behind torso. Lie flat for dumbbells.",
+    "cueVi": "Không cố kéo sâu ra sau. Với tạ đơn nằm ghế ngang.",
+    "youtubeId": "LoFb_PBPl9c",
+    "plan": [
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Flat Dumbbell Press",
+    "vi": "Đẩy ngực ngang tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Pecs",
+      "Triceps",
+      "Front delts"
+    ],
+    "musclesVi": "Ngực, tay sau, vai trước",
+    "description": "Set hands at mid chest and plant feet. Press away from the chest. Return slowly.",
+    "stepsVi": "Đặt tay ngang giữa ngực, chân vững. Đẩy ra xa ngực. Thu tay về có kiểm soát.",
+    "cue": "Keep wrists aligned. Stagger feet for standing cables.",
+    "cueVi": "Tránh bẻ cổ tay. Đứng so le nếu dùng cáp.",
+    "youtubeId": "6u3T_dYWWPU",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      }
+    ]
+  },
+  {
+    "name": "Goblet Box Squat",
+    "vi": "Ôm tạ ngồi chạm hộp",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Quads",
+      "Glutes"
+    ],
+    "musclesVi": "Đùi trước, mông",
+    "description": "Plant feet. Bend hips and knees to a comfortable depth. Drive through whole feet to rise.",
+    "stepsVi": "Đặt chân vững. Gập hông và gối tới độ sâu dễ chịu. Đạp cả bàn chân đứng lên.",
+    "cue": "Set machine stops. Tap box softly if used. Skip with knee pain.",
+    "cueVi": "Máy trượt cần chốt an toàn. Nếu có hộp, chạm nhẹ. Bỏ khi gối đau.",
+    "youtubeId": "BdVT47cJCuw",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Nên tập / Suggested",
+        "sets": "3 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Goblet Squat",
+    "vi": "Ôm tạ ngồi xổm",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Quads",
+      "Glutes"
+    ],
+    "musclesVi": "Đùi trước, mông",
+    "description": "Plant feet. Bend hips and knees to a comfortable depth. Drive through whole feet to rise.",
+    "stepsVi": "Đặt chân vững. Gập hông và gối tới độ sâu dễ chịu. Đạp cả bàn chân đứng lên.",
+    "cue": "Set machine stops. Tap box softly if used. Skip with knee pain.",
+    "cueVi": "Máy trượt cần chốt an toàn. Nếu có hộp, chạm nhẹ. Bỏ khi gối đau.",
+    "youtubeId": "9KzZD_n2r64",
+    "plan": [
+      {
+        "day": "T7 · Lower",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Hack Squat",
+    "vi": "Ngồi xổm máy trượt",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Quads",
+      "Glutes"
+    ],
+    "musclesVi": "Đùi trước, mông",
+    "description": "Plant feet. Bend hips and knees to a comfortable depth. Drive through whole feet to rise.",
+    "stepsVi": "Đặt chân vững. Gập hông và gối tới độ sâu dễ chịu. Đạp cả bàn chân đứng lên.",
+    "cue": "Set machine stops. Tap box softly if used. Skip with knee pain.",
+    "cueVi": "Máy trượt cần chốt an toàn. Nếu có hộp, chạm nhẹ. Bỏ khi gối đau.",
+    "youtubeId": "0tn5K9NlCfo",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Nên tập / Suggested",
+        "sets": "3 × 10–15"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Hammer Curl",
+    "vi": "Cuốn búa tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Brachialis",
+      "Brachioradialis",
+      "Biceps"
+    ],
+    "musclesVi": "Cơ cánh tay, cánh tay quay, tay trước",
+    "description": "Keep elbows by sides. Curl up and lower slowly. Use neutral grip for hammer curls and palms down for reverse curls.",
+    "stepsVi": "Kẹp khuỷu nhẹ sát thân. Cuốn lên rồi hạ chậm. Cầm trung tính cho kiểu búa, sấp cho cuốn ngược.",
+    "cue": "Keep wrists aligned and torso still.",
+    "cueVi": "Giữ cổ tay thẳng, không đung đưa.",
+    "youtubeId": "BRVDS6HVR9Q",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "1 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Hammer Curl Machine",
+    "vi": "Cuốn búa máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Brachialis",
+      "Brachioradialis",
+      "Biceps"
+    ],
+    "musclesVi": "Cơ cánh tay, cánh tay quay, tay trước",
+    "description": "Keep elbows by sides. Curl up and lower slowly. Use neutral grip for hammer curls and palms down for reverse curls.",
+    "stepsVi": "Kẹp khuỷu nhẹ sát thân. Cuốn lên rồi hạ chậm. Cầm trung tính cho kiểu búa, sấp cho cuốn ngược.",
+    "cue": "Keep wrists aligned and torso still.",
+    "cueVi": "Giữ cổ tay thẳng, không đung đưa.",
+    "youtubeId": "addkNKO1wnk",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "1 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Hand Gripper Hold",
+    "vi": "Giữ kìm bóp tay",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Forearms",
+      "Grip"
+    ],
+    "musclesVi": "Cẳng tay, lực nắm",
+    "description": "Grip firmly with straight wrists. Hold for time or take short steps for carries. Set down safely.",
+    "stepsVi": "Nắm chắc dụng cụ, cổ tay thẳng. Giữ theo thời gian hoặc đi bước ngắn khi xách tạ. Đặt xuống an toàn.",
+    "cue": "Breathe normally. Stop before losing grip.",
+    "cueVi": "Không nín thở. Dừng trước khi tuột tay.",
+    "youtubeId": "lQVAfj4ZdwQ",
+    "plan": [
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 30s"
+      }
+    ]
+  },
+  {
+    "name": "High Row Machine",
+    "vi": "Kéo cao máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Upper back",
+      "Rhomboids",
+      "Rear delts"
+    ],
+    "musclesVi": "Lưng trên, trám, vai sau",
+    "description": "Brace with elbows moderately out. Row toward upper ribs. Return slowly.",
+    "stepsVi": "Giữ thân ổn định, mở khuỷu vừa phải. Kéo về sườn trên. Trả chậm.",
+    "cue": "Hinge first for dumbbells. Avoid shrugging.",
+    "cueVi": "Với tạ đơn gập hông trước. Không nhún vai.",
+    "youtubeId": "beKbbq6NhWY",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "High to Low Cable Fly",
+    "vi": "Ép cáp từ cao xuống thấp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Sternal pecs",
+      "Anterior delts"
+    ],
+    "musclesVi": "Ngực phần ức, vai trước",
+    "description": "Set pulleys high and step forward. Sweep down toward upper abdomen. Open slowly.",
+    "stepsVi": "Đặt cáp cao, bước lên. Khép tay theo cung xuống trước bụng trên. Mở lại.",
+    "cue": "Keep torso still and elbows soft.",
+    "cueVi": "Thân ổn định, khuỷu hơi cong.",
+    "youtubeId": "hhruLxo9yZU",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Hip Abduction Machine",
+    "vi": "Dạng đùi máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Glute medius and minimus"
+    ],
+    "musclesVi": "Mông nhỡ và bé",
+    "description": "Level pelvis. Move thigh outward. Return slowly.",
+    "stepsVi": "Giữ chậu thẳng. Dang đùi ra ngoài. Thu về chậm.",
+    "cue": "Lift top leg when side lying. Avoid leaning.",
+    "cueVi": "Nằm nghiêng nâng chân trên. Không nghiêng thân lấy đà.",
+    "youtubeId": "zlqBk6xFO_8",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Hip Adduction Machine",
+    "vi": "Khép đùi máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Hip adductors"
+    ],
+    "musclesVi": "Cơ khép đùi",
+    "description": "Start with legs apart. Draw thigh inward. Release slowly.",
+    "stepsVi": "Bắt đầu chân mở. Kéo đùi vào giữa. Mở lại chậm.",
+    "cue": "Side lying, lift bottom leg with top foot planted in front. Keep pelvis still.",
+    "cueVi": "Nằm nghiêng nâng chân dưới, chân trên gác phía trước. Không xoay chậu.",
+    "youtubeId": "CjAVezAggkI",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Hip Mobility 90 90 Switch",
+    "vi": "Đổi bên hông 90/90",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Hip rotators"
+    ],
+    "musclesVi": "Xoay hông",
+    "description": "Sit supported with bent knees. Drop knees to one side. Switch gently.",
+    "stepsVi": "Ngồi gập gối, chống tay. Hạ hai gối về một bên. Đổi bên nhẹ nhàng.",
+    "cue": "Avoid forcing knees to floor.",
+    "cueVi": "Không ép gối chạm sàn.",
+    "youtubeId": "Qy9NI6-MdI4",
+    "plan": [
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Nên tập / Suggested",
+        "sets": "10min"
+      }
+    ]
+  },
+  {
+    "name": "Hip Thrust Machine",
+    "vi": "Đẩy hông máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Glute max",
+      "Hamstrings"
+    ],
+    "musclesVi": "Mông lớn, đùi sau",
+    "description": "Support upper back on bench or floor for bridges. Pad load over hips. Extend hips and lower slowly.",
+    "stepsVi": "Tựa lưng trên ghế hoặc sàn khi tập bridge. Đặt tải có đệm trên hông. Đẩy hông lên rồi hạ chậm.",
+    "cue": "Finish in line without arching lower back.",
+    "cueVi": "Đỉnh động tác giữ thân thẳng, không ngửa lưng.",
+    "youtubeId": "UVucPKyQVLU",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Incline Cable Press",
+    "vi": "Đẩy ngực dốc cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Upper chest",
+      "Front delts",
+      "Triceps"
+    ],
+    "musclesVi": "Ngực trên, vai trước, tay sau",
+    "description": "Use a low incline, hands at upper chest. Press up and in. Lower within a comfortable range.",
+    "stepsVi": "Tựa lưng dốc nhẹ, tay ngang ngực trên. Đẩy lên và vào trong. Hạ đến khi vai còn thoải mái.",
+    "cue": "Stack wrists over elbows. Skip any machine that forces a deep reach or pinches.",
+    "cueVi": "Giữ cổ tay trên khuỷu. Bỏ máy nếu phải với tay sâu hoặc cấn vai.",
+    "youtubeId": "chvZZIWje0M",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      }
+    ]
+  },
+  {
+    "name": "Incline Chest Press",
+    "vi": "Đẩy ngực dốc máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Upper chest",
+      "Front delts",
+      "Triceps"
+    ],
+    "musclesVi": "Ngực trên, vai trước, tay sau",
+    "description": "Use a low incline, hands at upper chest. Press up and in. Lower within a comfortable range.",
+    "stepsVi": "Tựa lưng dốc nhẹ, tay ngang ngực trên. Đẩy lên và vào trong. Hạ đến khi vai còn thoải mái.",
+    "cue": "Stack wrists over elbows. Skip any machine that forces a deep reach or pinches.",
+    "cueVi": "Giữ cổ tay trên khuỷu. Bỏ máy nếu phải với tay sâu hoặc cấn vai.",
+    "youtubeId": "VesHgJR14E8",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      }
+    ]
+  },
+  {
+    "name": "Incline Dumbbell Curl",
+    "vi": "Cuốn tay tạ đơn ghế nghiêng",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Biceps",
+      "Brachialis"
+    ],
+    "musclesVi": "Tay trước, cơ cánh tay",
+    "description": "Support upper arms on pad or keep them slightly behind torso. Curl palms up. Lower slowly.",
+    "stepsVi": "Tựa tay lên đệm hoặc giữ cánh tay hơi sau thân. Ngửa tay, cuốn lên. Hạ chậm.",
+    "cue": "Avoid bouncing at bottom. Set Bayesian pulley low behind you.",
+    "cueVi": "Tránh bật khuỷu ở đáy. Cáp Bayesian đặt thấp phía sau.",
+    "youtubeId": "DCe8f6vMe9A",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Incline Dumbbell Fly",
+    "vi": "Ép ngực dốc tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Upper chest",
+      "Front delts"
+    ],
+    "musclesVi": "Ngực trên, vai trước",
+    "description": "Start open with soft elbows. Sweep hands together over upper chest. Reopen comfortably.",
+    "stepsVi": "Mở tay, khuỷu hơi cong. Khép vòng cung trước ngực trên. Mở chậm tới mức dễ chịu.",
+    "cue": "Keep elbow angle steady. Sweep upward from low pulleys.",
+    "cueVi": "Giữ góc khuỷu ổn định. Với cáp, kéo từ thấp lên.",
+    "youtubeId": "JSDpq14vCZ8",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Incline Dumbbell Press",
+    "vi": "Đẩy ngực dốc tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Upper chest",
+      "Front delts",
+      "Triceps"
+    ],
+    "musclesVi": "Ngực trên, vai trước, tay sau",
+    "description": "Use a low incline, hands at upper chest. Press up and in. Lower within a comfortable range.",
+    "stepsVi": "Tựa lưng dốc nhẹ, tay ngang ngực trên. Đẩy lên và vào trong. Hạ đến khi vai còn thoải mái.",
+    "cue": "Stack wrists over elbows. Skip any machine that forces a deep reach or pinches.",
+    "cueVi": "Giữ cổ tay trên khuỷu. Bỏ máy nếu phải với tay sâu hoặc cấn vai.",
+    "youtubeId": "DnV3R4vp3K0",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      }
+    ]
+  },
+  {
+    "name": "Incline Fly Machine",
+    "vi": "Ép ngực dốc máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Upper chest",
+      "Front delts"
+    ],
+    "musclesVi": "Ngực trên, vai trước",
+    "description": "Start open with soft elbows. Sweep hands together over upper chest. Reopen comfortably.",
+    "stepsVi": "Mở tay, khuỷu hơi cong. Khép vòng cung trước ngực trên. Mở chậm tới mức dễ chịu.",
+    "cue": "Keep elbow angle steady. Sweep upward from low pulleys.",
+    "cueVi": "Giữ góc khuỷu ổn định. Với cáp, kéo từ thấp lên.",
+    "youtubeId": "K_Wuq1WSk38",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Incline Y Raise",
+    "vi": "Nâng tạ chữ Y ghế nghiêng",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Lower traps",
+      "Deltoids"
+    ],
+    "musclesVi": "Cầu vai dưới, vai",
+    "description": "Start with thumbs up. Lift arms into a Y. Lower slowly.",
+    "stepsVi": "Tay chếch trước, ngón cái lên. Nâng tay thành chữ Y. Hạ chậm.",
+    "cue": "Use a prone incline bench or low cables. Avoid craning neck.",
+    "cueVi": "Nằm sấp ghế nghiêng hoặc dùng cáp thấp. Không rướn cổ.",
+    "youtubeId": "MDcVKwtDqxw",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Iso Lateral Cross Lat Pulldown",
+    "vi": "Kéo xô chéo máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Lats",
+      "Teres major",
+      "Biceps"
+    ],
+    "musclesVi": "Xô, tròn lớn, tay trước",
+    "description": "Anchor lower body and reach up. Draw elbows toward ribs. Return overhead slowly.",
+    "stepsVi": "Cố định thân dưới, tay ở cao. Kéo khuỷu xuống cạnh sườn. Duỗi tay lên chậm.",
+    "cue": "Keep wrists straight. Avoid rocking. Stay square on unilateral pulls.",
+    "cueVi": "Cổ tay thẳng, không ngả giật. Bài một tay giữ hông thẳng.",
+    "youtubeId": "-XjurRnH9iA",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Kneeling Lat Pulldown",
+    "vi": "Quỳ kéo xô cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Lats",
+      "Teres major",
+      "Biceps"
+    ],
+    "musclesVi": "Xô, tròn lớn, tay trước",
+    "description": "Anchor lower body and reach up. Draw elbows toward ribs. Return overhead slowly.",
+    "stepsVi": "Cố định thân dưới, tay ở cao. Kéo khuỷu xuống cạnh sườn. Duỗi tay lên chậm.",
+    "cue": "Keep wrists straight. Avoid rocking. Stay square on unilateral pulls.",
+    "cueVi": "Cổ tay thẳng, không ngả giật. Bài một tay giữ hông thẳng.",
+    "youtubeId": "VIJPZ8m0EDM",
+    "plan": [
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Lat Pulldown Machine",
+    "vi": "Kéo xô máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Lats",
+      "Teres major",
+      "Biceps"
+    ],
+    "musclesVi": "Xô, tròn lớn, tay trước",
+    "description": "Anchor lower body and reach up. Draw elbows toward ribs. Return overhead slowly.",
+    "stepsVi": "Cố định thân dưới, tay ở cao. Kéo khuỷu xuống cạnh sườn. Duỗi tay lên chậm.",
+    "cue": "Keep wrists straight. Avoid rocking. Stay square on unilateral pulls.",
+    "cueVi": "Cổ tay thẳng, không ngả giật. Bài một tay giữ hông thẳng.",
+    "youtubeId": "JGeRYIZdojU",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      }
+    ]
+  },
+  {
+    "name": "Leg Extension",
+    "vi": "Duỗi gối hai chân máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Quadriceps"
+    ],
+    "musclesVi": "Đùi trước",
+    "description": "Sit supported with pad or cuff above ankle. Extend knee. Lower slowly.",
+    "stepsVi": "Ngồi tựa chắc, đặt đệm hoặc đai trên mắt cá. Duỗi gối. Hạ chậm.",
+    "cue": "Align pivot with knee. Avoid kicking or painful ranges.",
+    "cueVi": "Căn trục máy ngang gối. Không đá giật hoặc cố qua đau.",
+    "youtubeId": "o90ocSBDJis",
+    "plan": [
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Lever Seated Row",
+    "vi": "Kéo lưng máy đòn bẩy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Mid back",
+      "Lats",
+      "Biceps"
+    ],
+    "musclesVi": "Lưng giữa, xô, tay trước",
+    "description": "Sit tall with arms extended. Row to lower ribs. Reach forward under control.",
+    "stepsVi": "Ngồi vững, duỗi tay. Kéo về sườn dưới. Trả tay ra trước có kiểm soát.",
+    "cue": "Avoid pads causing chest pressure. Do not rock backward.",
+    "cueVi": "Tránh đệm gây tức ngực. Không giật lưng.",
+    "youtubeId": "UCw0YgoBPhs",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      }
+    ]
+  },
+  {
+    "name": "Low to High Cable Fly",
+    "vi": "Ép cáp từ thấp lên cao",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Upper chest",
+      "Front delts"
+    ],
+    "musclesVi": "Ngực trên, vai trước",
+    "description": "Start open with soft elbows. Sweep hands together over upper chest. Reopen comfortably.",
+    "stepsVi": "Mở tay, khuỷu hơi cong. Khép vòng cung trước ngực trên. Mở chậm tới mức dễ chịu.",
+    "cue": "Keep elbow angle steady. Sweep upward from low pulleys.",
+    "cueVi": "Giữ góc khuỷu ổn định. Với cáp, kéo từ thấp lên.",
+    "youtubeId": "KFl3Re5UbPo",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Machine Chest Press",
+    "vi": "Đẩy ngực ngang máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Pecs",
+      "Triceps",
+      "Front delts"
+    ],
+    "musclesVi": "Ngực, tay sau, vai trước",
+    "description": "Set hands at mid chest and plant feet. Press away from the chest. Return slowly.",
+    "stepsVi": "Đặt tay ngang giữa ngực, chân vững. Đẩy ra xa ngực. Thu tay về có kiểm soát.",
+    "cue": "Keep wrists aligned. Stagger feet for standing cables.",
+    "cueVi": "Tránh bẻ cổ tay. Đứng so le nếu dùng cáp.",
+    "youtubeId": "RFjvDpDN3ic",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      }
+    ]
+  },
+  {
+    "name": "Machine Lateral Raise",
+    "vi": "Dang vai máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Lateral delts",
+      "Supraspinatus"
+    ],
+    "musclesVi": "Vai giữa, cơ trên gai",
+    "description": "Start with soft elbows. Raise arms slightly forward of your sides to shoulder level. Lower slowly.",
+    "stepsVi": "Thả tay hai bên, khuỷu hơi cong. Dang tay chếch trước tới gần ngang vai. Hạ chậm.",
+    "cue": "Avoid swinging or pinning the shoulder blades down. Use a low pulley for cables.",
+    "cueVi": "Không lấy đà hoặc cố ghì bả vai xuống. Dùng ròng rọc thấp nếu tập cáp.",
+    "youtubeId": "CvE-i_SdSMg",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "4 × 12–20"
+      },
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Bắt buộc / Key",
+        "sets": "4 × 12–20"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Machine Pullover",
+    "vi": "Kéo vòng máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Lats",
+      "Teres major",
+      "Pecs"
+    ],
+    "musclesVi": "Xô, tròn lớn, ngực",
+    "description": "Start arms high with soft elbows. Sweep arms toward torso. Return slowly.",
+    "stepsVi": "Bắt đầu với tay cao, khuỷu hơi cong. Kéo theo cung về thân. Trở lại chậm.",
+    "cue": "Finish over chest with dumbbell or at thighs with cable. Avoid back arch.",
+    "cueVi": "Tạ đơn dừng trên ngực, cáp dừng gần đùi. Không ưỡn lưng.",
+    "youtubeId": "SBBMysrSGSI",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Machine Shoulder Press",
+    "vi": "Đẩy vai máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Anterior and lateral delts",
+      "Triceps"
+    ],
+    "musclesVi": "Vai trước và giữa, tay sau",
+    "description": "Start at shoulder height with elbows slightly forward. Press overhead. Lower slowly.",
+    "stepsVi": "Đưa tay ngang vai, khuỷu hơi hướng trước. Đẩy qua đầu. Hạ chậm về vị trí đầu.",
+    "cue": "Keep ribs stacked over pelvis. Avoid arching or pressing into pain.",
+    "cueVi": "Giữ sườn trên chậu, không ưỡn lưng. Bỏ nếu cấn.",
+    "youtubeId": "Gkk-6q7Rq-s",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 8–12"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 10–12"
+      }
+    ]
+  },
+  {
+    "name": "Mid Cable Fly",
+    "vi": "Ép cáp ngang ngực",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Pecs",
+      "Front delts"
+    ],
+    "musclesVi": "Ngực giữa, vai trước",
+    "description": "Open at chest level, elbows soft. Bring arms together in an arc. Return slowly.",
+    "stepsVi": "Mở tay ngang ngực, khuỷu mềm. Khép tay theo cung. Mở lại chậm.",
+    "cue": "Avoid deep stretch behind torso. Lie flat for dumbbells.",
+    "cueVi": "Không cố kéo sâu ra sau. Với tạ đơn nằm ghế ngang.",
+    "youtubeId": "JzRTZOkt4nY",
+    "plan": [
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Neutral Grip Lat Pulldown",
+    "vi": "Kéo xô tay trung tính",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Lats",
+      "Teres major",
+      "Biceps"
+    ],
+    "musclesVi": "Xô, tròn lớn, tay trước",
+    "description": "Anchor lower body and reach up. Draw elbows toward ribs. Return overhead slowly.",
+    "stepsVi": "Cố định thân dưới, tay ở cao. Kéo khuỷu xuống cạnh sườn. Duỗi tay lên chậm.",
+    "cue": "Keep wrists straight. Avoid rocking. Stay square on unilateral pulls.",
+    "cueVi": "Cổ tay thẳng, không ngả giật. Bài một tay giữ hông thẳng.",
+    "youtubeId": "KgZqDuNx7rI",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      }
+    ]
+  },
+  {
+    "name": "One Arm Dumbbell Row",
+    "vi": "Kéo tạ đơn một tay",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Lats",
+      "Mid back",
+      "Biceps"
+    ],
+    "musclesVi": "Xô, lưng giữa, tay trước",
+    "description": "Brace on bench and hinge. Row toward hip or lower ribs. Lower slowly.",
+    "stepsVi": "Chống tay lên ghế, gập hông. Kéo khuỷu về hông hoặc sườn. Hạ tạ chậm.",
+    "cue": "Keep hips and shoulders square. Aim toward hip for lat emphasis.",
+    "cueVi": "Giữ vai và hông không xoay. Kéo về hông để ưu tiên xô.",
+    "youtubeId": "dFzUjzfih7k",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      }
+    ]
+  },
+  {
+    "name": "Overhead Cable Triceps Extension",
+    "vi": "Duỗi tay qua đầu cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Triceps",
+      "Long head emphasis"
+    ],
+    "musclesVi": "Tay sau, ưu tiên đầu dài",
+    "description": "Set elbows beside head. Extend elbows. Slowly bend to lower behind head.",
+    "stepsVi": "Đưa khuỷu lên cạnh đầu. Duỗi tay lên. Gập khuỷu từ từ để hạ tải sau đầu.",
+    "cue": "Avoid arching. Use pushdowns if the overhead position irritates shoulders.",
+    "cueVi": "Không ưỡn lưng. Nếu vai khó chịu chọn đẩy dây xuống.",
+    "youtubeId": "4Jch_pU8R7s",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Overhead Triceps Extension Machine",
+    "vi": "Duỗi tay sau qua đầu máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Triceps",
+      "Long head emphasis"
+    ],
+    "musclesVi": "Tay sau, ưu tiên đầu dài",
+    "description": "Set elbows beside head. Extend elbows. Slowly bend to lower behind head.",
+    "stepsVi": "Đưa khuỷu lên cạnh đầu. Duỗi tay lên. Gập khuỷu từ từ để hạ tải sau đầu.",
+    "cue": "Avoid arching. Use pushdowns if the overhead position irritates shoulders.",
+    "cueVi": "Không ưỡn lưng. Nếu vai khó chịu chọn đẩy dây xuống.",
+    "youtubeId": "FPVGCISTV7g",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Pallof Press",
+    "vi": "Đẩy cáp chống xoay",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Obliques",
+      "Deep core"
+    ],
+    "musclesVi": "Cơ chéo bụng, bụng sâu",
+    "description": "Stand side-on to chest-height cable. Press hands forward. Pause, return and switch sides.",
+    "stepsVi": "Đứng ngang cáp cao ngang ngực. Đẩy tay từ ngực ra trước. Giữ rồi thu về và đổi bên.",
+    "cue": "Resist rotation toward pulley.",
+    "cueVi": "Không xoay người theo dây.",
+    "youtubeId": "_2xWmYNnFS8",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 12"
+      }
+    ]
+  },
+  {
+    "name": "Pec Deck Fly",
+    "vi": "Ép ngực máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Pecs",
+      "Front delts"
+    ],
+    "musclesVi": "Ngực giữa, vai trước",
+    "description": "Open at chest level, elbows soft. Bring arms together in an arc. Return slowly.",
+    "stepsVi": "Mở tay ngang ngực, khuỷu mềm. Khép tay theo cung. Mở lại chậm.",
+    "cue": "Avoid deep stretch behind torso. Lie flat for dumbbells.",
+    "cueVi": "Không cố kéo sâu ra sau. Với tạ đơn nằm ghế ngang.",
+    "youtubeId": "a9vQ_hwIksU",
+    "plan": [
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Plank Shoulder Tap",
+    "vi": "Plank chạm vai",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Anti-rotation core",
+      "Shoulders"
+    ],
+    "musclesVi": "Core chống xoay, vai",
+    "description": "High plank with feet apart. Tap opposite shoulder. Alternate.",
+    "stepsVi": "Vào plank cao, hai chân mở. Chạm tay lên vai đối diện. Đổi bên.",
+    "cue": "Minimize hip movement. Use Pallof if shoulders pinch.",
+    "cueVi": "Giữ hông yên. Chuyển sang Pallof nếu cấn vai.",
+    "youtubeId": "JO9ao7HTLmI",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 12"
+      }
+    ]
+  },
+  {
+    "name": "Preacher Curl Machine",
+    "vi": "Cuốn tay máy ghế dốc",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Biceps",
+      "Brachialis"
+    ],
+    "musclesVi": "Tay trước, cơ cánh tay",
+    "description": "Support upper arms on pad or keep them slightly behind torso. Curl palms up. Lower slowly.",
+    "stepsVi": "Tựa tay lên đệm hoặc giữ cánh tay hơi sau thân. Ngửa tay, cuốn lên. Hạ chậm.",
+    "cue": "Avoid bouncing at bottom. Set Bayesian pulley low behind you.",
+    "cueVi": "Tránh bật khuỷu ở đáy. Cáp Bayesian đặt thấp phía sau.",
+    "youtubeId": "dnJ1vNlhzHY",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Pull Up",
+    "vi": "Hít xà thuận",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Lats",
+      "Biceps",
+      "Mid back"
+    ],
+    "musclesVi": "Xô, tay trước, lưng giữa",
+    "description": "Take an overhand grip. Pull elbows down to lift torso. Lower slowly.",
+    "stepsVi": "Nắm xà tay sấp. Kéo khuỷu xuống để nâng thân. Hạ người từ từ.",
+    "cue": "Avoid kipping. Use assistance if needed.",
+    "cueVi": "Không đung đưa. Dùng trợ lực nếu cần.",
+    "youtubeId": "l6-aIZTbAR0",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Push Up Plus",
+    "vi": "Hít đất đẩy thêm bả vai",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Serratus anterior",
+      "Shoulders"
+    ],
+    "musclesVi": "Cơ răng trước, vai",
+    "description": "Support yourself or hold cable forward. With elbows nearly straight, reach shoulder blades forward. Return.",
+    "stepsVi": "Chống tay hoặc giữ cáp trước ngực. Giữ khuỷu gần thẳng, vươn bả vai ra trước. Trở lại.",
+    "cue": "Keep neck relaxed and torso square. Add the reach at the top of a push-up.",
+    "cueVi": "Không rụt cổ hoặc xoay thân. Với chống đẩy, vươn thêm ở đỉnh.",
+    "youtubeId": "qw-9P3R37vU",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Reverse Cable Curl",
+    "vi": "Cuốn cáp tay sấp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Brachialis",
+      "Brachioradialis",
+      "Biceps"
+    ],
+    "musclesVi": "Cơ cánh tay, cánh tay quay, tay trước",
+    "description": "Keep elbows by sides. Curl up and lower slowly. Use neutral grip for hammer curls and palms down for reverse curls.",
+    "stepsVi": "Kẹp khuỷu nhẹ sát thân. Cuốn lên rồi hạ chậm. Cầm trung tính cho kiểu búa, sấp cho cuốn ngược.",
+    "cue": "Keep wrists aligned and torso still.",
+    "cueVi": "Giữ cổ tay thẳng, không đung đưa.",
+    "youtubeId": "dSte0vm2FDo",
+    "plan": [
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "1 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Reverse Crunch",
+    "vi": "Cuộn chậu nằm",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Rectus abdominis",
+      "Hip flexors"
+    ],
+    "musclesVi": "Bụng thẳng, gấp hông",
+    "description": "Support forearms on station or lie supine. Bend knees and curl pelvis toward ribs. Lower slowly.",
+    "stepsVi": "Tựa cẳng tay trên ghế hoặc nằm ngửa. Gập gối, cuộn chậu về sườn. Hạ chậm.",
+    "cue": "Avoid swinging. Secure ankle cuffs for cables.",
+    "cueVi": "Tránh đung đưa. Cáp dùng đai cổ chân chắc chắn.",
+    "youtubeId": "XY8KzdDcMFg",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Reverse Pec Deck",
+    "vi": "Mở vai sau máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Rear delts",
+      "Rhomboids",
+      "Mid traps"
+    ],
+    "musclesVi": "Vai sau, trám, cầu vai giữa",
+    "description": "Start arms forward with soft elbows. Spread to torso level. Return slowly.",
+    "stepsVi": "Bắt đầu tay trước ngực, khuỷu mềm. Mở ngang tới gần đường thân. Khép chậm.",
+    "cue": "Hinge with dumbbells. Avoid reaching far behind torso.",
+    "cueVi": "Gập hông nếu dùng tạ đơn. Không cố kéo quá xa sau lưng.",
+    "youtubeId": "dC7jhEk-29A",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 12–20"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 12–20"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Reverse Wrist Curl",
+    "vi": "Duỗi cổ tay tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Wrist extensors"
+    ],
+    "musclesVi": "Cơ duỗi cổ tay",
+    "description": "Support forearms palms down. Lift knuckles. Lower slowly.",
+    "stepsVi": "Tựa cẳng tay, lòng bàn tay sấp. Nâng mu bàn tay. Hạ chậm.",
+    "cue": "Do not force painful end ranges.",
+    "cueVi": "Tránh ép hết biên độ nếu đau.",
+    "youtubeId": "d_QJqgRXkAE",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Rope Hammer Curl",
+    "vi": "Cuốn búa dây thừng",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Brachialis",
+      "Brachioradialis",
+      "Biceps"
+    ],
+    "musclesVi": "Cơ cánh tay, cánh tay quay, tay trước",
+    "description": "Keep elbows by sides. Curl up and lower slowly. Use neutral grip for hammer curls and palms down for reverse curls.",
+    "stepsVi": "Kẹp khuỷu nhẹ sát thân. Cuốn lên rồi hạ chậm. Cầm trung tính cho kiểu búa, sấp cho cuốn ngược.",
+    "cue": "Keep wrists aligned and torso still.",
+    "cueVi": "Giữ cổ tay thẳng, không đung đưa.",
+    "youtubeId": "BnFjdVxV8hw",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Rope Pushdown",
+    "vi": "Duỗi tay sau dây thừng",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Triceps"
+    ],
+    "musclesVi": "Tay sau",
+    "description": "Keep elbows by ribs. Press handles down until arms are nearly straight. Return slowly.",
+    "stepsVi": "Giữ khuỷu gần sườn. Nhấn tay cầm xuống tới khi tay gần thẳng. Trả chậm.",
+    "cue": "Avoid leaning on the load. Use a high pulley for rope work.",
+    "cueVi": "Không đổ người đè tạ. Dùng cáp cao với dây thừng.",
+    "youtubeId": "fvIVljEvqYY",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Nên tập / Suggested",
+        "sets": "1 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Seated Cable Row",
+    "vi": "Ngồi kéo cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Mid back",
+      "Lats",
+      "Biceps"
+    ],
+    "musclesVi": "Lưng giữa, xô, tay trước",
+    "description": "Sit tall with arms extended. Row to lower ribs. Reach forward under control.",
+    "stepsVi": "Ngồi vững, duỗi tay. Kéo về sườn dưới. Trả tay ra trước có kiểm soát.",
+    "cue": "Avoid pads causing chest pressure. Do not rock backward.",
+    "cueVi": "Tránh đệm gây tức ngực. Không giật lưng.",
+    "youtubeId": "lJoozxC0Rns",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      }
+    ]
+  },
+  {
+    "name": "Seated Calf Raise Machine",
+    "vi": "Nhón gót ngồi máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Calves",
+      "Soleus"
+    ],
+    "musclesVi": "Bắp chân, cơ dép",
+    "description": "Plant forefoot. Raise heels and pause. Lower slowly.",
+    "stepsVi": "Đặt phần trước bàn chân vững. Nâng gót lên, dừng ngắn. Hạ chậm.",
+    "cue": "Keep knee angle steady. Rest seated load on thighs away from kneecaps.",
+    "cueVi": "Giữ góc gối ổn định. Ngồi đặt tạ trên đùi, tránh đè xương bánh chè.",
+    "youtubeId": "eT8tqSyjsWg",
+    "plan": [
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Seated Dumbbell Calf Raise",
+    "vi": "Nhón gót ngồi tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Calves",
+      "Soleus"
+    ],
+    "musclesVi": "Bắp chân, cơ dép",
+    "description": "Plant forefoot. Raise heels and pause. Lower slowly.",
+    "stepsVi": "Đặt phần trước bàn chân vững. Nâng gót lên, dừng ngắn. Hạ chậm.",
+    "cue": "Keep knee angle steady. Rest seated load on thighs away from kneecaps.",
+    "cueVi": "Giữ góc gối ổn định. Ngồi đặt tạ trên đùi, tránh đè xương bánh chè.",
+    "youtubeId": "M5Pb5C7PgPc",
+    "plan": [
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Seated Dumbbell Shoulder Press",
+    "vi": "Ngồi đẩy vai tạ đơn",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Anterior and lateral delts",
+      "Triceps"
+    ],
+    "musclesVi": "Vai trước và giữa, tay sau",
+    "description": "Start at shoulder height with elbows slightly forward. Press overhead. Lower slowly.",
+    "stepsVi": "Đưa tay ngang vai, khuỷu hơi hướng trước. Đẩy qua đầu. Hạ chậm về vị trí đầu.",
+    "cue": "Keep ribs stacked over pelvis. Avoid arching or pressing into pain.",
+    "cueVi": "Giữ sườn trên chậu, không ưỡn lưng. Bỏ nếu cấn.",
+    "youtubeId": "rO_iEImwHyo",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 8–12"
+      }
+    ]
+  },
+  {
+    "name": "Seated Leg Curl",
+    "vi": "Ngồi gập gối máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Hamstrings"
+    ],
+    "musclesVi": "Đùi sau",
+    "description": "Fix thigh with pad or cuff above heel. Curl heel back. Extend slowly.",
+    "stepsVi": "Cố định đùi, đặt đệm hoặc đai trên gót. Gập gối kéo gót về sau. Duỗi chậm.",
+    "cue": "Keep pelvis still. Hold support when standing.",
+    "cueVi": "Giữ chậu yên. Đứng thì bám trụ.",
+    "youtubeId": "_2Kd0d-JEUM",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Serratus Wall Slide",
+    "vi": "Trượt tay trên tường",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Serratus anterior",
+      "Traps"
+    ],
+    "musclesVi": "Cơ răng trước, cầu vai",
+    "description": "Place forearms on wall. Press gently while sliding up. Slide down.",
+    "stepsVi": "Áp cẳng tay lên tường. Đẩy nhẹ vào tường khi trượt lên. Trượt xuống.",
+    "cue": "Keep ribs down and avoid pinching.",
+    "cueVi": "Giữ sườn ổn định, tránh cấn vai.",
+    "youtubeId": "SRrshDCecHY",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Shoulder External Rotation Machine",
+    "vi": "Xoay ngoài vai máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Infraspinatus",
+      "Teres minor"
+    ],
+    "musclesVi": "Cơ dưới gai, tròn bé",
+    "description": "Keep elbow bent 90° by ribs. Rotate forearm outward. Return slowly.",
+    "stepsVi": "Giữ khuỷu gập 90° sát sườn. Xoay cẳng tay ra ngoài. Trở lại chậm.",
+    "cue": "Go light. Use top arm when side lying. Avoid trunk rotation.",
+    "cueVi": "Tải nhẹ. Khi nằm nghiêng dùng tay trên, không xoay cả thân.",
+    "youtubeId": "",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 15–20"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Shoulder Mobility Arm Circles",
+    "vi": "Xoay vòng cánh tay",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Shoulder girdle"
+    ],
+    "musclesVi": "Vai, bả vai",
+    "description": "Stand tall. Circle arms from small to larger arcs. Reverse.",
+    "stepsVi": "Đứng thẳng. Xoay tay vòng nhỏ rồi lớn dần. Đổi chiều.",
+    "cue": "Stay clear of pinching.",
+    "cueVi": "Không ép qua điểm cấn.",
+    "youtubeId": "0KXJ3eNZd7A",
+    "plan": [
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Nên tập / Suggested",
+        "sets": "10min"
+      }
+    ]
+  },
+  {
+    "name": "Shrug Machine",
+    "vi": "Nhún vai máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Upper traps"
+    ],
+    "musclesVi": "Cầu vai trên",
+    "description": "Stand tall, arms straight. Elevate shoulders. Pause and lower.",
+    "stepsVi": "Đứng cao, tay thẳng. Nâng vai lên. Dừng ngắn rồi hạ.",
+    "cue": "Do not roll shoulders or thrust head forward.",
+    "cueVi": "Không xoay vòng vai hoặc rướn cổ.",
+    "youtubeId": "PQTMcAPFnS8",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Side Lying External Rotation",
+    "vi": "Nằm nghiêng xoay ngoài vai",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Infraspinatus",
+      "Teres minor"
+    ],
+    "musclesVi": "Cơ dưới gai, tròn bé",
+    "description": "Keep elbow bent 90° by ribs. Rotate forearm outward. Return slowly.",
+    "stepsVi": "Giữ khuỷu gập 90° sát sườn. Xoay cẳng tay ra ngoài. Trở lại chậm.",
+    "cue": "Go light. Use top arm when side lying. Avoid trunk rotation.",
+    "cueVi": "Tải nhẹ. Khi nằm nghiêng dùng tay trên, không xoay cả thân.",
+    "youtubeId": "PWWn3z8Ft5s",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 15–20"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Side Lying Hip Abduction",
+    "vi": "Nằm nghiêng nâng chân trên",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Glute medius and minimus"
+    ],
+    "musclesVi": "Mông nhỡ và bé",
+    "description": "Level pelvis. Move thigh outward. Return slowly.",
+    "stepsVi": "Giữ chậu thẳng. Dang đùi ra ngoài. Thu về chậm.",
+    "cue": "Lift top leg when side lying. Avoid leaning.",
+    "cueVi": "Nằm nghiêng nâng chân trên. Không nghiêng thân lấy đà.",
+    "youtubeId": "g9FtnmsIYgI",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Side Lying Hip Adduction",
+    "vi": "Nằm nghiêng nâng chân dưới",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Hip adductors"
+    ],
+    "musclesVi": "Cơ khép đùi",
+    "description": "Start with legs apart. Draw thigh inward. Release slowly.",
+    "stepsVi": "Bắt đầu chân mở. Kéo đùi vào giữa. Mở lại chậm.",
+    "cue": "Side lying, lift bottom leg with top foot planted in front. Keep pelvis still.",
+    "cueVi": "Nằm nghiêng nâng chân dưới, chân trên gác phía trước. Không xoay chậu.",
+    "youtubeId": "lhwT35sshrI",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Side Plank",
+    "vi": "Plank nghiêng",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Obliques",
+      "Quadratus lumborum"
+    ],
+    "musclesVi": "Chéo bụng, vuông thắt lưng",
+    "description": "Lie on side, elbow below shoulder. Lift hips into line. Hold then switch.",
+    "stepsVi": "Nằm nghiêng, khuỷu dưới vai. Nâng hông thẳng thân. Giữ và đổi bên.",
+    "cue": "Breathe normally. Use a suitcase hold if shoulder pinches.",
+    "cueVi": "Thở đều. Nếu cấn vai chọn giữ tạ.",
+    "youtubeId": "44ND4bOB-T0",
+    "plan": [
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 20–40s"
+      }
+    ]
+  },
+  {
+    "name": "Single Arm Cable Lateral Raise",
+    "vi": "Dang vai cáp một tay",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Lateral delts",
+      "Supraspinatus"
+    ],
+    "musclesVi": "Vai giữa, cơ trên gai",
+    "description": "Start with soft elbows. Raise arms slightly forward of your sides to shoulder level. Lower slowly.",
+    "stepsVi": "Thả tay hai bên, khuỷu hơi cong. Dang tay chếch trước tới gần ngang vai. Hạ chậm.",
+    "cue": "Avoid swinging or pinning the shoulder blades down. Use a low pulley for cables.",
+    "cueVi": "Không lấy đà hoặc cố ghì bả vai xuống. Dùng ròng rọc thấp nếu tập cáp.",
+    "youtubeId": "epjuphvl0is",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Bắt buộc / Key",
+        "sets": "4 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Single Arm Lat Pulldown",
+    "vi": "Kéo xô cáp một tay",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Lats",
+      "Teres major",
+      "Biceps"
+    ],
+    "musclesVi": "Xô, tròn lớn, tay trước",
+    "description": "Anchor lower body and reach up. Draw elbows toward ribs. Return overhead slowly.",
+    "stepsVi": "Cố định thân dưới, tay ở cao. Kéo khuỷu xuống cạnh sườn. Duỗi tay lên chậm.",
+    "cue": "Keep wrists straight. Avoid rocking. Stay square on unilateral pulls.",
+    "cueVi": "Cổ tay thẳng, không ngả giật. Bài một tay giữ hông thẳng.",
+    "youtubeId": "eM162KNncD8",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Single Arm Machine Pulldown",
+    "vi": "Kéo xô máy một tay",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Lats",
+      "Teres major",
+      "Biceps"
+    ],
+    "musclesVi": "Xô, tròn lớn, tay trước",
+    "description": "Anchor lower body and reach up. Draw elbows toward ribs. Return overhead slowly.",
+    "stepsVi": "Cố định thân dưới, tay ở cao. Kéo khuỷu xuống cạnh sườn. Duỗi tay lên chậm.",
+    "cue": "Keep wrists straight. Avoid rocking. Stay square on unilateral pulls.",
+    "cueVi": "Cổ tay thẳng, không ngả giật. Bài một tay giữ hông thẳng.",
+    "youtubeId": "iVfZB4YmLRM",
+    "plan": [
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Single Leg Extension",
+    "vi": "Duỗi gối máy từng chân",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Quadriceps"
+    ],
+    "musclesVi": "Đùi trước",
+    "description": "Sit supported with pad or cuff above ankle. Extend knee. Lower slowly.",
+    "stepsVi": "Ngồi tựa chắc, đặt đệm hoặc đai trên mắt cá. Duỗi gối. Hạ chậm.",
+    "cue": "Align pivot with knee. Avoid kicking or painful ranges.",
+    "cueVi": "Căn trục máy ngang gối. Không đá giật hoặc cố qua đau.",
+    "youtubeId": "82IuSLk5zNc",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Slider Leg Curl",
+    "vi": "Nằm trượt gót",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Hamstrings",
+      "Glutes"
+    ],
+    "musclesVi": "Đùi sau, mông",
+    "description": "Lie face up with heels on sliders. Bridge and pull heels in. Slide out slowly.",
+    "stepsVi": "Nằm ngửa, gót trên đĩa trượt. Nâng hông và kéo gót lại. Trượt gót ra từ từ.",
+    "cue": "Shorten range if hips sag.",
+    "cueVi": "Giảm biên độ nếu hông võng.",
+    "youtubeId": "oI0OnFSsRAY",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Smith Machine Romanian Deadlift",
+    "vi": "Gập hông máy Smith",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Glutes",
+      "Hamstrings",
+      "Spinal erectors"
+    ],
+    "musclesVi": "Mông, đùi sau, dựng sống",
+    "description": "Soften knees. Send hips back with neutral spine. Extend hips to stand.",
+    "stepsVi": "Gối hơi chùng. Đẩy hông ra sau, giữ lưng trung tính. Siết mông đứng thẳng.",
+    "cue": "Keep weights close. For pull-through face away with rope between legs.",
+    "cueVi": "Tạ sát chân. Với pull-through quay lưng về cáp, luồn dây qua chân.",
+    "youtubeId": "nmGzbW15qYo",
+    "plan": [
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      }
+    ]
+  },
+  {
+    "name": "Standing Cable Chest Press",
+    "vi": "Đứng đẩy ngực cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Pecs",
+      "Triceps",
+      "Front delts"
+    ],
+    "musclesVi": "Ngực, tay sau, vai trước",
+    "description": "Set hands at mid chest and plant feet. Press away from the chest. Return slowly.",
+    "stepsVi": "Đặt tay ngang giữa ngực, chân vững. Đẩy ra xa ngực. Thu tay về có kiểm soát.",
+    "cue": "Keep wrists aligned. Stagger feet for standing cables.",
+    "cueVi": "Tránh bẻ cổ tay. Đứng so le nếu dùng cáp.",
+    "youtubeId": "fOHouR0t9Cw",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 8–12"
+      }
+    ]
+  },
+  {
+    "name": "Standing Cable Leg Curl",
+    "vi": "Đứng gập gối cáp",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Hamstrings"
+    ],
+    "musclesVi": "Đùi sau",
+    "description": "Fix thigh with pad or cuff above heel. Curl heel back. Extend slowly.",
+    "stepsVi": "Cố định đùi, đặt đệm hoặc đai trên gót. Gập gối kéo gót về sau. Duỗi chậm.",
+    "cue": "Keep pelvis still. Hold support when standing.",
+    "cueVi": "Giữ chậu yên. Đứng thì bám trụ.",
+    "youtubeId": "_V0Y9YFAyFo",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Standing Calf Raise Machine",
+    "vi": "Nhón gót đứng máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Calves",
+      "Soleus"
+    ],
+    "musclesVi": "Bắp chân, cơ dép",
+    "description": "Plant forefoot. Raise heels and pause. Lower slowly.",
+    "stepsVi": "Đặt phần trước bàn chân vững. Nâng gót lên, dừng ngắn. Hạ chậm.",
+    "cue": "Keep knee angle steady. Rest seated load on thighs away from kneecaps.",
+    "cueVi": "Giữ góc gối ổn định. Ngồi đặt tạ trên đùi, tránh đè xương bánh chè.",
+    "youtubeId": "30ygzcJw4v4",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Stationary Bike",
+    "vi": "Đạp xe tại chỗ",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Cardiorespiratory system",
+      "Legs"
+    ],
+    "musclesVi": "Tim phổi, chân",
+    "description": "Start easy. Build to a conversational pace. Cool down before stopping.",
+    "stepsVi": "Khởi động chậm. Tăng tới mức vẫn nói được cả câu. Giảm dần trước khi dừng.",
+    "cue": "Choose one mode. Reduce resistance for knee discomfort.",
+    "cueVi": "Chọn một hình thức. Giảm lực cản nếu gối khó chịu.",
+    "youtubeId": "MaI2Y9pLDJc",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Bắt buộc / Key",
+        "sets": "25–35min"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Bắt buộc / Key",
+        "sets": "25–35min"
+      }
+    ]
+  },
+  {
+    "name": "Straight Arm Pulldown",
+    "vi": "Kéo cáp thẳng tay",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Lats",
+      "Teres major",
+      "Pecs"
+    ],
+    "musclesVi": "Xô, tròn lớn, ngực",
+    "description": "Start arms high with soft elbows. Sweep arms toward torso. Return slowly.",
+    "stepsVi": "Bắt đầu với tay cao, khuỷu hơi cong. Kéo theo cung về thân. Trở lại chậm.",
+    "cue": "Finish over chest with dumbbell or at thighs with cable. Avoid back arch.",
+    "cueVi": "Tạ đơn dừng trên ngực, cáp dừng gần đùi. Không ưỡn lưng.",
+    "youtubeId": "lnec6DdscJU",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 12–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Suitcase Hold",
+    "vi": "Giữ tạ một bên",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Lateral core",
+      "Grip"
+    ],
+    "musclesVi": "Core chống nghiêng, lực nắm",
+    "description": "Stand tall holding load on one side. Keep shoulders level. Lower and switch.",
+    "stepsVi": "Đứng thẳng, giữ tải một bên. Giữ hai vai ngang. Hạ tải rồi đổi bên.",
+    "cue": "Do not rest load on thigh. Use low pulley.",
+    "cueVi": "Không tựa tải lên đùi. Cáp đặt thấp.",
+    "youtubeId": "MhaQipiG7JU",
+    "plan": [
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 20–40s"
+      }
+    ]
+  },
+  {
+    "name": "Supported Split Squat",
+    "vi": "Chùng chân tại chỗ có điểm tựa",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Quads",
+      "Glutes"
+    ],
+    "musclesVi": "Đùi trước, mông",
+    "description": "Take a split stance holding support. Lower hips vertically. Push through front foot to rise.",
+    "stepsVi": "Đứng chân trước sau, tay bám trụ. Hạ hông thẳng xuống. Đạp chân trước đứng lên.",
+    "cue": "Track knee over toes. This is a compound alternative.",
+    "cueVi": "Giữ gối theo hướng mũi chân. Khác bài duỗi gối đơn khớp.",
+    "youtubeId": "pWDba79i2B0",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 12–20"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 12–20"
+      }
+    ]
+  },
+  {
+    "name": "Tibialis Raise Machine",
+    "vi": "Nâng mũi chân máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Tibialis anterior"
+    ],
+    "musclesVi": "Chày trước",
+    "description": "Anchor heels. Pull toes toward shins. Lower slowly.",
+    "stepsVi": "Giữ gót cố định. Nâng mũi chân về cẳng chân. Hạ chậm.",
+    "cue": "Secure low cable to forefoot with strap. Keep heels down.",
+    "cueVi": "Cáp thấp gắn vào bàn chân bằng đai chắc. Không nhấc gót.",
+    "youtubeId": "MIrGOAr-Njk",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 15–20"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Treadmill Walking",
+    "vi": "Đi bộ trên máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Cardiorespiratory system",
+      "Legs"
+    ],
+    "musclesVi": "Tim phổi, chân",
+    "description": "Start easy. Build to a conversational pace. Cool down before stopping.",
+    "stepsVi": "Khởi động chậm. Tăng tới mức vẫn nói được cả câu. Giảm dần trước khi dừng.",
+    "cue": "Choose one mode. Reduce resistance for knee discomfort.",
+    "cueVi": "Chọn một hình thức. Giảm lực cản nếu gối khó chịu.",
+    "youtubeId": "tBNqEwcvYjU",
+    "plan": [
+      {
+        "day": "T5 · Aesthetic A",
+        "priority": "Bắt buộc / Key",
+        "sets": "25–35min"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Bắt buộc / Key",
+        "sets": "25–35min"
+      }
+    ]
+  },
+  {
+    "name": "Triceps Press Machine",
+    "vi": "Nhấn tay sau máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Triceps"
+    ],
+    "musclesVi": "Tay sau",
+    "description": "Keep elbows by ribs. Press handles down until arms are nearly straight. Return slowly.",
+    "stepsVi": "Giữ khuỷu gần sườn. Nhấn tay cầm xuống tới khi tay gần thẳng. Trả chậm.",
+    "cue": "Avoid leaning on the load. Use a high pulley for rope work.",
+    "cueVi": "Không đổ người đè tạ. Dùng cáp cao với dây thừng.",
+    "youtubeId": "4W31U8tTVAg",
+    "plan": [
+      {
+        "day": "T2 · Push",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Nên tập / Suggested",
+        "sets": "1 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Wall Tibialis Raise",
+    "vi": "Tựa tường nâng mũi chân",
+    "gear": "Thân người / Bodyweight",
+    "muscles": [
+      "Tibialis anterior"
+    ],
+    "musclesVi": "Chày trước",
+    "description": "Anchor heels. Pull toes toward shins. Lower slowly.",
+    "stepsVi": "Giữ gót cố định. Nâng mũi chân về cẳng chân. Hạ chậm.",
+    "cue": "Secure low cable to forefoot with strap. Keep heels down.",
+    "cueVi": "Cáp thấp gắn vào bàn chân bằng đai chắc. Không nhấc gót.",
+    "youtubeId": "-vh1NsR2i7Y",
+    "plan": [
+      {
+        "day": "T4 · Legs",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 15–20"
+      },
+      {
+        "day": "T7 · Lower",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 15–20"
+      }
+    ]
+  },
+  {
+    "name": "Weighted Crunch",
+    "vi": "Gập bụng ôm tạ",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Rectus abdominis"
+    ],
+    "musclesVi": "Cơ bụng thẳng",
+    "description": "Fix hips. Exhale and curl ribs toward pelvis. Inhale on return.",
+    "stepsVi": "Cố định hông. Thở ra cuộn sườn về chậu. Hít vào trở lại chậm.",
+    "cue": "Avoid pulling neck or hinging at hips. Hold weight at chest when supine.",
+    "cueVi": "Không kéo cổ hoặc chỉ gập hông. Ôm tạ sát ngực khi nằm.",
+    "youtubeId": "Pxkw6dUt_Ok",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Bắt buộc / Key",
+        "sets": "2 × 12–15"
+      },
+      {
+        "day": "CN · Aesthetic B",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 12–15"
+      }
+    ]
+  },
+  {
+    "name": "Wide Dumbbell Row",
+    "vi": "Kéo tạ đơn khuỷu mở",
+    "gear": "Tạ / Free weights",
+    "muscles": [
+      "Upper back",
+      "Rhomboids",
+      "Rear delts"
+    ],
+    "musclesVi": "Lưng trên, trám, vai sau",
+    "description": "Brace with elbows moderately out. Row toward upper ribs. Return slowly.",
+    "stepsVi": "Giữ thân ổn định, mở khuỷu vừa phải. Kéo về sườn trên. Trả chậm.",
+    "cue": "Hinge first for dumbbells. Avoid shrugging.",
+    "cueVi": "Với tạ đơn gập hông trước. Không nhún vai.",
+    "youtubeId": "jDqNQsNQBps",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Wide Grip Cable Row",
+    "vi": "Kéo cáp tay rộng",
+    "gear": "Cáp / Cable",
+    "muscles": [
+      "Upper back",
+      "Rhomboids",
+      "Rear delts"
+    ],
+    "musclesVi": "Lưng trên, trám, vai sau",
+    "description": "Brace with elbows moderately out. Row toward upper ribs. Return slowly.",
+    "stepsVi": "Giữ thân ổn định, mở khuỷu vừa phải. Kéo về sườn trên. Trả chậm.",
+    "cue": "Hinge first for dumbbells. Avoid shrugging.",
+    "cueVi": "Với tạ đơn gập hông trước. Không nhún vai.",
+    "youtubeId": "qSR2xYfQT5U",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Nên tập / Suggested",
+        "sets": "2 × 10–15"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Bắt buộc / Key",
+        "sets": "3 × 10–15"
+      }
+    ]
+  },
+  {
+    "name": "Wrist Curl Machine",
+    "vi": "Gập cổ tay máy",
+    "gear": "Máy / Machine",
+    "muscles": [
+      "Wrist flexors"
+    ],
+    "musclesVi": "Cơ gấp cổ tay",
+    "description": "Support forearms palms up. Curl wrists upward. Lower slowly.",
+    "stepsVi": "Tựa cẳng tay, lòng bàn tay ngửa. Gập cổ tay lên. Hạ chậm.",
+    "cue": "Use light load and move only wrists.",
+    "cueVi": "Tạ nhẹ, chỉ di chuyển cổ tay.",
+    "youtubeId": "js6Z2yvgrG4",
+    "plan": [
+      {
+        "day": "T3 · Pull",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 15–20"
+      },
+      {
+        "day": "T6 · Upper",
+        "priority": "Tùy chọn / Optional",
+        "sets": "2 × 15–20"
+      }
+    ]
+  }
+]

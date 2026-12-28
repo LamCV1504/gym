@@ -20,7 +20,7 @@ export default function SettingsPage() {
 
   return (
     <section className="mx-auto max-w-2xl space-y-6 rounded-2xl bg-card/80 p-6">
-      <h1 className="text-xl font-semibold">{t.title}</h1>
+      <h1 className="sr-only">{t.title}</h1>
       <fieldset className="flex flex-wrap gap-2">
         <legend className="mb-2 text-sm text-muted-foreground">{t.language}</legend>
         {locales.map(locale => (

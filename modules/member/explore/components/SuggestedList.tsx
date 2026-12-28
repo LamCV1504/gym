@@ -5,24 +5,26 @@ import { exercises } from "../data/mockData";
 import type { Exercise } from "../type";
 
 type SuggestedListProps = {
+  title: string;
   current: Exercise;
   onSelect: (item: Exercise) => void;
 };
 
-export function SuggestedList({ current, onSelect }: SuggestedListProps) {
+export function SuggestedList({ current, onSelect, title }: SuggestedListProps) {
   const suggested = exercises.filter(
     (e) =>
-      e.id !== current.id &&
+      e.youtubeId && e.id !== current.id &&
       e.muscles.some((m) => current.muscles.includes(m))
-  );
+  ).slice(0, 6);
 
+  if (!suggested.length) return null;
   return (
-    <div>
-      <h3 className="font-semibold mb-2">Suggested</h3>
+    <aside className="min-w-0 space-y-2">
+      <h3 className="text-sm font-semibold">{title}</h3>
       {suggested.map((e) => (
         <Button variant="custom"
           key={e.id}
-          className="block w-full text-left mb-3 cursor-pointer"
+          className="flex w-full items-start gap-3 rounded-xl p-1 text-left hover:bg-accent"
           onClick={() => onSelect(e)}
         >
           <Image
@@ -31,11 +33,14 @@ export function SuggestedList({ current, onSelect }: SuggestedListProps) {
             width={400}
             height={225}
             unoptimized
-            className="w-full rounded-lg"
+            className="aspect-video w-2/5 shrink-0 rounded-lg object-cover"
           />
-          <span className="text-sm font-medium mt-1">{e.name}</span>
+          <span className="min-w-0">
+            <span className="block text-sm font-medium">{e.name}</span>
+            {e.vi && <span className="mt-1 block text-xs text-muted-foreground">{e.vi}</span>}
+          </span>
         </Button>
       ))}
-    </div>
+    </aside>
   );
 }

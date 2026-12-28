@@ -20,13 +20,16 @@ export function MemberBreadcrumb({journal=false,detail,onBack}:{
   const slot = useContext(BreadcrumbSlot);
   const [,locale,route]=usePathname().split("/");
   const workout=route==="workout";
-  if(!workout&&route!=="membership"&&route!=="classes")return null;
-  const title=workout?(journal?"Daily Journal":"Goals & Phases"):route==="membership"?"Membership":"Classes";
-  const breadcrumb = <nav aria-label="Breadcrumb">
+  if(!workout&&route!=="membership"&&route!=="classes"&&route!=="feeds"&&route!=="profile")return null;
+  const tr = (vi:string, en:string, ja:string) => locale === "vi" ? vi : locale === "ja" ? ja : en;
+  const title = route === "profile" ? tr("Hồ sơ","Profile","プロフィール") : route === "feeds" ? tr("Bảng tin","Feed","フィード") : workout
+    ? journal ? tr("Nhật ký hằng ngày","Daily Journal","日々の記録") : tr("Mục tiêu và giai đoạn","Goals & Phases","目標とフェーズ")
+    : route === "membership" ? tr("Gói hội viên","Membership","会員プラン") : tr("Lớp học","Classes","クラス");
+  const breadcrumb = <nav aria-label={tr("Đường dẫn điều hướng","Breadcrumb","パンくずリスト")}>
     <CardDescription className="flex flex-wrap items-center gap-2">
-      <Link href={`/${locale}/home`}>Overview</Link>
+      <Link href={`/${locale}/home`}>{tr("Trang chủ","Home","ホーム")}</Link>
       <ChevronRight size={14} aria-hidden/>
-      {workout?"Workout":"Services"}
+      {route === "profile" ? tr("Tài khoản","Account","アカウント") : route === "feeds" ? tr("Khám phá","Explore","探索") : workout ? tr("Tập luyện","Workout","トレーニング") : tr("Dịch vụ","Services","サービス")}
       <ChevronRight size={14} aria-hidden/>
       {detail&&onBack?<><Button variant="link" size="sm" onClick={onBack}>{title}</Button>
         <ChevronRight size={14} aria-hidden/></>:null}

@@ -47,7 +47,7 @@ export function PhaseNutrition({j,phase,today,date,choose,openDay}:{
   const dayType=(training:boolean)=>training?tr("Ngày tập","Training day","運動日"):tr("Ngày nghỉ","Rest day","休養日");
   return <>
     <Card>
-      <PhaseWeekHeader {...{phase,date,today,choose}}/>
+      <PhaseWeekHeader {...{phase,date,choose}}/>
       <CardContent className="grid gap-3 sm:grid-cols-3">
         <div><CardDescription>{tr("Ngày đã ghi","Days logged","記録日数")}</CardDescription><strong>{due.length?logged.length+"/"+due.length:"—"}</strong></div>
         <div><CardDescription>{tr("Trung bình ngày đã ghi","Avg. per logged day","記録日の平均")}</CardDescription><strong>{mean==null?"—":number.format(mean)+" kcal"}</strong></div>

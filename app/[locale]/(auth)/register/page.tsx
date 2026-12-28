@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { DemoLink } from "@/modules/portfolio/demo-link";
 import {AccountForm} from "@/components/account-form";
 import { redirect } from "next/navigation";
 import type { Locale } from "@/i18n/types";
@@ -13,10 +13,7 @@ export default async function Page({ params }: { params: Promise<{ locale: Local
   return (
     <AuthCard title={t.register} description={t.registerInfo}>
       <AccountForm action="register" locale={locale}/>
-      <div className="flex flex-col items-center gap-4 text-primary-text underline">
-        <Link href={`/${locale}/home#branches`}>{t.branches}</Link>
-        <Link href={`/${locale}/login`}>{t.back}</Link>
-      </div>
+      <DemoLink locale={locale}/>
     </AuthCard>
   );
 }

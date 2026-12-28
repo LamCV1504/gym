@@ -1,7 +1,12 @@
+import { demoRole } from "@/modules/portfolio/identity";
+import { DemoDashboard } from "@/modules/portfolio/dashboard";
 import { cookies } from "next/headers";
-import { MemberShell } from "@/components/layout/dashboard-layout";
-import {sessionUser} from "@/lib/member-session";
-import {memberProfile} from "@/lib/member-profile";
+import {
+  DashboardLayout,
+  MemberShell,
+} from "@/components/layout/dashboard-layout";
+import { sessionUser } from "@/lib/member-session";
+import { memberProfile } from "@/lib/member-profile";
 
 export default async function MainLayout({
   children,
@@ -10,5 +15,14 @@ export default async function MainLayout({
 }) {
   const session = sessionUser((await cookies()).get("accessToken")?.value);
 
-  return <MemberShell account={session ? {session, preferences:memberProfile(session)} : null}>{children}</MemberShell>;
+  const role = demoRole((await cookies()).get("falizDemo")?.value);
+  if (!session && role)
+    return <DemoDashboard role={role}>{children}</DemoDashboard>;
+  return session ? (
+    <DashboardLayout session={session} preferences={memberProfile(session)}>
+      {children}
+    </DashboardLayout>
+  ) : (
+    children
+  );
 }

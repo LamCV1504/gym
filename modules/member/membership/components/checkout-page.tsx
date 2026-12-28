@@ -46,7 +46,7 @@ export default function CheckoutPage() {
   return (
     <div className="max-w-3xl mx-auto p-6 space-y-6">
       {/* TITLE */}
-      <h1 className="text-2xl font-semibold">Checkout</h1>
+      <h1 className="sr-only">Checkout</h1>
 
       {/* PLAN SUMMARY */}
       <div className="border rounded-2xl p-5 space-y-3">

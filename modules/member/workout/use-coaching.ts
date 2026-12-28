@@ -16,7 +16,7 @@ export async function coachingRequest(command?: Command): Promise<CoachingData> 
 }
 export function useCoaching() {
   const user = useMember();
-  const demo = user?.id === "showcase";
+  const demo = user?.id.startsWith("showcase-");
   const client = useQueryClient();
   const queryKey = ["coaching", user?.role, user?.id];
   const query = useQuery({

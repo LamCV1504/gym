@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Translate } from "../classes/hooks/use-classes";
@@ -39,14 +39,8 @@ export function WorkoutEntryDialog({ tr, log, patch, add }: Props) {
         + {title}
       </Button>
       <DialogContent className="left-1/2 top-1/2 max-h-[90dvh] w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 space-y-4 rounded-2xl border p-5">
-        <div className="flex items-center justify-between gap-2">
-          <DialogTitle className="font-semibold">
-            {tr("Ghi buổi tập", "Log workout", "トレーニング記録")}
-          </DialogTitle>
-          <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
-            {tr("Đóng", "Close", "閉じる")}
-          </Button>
-        </div>
+        <DialogHeader title={tr("Ghi buổi tập", "Log workout", "トレーニング記録")}
+          closeLabel={tr("Đóng", "Close", "閉じる")} onClose={() => setOpen(false)} />
         <Tabs defaultValue="exercise" onValueChange={() => setError("")}>
           <TabsList>
             <TabsTrigger value="exercise">{title}</TabsTrigger>

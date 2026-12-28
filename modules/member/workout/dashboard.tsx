@@ -79,7 +79,7 @@ function Dashboard({home=false}:{home?:boolean}){
     {plans.filter(r=>r.approved&&!r.closed&&api.data?.assignments.some(a=>a.id===r.assignment&&a.expires>now)).map(r=>
       <ShareJournal key={r.id} record={r} j={journal} today={today}/>)}
     <Workspace key={id} j={journal} today={today} home={home} save={persist} api={api}/>
-    {id !== "faliz:workout:v1:showcase" && <JournalSync key={`sync:${id}`} {...{id,data,home}}/>}
+    {!id.startsWith("faliz:workout:v1:showcase") && <JournalSync key={`sync:${id}`} {...{id,data,home}}/>}
   </div>
 }
 
@@ -159,13 +159,11 @@ function Workspace({j,today,home,save,api,preview=false}:{api?:Coaching;preview?
   function add(rows:Row[],apply:(r:Row[])=>void){
     return <ExerciseForm split={r.split} {...{options,rows}} apply={next=>apply(next.map((row,i)=>i<rows.length?row:{...row,plannedExerciseId:null}))} weight={bodyWeight}/>;
   }
-  const history=tr("Lịch sử","History","履歴");
   const empty=!log.rows.length&&!log.cardio&&!log.minutes&&!log.finished;
   const entry=!log.finished&&<WorkoutEntryDialog {...{tr,log,patch,add}}/>;
   const journal=<Card surface={home?"glass":"dense"} key={d} className={"gap-4 p-5 "+(home?"h-[650px] overflow-y-auto":"")}>
     <div className="flex items-center justify-between">
-      <strong>{home?tr("Bài tập hôm nay","Today's workout","今日の運動"):iso(d)}{r.split!=="auto"&&<span className="ml-2 text-primary-text">· {splitLabels[r.split]}</span>}</strong>
-      {home && <Link className="text-sm text-primary-text" href={"/"+locale+"/workout?tab=history"}>Workout →</Link>}
+      <strong>{home?tr("Bài tập hôm nay","Today's workout","今日の運動"):tr("Tập luyện","Training","運動")}{r.split!=="auto"&&<span className="ml-2 text-primary-text">· {splitLabels[r.split]}</span>}</strong>
     </div>
     {empty?<div className="flex flex-1 flex-col items-center justify-center gap-2 py-6">
       <EmptyArt text={!p&&home?tr("Chưa thiết lập lịch tập cho hôm nay.","No workout scheduled for today.","今日のトレーニング予定はありません。"):
@@ -185,17 +183,16 @@ function Workspace({j,today,home,save,api,preview=false}:{api?:Coaching;preview?
     </p>}
     {!!(log.minutes||log.cardio||log.burned)&&<p className="text-sm text-muted-foreground">{tr("Đã ghi","Logged","記録")} · {log.minutes} min · Cardio {log.cardio} min · {log.estimatedBurn?"≈ ":""}{log.burned??0} kcal</p>}
     {log.minutes<log.cardio&&<p role="alert">{tr("Tổng thời gian phải bao gồm cả phút cardio.","Total time must include cardio minutes.","合計時間には有酸素運動を含めてください。")}</p>}
+    {log.finished && <Button className="self-start" variant="outline" onClick={()=>patch({})}>{tr("Sửa buổi tập","Edit workout","トレーニングを編集")}</Button>}
     {!!log.rows.length&&<SessionSets key={String(log.finished)} {...{log,targets,prior}} live={d===today} update={rows=>patch({rows})}/>}
     </>}
     <div className={groups}>
       {!empty&&entry}
       {!log.finished && !!log.rows.length && <Button variant="outline" disabled={log.rows.some(r=>!r.reps)} onClick={()=>patch({rows:log.rows.map(r=>r.skipped?r:({...r,done:true}))})}>{tr("Chọn tất cả","Check all","全選択")}</Button>}
-      {!empty&&(log.finished ? !home && <Button onClick={()=>patch({})}>{tr("Sửa","Edit","編集")}</Button> :
-        <Button disabled={(!done.length&&!log.cardio)||log.minutes<log.cardio} onClick={()=>patch({finished:true})}>{tr("Kết thúc buổi tập","Finish session","終了")}</Button>)}
+      {!empty&&!log.finished&&<Button disabled={(!done.length&&!log.cardio)||log.minutes<log.cardio} onClick={()=>patch({finished:true})}>{tr("Kết thúc buổi tập","Finish session","終了")}</Button>}
       {!home && j.logs[d] && <Button variant="destructive" onClick={async ()=>{
         if(await ask(tr("Xóa kết quả?","Delete log?","削除？"))){const logs={...j.logs};delete logs[d];save({...j,logs},d)}
       }}>{tr("Xóa","Delete","削除")}</Button>}
-      {home && <Link href={"/"+locale+"/workout?history=1"}>{history} →</Link>}
     </div>
   </Card>;
 
@@ -204,13 +201,14 @@ function Workspace({j,today,home,save,api,preview=false}:{api?:Coaching;preview?
     {journal}
   </>;
   if(["history","nutrition","habits"].includes(tab))return <><MemberBreadcrumb journal/>
+    <JournalPanel {...{j,d,today,pick,save,tab,change,labels}} workout={journal}/>
     {p&&goalForDay?<Card className="p-4"><strong>{goalForDay.name} · {goalForDay.trainerName??tr("Cá nhân","Personal","個人")}</strong>
       <div className={groups}>{p.goal}<Button variant="outline" onClick={()=>select(p.start)}>{tr("Xem Phase","View phase","詳細")}</Button></div></Card>:
-      <Card className="p-4"><span>{tr("Nhật ký ngoài kế hoạch","Unscheduled journal","予定外")}</span>
-      {available&&<Button variant="outline" className="self-end" onClick={async()=>{
+      available && <Card className="p-4"><span>{tr("Nhật ký ngoài kế hoạch","Unscheduled journal","予定外")}</span>
+      <Button variant="outline" className="self-end" onClick={async()=>{
         if(await ask(tr("Liên kết ngày này với","Link this day to","関連付け")+" "+available.goal+"?"))save(linkDay(j,d,available),d)
-      }}>{tr("Liên kết kế hoạch","Link plan","予定と連携")}</Button>}</Card>}
-    <JournalPanel {...{j,d,today,pick,save,tab,change,labels}} workout={journal}/></>;
+      }}>{tr("Liên kết kế hoạch","Link plan","予定と連携")}</Button></Card>}
+  </>;
   function backToGoals(){configure(undefined);select(0)}
   if(setup&&(!setup.editing||j.goal?.source!=="TRAINER"))return <>
     <MemberBreadcrumb onBack={backToGoals} detail={setup.editing?tr("Sửa kế hoạch","Edit plan","編集"):tr("Thêm mục tiêu","New goal","目標追加")}/>
