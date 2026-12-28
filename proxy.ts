@@ -1,11 +1,8 @@
-<<<<<<< Updated upstream
-import {previewScreen} from "./lib/member-preview";
-=======
-import {demoRole} from "./modules/portfolio/identity";
->>>>>>> Stashed changes
-import {localGym} from "./lib/local-gym";
+import { previewScreen } from "./lib/member-preview";
+import { demoRole } from "./modules/portfolio/identity";
+import { localGym } from "./lib/local-gym";
 import { NextRequest, NextResponse } from "next/server";
-import {sessionUser} from "./lib/member-session";
+import { sessionUser } from "./lib/member-session";
 
 import { defaultLocale, locales } from "./i18n/types";
 
@@ -44,19 +41,30 @@ export function proxy(req: NextRequest) {
   if (/^\/(en|vi|ja)\/demo\/?$/.test(pathname)) {
     const view = req.nextUrl.searchParams.get("view");
     const screen = view === "workout" || view === "classes" ? view : "home";
-    return NextResponse.redirect(new URL(`/${getLocale(pathname)}/${screen}?demo=1`, req.url));
+    return NextResponse.redirect(
+      new URL(`/${getLocale(pathname)}/${screen}?demo=1`, req.url),
+    );
   }
-  if (getLocale(pathname) && previewScreen(pathname) && req.nextUrl.searchParams.get("demo") === "1") {
+  if (
+    getLocale(pathname) &&
+    previewScreen(pathname) &&
+    req.nextUrl.searchParams.get("demo") === "1"
+  ) {
     return NextResponse.next();
   }
-  if(localGym() && /^\/(en|vi|ja)\/(member|login|register)\/?$/.test(pathname)){
-    const [,lang,page]=pathname.split("/");
-    if(page==="member")return NextResponse.next();
-    return NextResponse.redirect(new URL("/"+lang+"/member?mode="+page,req.url));
+  if (
+    localGym() &&
+    /^\/(en|vi|ja)\/(member|login|register)\/?$/.test(pathname)
+  ) {
+    const [, lang, page] = pathname.split("/");
+    if (page === "member") return NextResponse.next();
+    return NextResponse.redirect(
+      new URL("/" + lang + "/member?mode=" + page, req.url),
+    );
   }
-  const cookie=req.cookies.get("accessToken")?.value;
-  const token=sessionUser(cookie);
-  if(cookie&&!token)req.cookies.delete("accessToken");
+  const cookie = req.cookies.get("accessToken")?.value;
+  const token = sessionUser(cookie);
+  if (cookie && !token) req.cookies.delete("accessToken");
 
   const locale = getLocale(pathname);
 
@@ -67,19 +75,25 @@ export function proxy(req: NextRequest) {
       preferredLocale as (typeof locales)[number],
     )
       ? preferredLocale
-      : pathname === "/" && !token ? "vi" : defaultLocale;
+      : pathname === "/" && !token
+        ? "vi"
+        : defaultLocale;
 
     const url = req.nextUrl.clone();
 
-    url.pathname = pathname === "/"
-      ? `/${targetLocale}/home`
-      : `/${targetLocale}${pathname}`;
+    url.pathname =
+      pathname === "/"
+        ? `/${targetLocale}/home`
+        : `/${targetLocale}${pathname}`;
 
     return NextResponse.redirect(url);
   }
 
-  const pathnameWithoutLocale = pathname.slice(locale.length + 1).replace(/\/$/, "") || "/";
-  const isAuthPage = ["/login", "/register", "/forgot-password"].includes(pathnameWithoutLocale);
+  const pathnameWithoutLocale =
+    pathname.slice(locale.length + 1).replace(/\/$/, "") || "/";
+  const isAuthPage = ["/login", "/register", "/forgot-password"].includes(
+    pathnameWithoutLocale,
+  );
 
   if (pathnameWithoutLocale === "/") {
     const url = req.nextUrl.clone();
@@ -87,7 +101,11 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const demo = demoRole(req.cookies.get("falizDemo")?.value) && /^\/(home|workout|classes|membership|profile|feeds|explore|settings|about)\/?$/.test(pathnameWithoutLocale);
+  const demo =
+    demoRole(req.cookies.get("falizDemo")?.value) &&
+    /^\/(home|workout|classes|membership|profile|feeds|explore|settings|about)\/?$/.test(
+      pathnameWithoutLocale,
+    );
   if (!token && !demo && !isAuthPage && pathnameWithoutLocale !== "/home") {
     return NextResponse.redirect(new URL(`/${locale}/login`, req.url));
   }
@@ -96,9 +114,11 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(new URL(`/${locale}/home`, req.url));
   }
 
-  return NextResponse.next({request:{headers:req.headers}});
+  return NextResponse.next({ request: { headers: req.headers } });
 }
 
 export const config = {
-  matcher: ["/((?!_next|api|favicon.ico|robots.txt|sitemap.xml|log-in-background.jpg).*)"],
+  matcher: [
+    "/((?!_next|api|favicon.ico|robots.txt|sitemap.xml|log-in-background.jpg).*)",
+  ],
 };
