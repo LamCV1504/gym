@@ -6,11 +6,12 @@ import {MemberBreadcrumb, scrollContentToTop} from "@/components/layout/member-b
 import {useTranslation} from "react-i18next";
 import {GoalCharts,GoalTimeline,heading} from "./goal-charts";
 import {GradientBadge} from "@/components/common/gradient-badge";
-import {ArrowUpRight,BicepsFlexed,Droplets,Ruler,Weight} from "lucide-react";
+import {ArrowUpRight,BicepsFlexed,Droplets,Ruler,Trash2,Weight} from "lucide-react";
 import {Card,CardHeader,CardContent,CardTitle,CardDescription,CardAction} from "@/components/ui/card";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
 import {Progress} from "@/components/ui/progress";
+import { ListSearch, matchesSearch } from "@/components/ui/list-tools";
 import {GoalFilter} from "./goal-filter";
 import {filterGoals,goalList,type GoalSource,type GoalStatus} from "./goal-list";
 import {MemberCoaching} from "./coaching-panel";
@@ -33,6 +34,7 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
   const {t}=useTranslation();
   const [history,show]=useState<number>();
   const entry=history==null?undefined:j.history?.[history];
+  const [search,setSearch]=useState("");
   const [statuses,setStatuses]=useState<GoalStatus[]>([]);
   const [source,setSource]=useState<GoalSource|"all">("all");
   const labels={
@@ -44,7 +46,7 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
   };
   const plans=coaching?.data?.plans??[];
   const {current,others}=goalList(j,plans,today);
-  const visible=filterGoals(others,statuses,source);
+  const visible=filterGoals(others,statuses,source).filter(item=>matchesSearch(item.goal.name,search));
   const activePT=plans.find(r=>r.id===current?.id&&!r.closed);
   const goal=entry?.goal??current;
   const readOnly=goal?.source==="TRAINER";
@@ -76,14 +78,17 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
     <MemberBreadcrumb detail={entry?.goal.name} onBack={()=>show(undefined)}/>
     {!entry&&!current&&<Card role="region" aria-labelledby="current-title">
       <CardHeader><CardTitle className={heading} id="current-title">{tr("Mục tiêu hiện tại","Current goal","現在の目標")}</CardTitle></CardHeader>
-      <CardContent className="min-h-12"/>
+      <CardContent className="flex flex-col items-center">
+        <EmptyArt text={tr("Bạn chưa có mục tiêu hiện tại.","You have no active goal.","現在の目標はありません。")}/>
+        <Button onClick={create}>+ {tr("Thêm mục tiêu","Add goal","目標を追加")}</Button>
+      </CardContent>
     </Card>}
     {goal&&stats&&<Card variant={entry?"default":"featured"} role="region" aria-labelledby="current-title">
       <CardContent className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-2">
           <CardTitle className={heading}>{entry?tr("Mục tiêu đã lưu","Archived goal","過去の目標"):tr("Mục tiêu hiện tại","Current goal","現在の目標")}</CardTitle>
         <div className={groups}>
-          <h1 id="current-title" className="text-2xl font-semibold">{goal.name}</h1>
+          <span id="current-title" className={entry ? "sr-only" : "text-2xl font-semibold"}>{goal.name}</span>
           <Badge variant="secondary">{readOnly?"PT · "+goal.trainerName:tr("Kế hoạch cá nhân","Personal plan","個人計画")}</Badge>
           <GradientBadge variant={entry?"success":started?"warning":"default"}>
             {entry?tr("Đã lưu","Archived","履歴"):ready?tr("Chờ xác nhận","Awaiting confirmation","確認待ち"):started?tr("Đang thực hiện","In progress","進行中"):tr("Đã lên kế hoạch","Planned","計画済み")}
@@ -177,7 +182,8 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
     {!entry&&<Card role="region" aria-labelledby="others-title">
       <CardHeader className="flex flex-wrap items-center justify-between gap-2">
         <CardTitle className={heading} id="others-title">{tr("Mục tiêu khác","Other goals","その他の目標")} · {otherCount}</CardTitle>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <ListSearch value={search} change={setSearch} label={tr("Tìm mục tiêu","Search goals","目標を検索")}/>
           <GoalFilter {...{statuses,setStatuses,source,setSource,labels}}/>
           <Button onClick={create}>+ {tr("Thêm mục tiêu","Add goal","目標を追加")}</Button>
         </div>
@@ -224,6 +230,22 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
             <div className="flex flex-wrap items-center gap-2 lg:justify-end">
               {result&&<div className="flex w-28 items-center gap-2"><Progress className="flex-1" value={result.progress}/><strong>{result.progress}%</strong></div>}
               {status==="scheduled"?<Button size="sm" variant="outline" onClick={edit}>{tr("Sửa mục tiêu","Edit goal","編集")}</Button>:(!complete||g.source==="TRAINER")&&(!readOnly||(status==="draft"&&!j.builder?.editing))&&<Button size="sm" onClick={()=>resume(index)}>{g.source==="TRAINER"?"Sao chép":tr("Tiếp tục","Resume","再開")} →</Button>}
+              {status==="draft" && (
+                <Button
+                  type="button" variant="ghost" size="icon-sm"
+                  className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  aria-label={tr("Xóa bản nháp mục tiêu","Delete goal draft","目標の下書きを削除")}
+                  title={tr("Xóa bản nháp","Delete draft","下書きを削除")}
+                  onClick={async () => {
+                    if (!await ask(tr("Xóa bản nháp mục tiêu này? Không thể hoàn tác.","Delete this goal draft? This cannot be undone.","目標の下書きを削除しますか？元に戻せません。"))) return;
+                    save(j.builder
+                      ? {...j, builder: undefined}
+                      : {...j, goalDraft: undefined, pending: undefined, draft: undefined});
+                  }}
+                >
+                  <Trash2 aria-hidden />
+                </Button>
+              )}
               {index!==undefined&&<Button size="sm" variant="outline" onClick={()=>{show(index);scrollContentToTop()}}>{tr("Xem kết quả","View results","結果を見る")}</Button>}
             </div>
           </article>

@@ -1,0 +1,38 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import Database from "better-sqlite3";
+import { changeMoment, expireMoments, feed, initMoments, momentPhoto } from "./moments";
+
+test("visibility, media, interactions, blocks, deletion and expiry", () => {
+  const db = new Database(":memory:");
+  initMoments(db);
+  const run = (id:string,body:object) => changeMoment(db,{id,name:id},body);
+  const post = {action:"post",kind:"PR",caption:"100 kg",photo:"data:image/jpeg;base64,/9j/AA==",privacy:"private"};
+  const {id} = run("a",post)!;
+  assert.equal(feed(db,"b").stories.length,0);
+  assert.equal(momentPhoto(db,"b",id),undefined);
+  assert.equal(run("b",{action:"delete",id}),null);
+  assert.equal(run("b",{action:"follow",id}),null);
+  run("a",{action:"privacy",id,privacy:"public"});
+  assert.ok(momentPhoto(db,"b",id));
+  run("b",{action:"follow",id});
+  run("b",{action:"seen",ids:[id]});
+  run("b",{action:"react",reaction:"🔥",id});
+  run("b",{action:"reply",text:"Nice!",id});
+  assert.equal(feed(db,"a").stories[0].views,1);
+  assert.deepEqual(feed(db,"a").stories[0].reactions,["b 🔥"]);
+  assert.deepEqual(feed(db,"a").stories[0].replies,["b: Nice!"]);
+  assert.deepEqual(feed(db,"c").stories[0].replies,[]);
+  run("a",{action:"privacy",id,privacy:"followers"});
+  assert.ok(feed(db,"b").stories[0].seen);
+  assert.equal(feed(db,"c").stories.length,0);
+  run("b",{action:"block",id});
+  assert.equal(momentPhoto(db,"b",id),undefined);
+  run("a",{action:"delete",id});
+  assert.equal(feed(db,"a").stories.length,0);
+  run("a",post);
+  expireMoments(db,Date.now()+86400000);
+  assert.equal(feed(db,"a").stories.length,0);
+  assert.equal(db.prepare("SELECT count(*) FROM moment_actions").pluck().get(),0);
+  db.close();
+});

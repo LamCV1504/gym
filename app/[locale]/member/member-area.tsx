@@ -1,4 +1,5 @@
 "use client";
+import { GymLogo } from "@/components/layout/logo";
 import {useEffect,useState,type FormEvent} from "react";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
@@ -50,15 +51,15 @@ export function MemberArea({register}:{register:boolean}){
    finally{setBusy(false)}
  }
  return <main className="w-full max-w-5xl mx-auto px-5 py-10 space-y-6">
-   <header className="flex items-center justify-between"><b className="text-xl italic">FALIZ GYM <small className="text-primary-text not-italic text-xs"> / Local</small></b>
+   <header className="flex items-center justify-between"><b className="text-xl italic"><GymLogo /> <small className="text-primary-text not-italic text-xs"> / Local</small></b>
    {data&&<Button variant="outline" disabled={busy} onClick={()=>submit("logout")}>Sign out</Button>}</header>
    {error&&<p role="alert" className="text-destructive">{error}</p>}
    {!data?<form className={panel+" mx-auto max-w-md"} onSubmit={e=>submit(create?"register":"login",e)}>
      <h1 className="text-2xl font-semibold">{create?"Create your account":"Member sign in"}</h1>
      {create&&<label className="block">Name<Input name="name" required maxLength={100}/></label>}
      <label className="block">Email<Input name="email" type="email" required autoComplete="username"/></label>
-     <label className="block">Password<Input name="password" type="password" required minLength={create?12:1} maxLength={128} autoComplete={create?"new-password":"current-password"}/></label>
-     {create&&<small className="block">Use at least 12 characters.</small>}
+     <label className="block">Password<Input name="password" type="password" required minLength={create?6:1} maxLength={128} autoComplete={create?"new-password":"current-password"}/></label>
+     {create&&<small className="block">Use at least 6 characters.</small>}
      <Button disabled={busy} type="submit">{create?"Create account":"Sign in"}</Button>
      <Button type="button" variant="ghost" onClick={()=>{setCreate(!create);setError("")}}>{create?"Use existing account":"Register"}</Button>
    </form>:<>

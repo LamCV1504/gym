@@ -1,11 +1,14 @@
 "use client";
 
+import { useId } from "react";
 import { motion } from "framer-motion";
 
 export function LogoLiquid({ collapsed = false }: { collapsed?: boolean }) {
 
+  const gradient = useId();
   return (
     <motion.svg
+      aria-hidden="true"
       width="40"
       height="40"
       viewBox="0 0 100 100"
@@ -14,7 +17,7 @@ export function LogoLiquid({ collapsed = false }: { collapsed?: boolean }) {
       whileHover={{ scale: 1.05 }}
     >
       <defs>
-        <linearGradient id="falizGradient" x1="0" x2="1">
+        <linearGradient id={gradient} x1="0" x2="1">
           <stop offset="0%" stopColor="#ffaa00" />
           <stop offset="100%" stopColor="#ff6a00" />
         </linearGradient>
@@ -26,7 +29,7 @@ export function LogoLiquid({ collapsed = false }: { collapsed?: boolean }) {
         width="14"
         height="80"
         rx="10"
-        fill="url(#falizGradient)"
+        fill={`url(#${gradient})`}
         animate={{
           scaleY: collapsed ? 0.9 : 1,
         }}
@@ -44,7 +47,7 @@ export function LogoLiquid({ collapsed = false }: { collapsed?: boolean }) {
         rx="7"
         style={{ originX: 0 }}
         height="14"
-        fill="url(#falizGradient)"
+        fill={`url(#${gradient})`}
         animate={{
           x: collapsed ? 34 : 48,
           scaleX: collapsed ? 42 / 50 : 1,
@@ -63,7 +66,7 @@ export function LogoLiquid({ collapsed = false }: { collapsed?: boolean }) {
         rx="7"
         style={{ originX: 0 }}
         height="14"
-        fill="url(#falizGradient)"
+        fill={`url(#${gradient})`}
         animate={{
           x: collapsed ? 34 : 42,
           scaleX: collapsed ? 30 / 38 : 1,
@@ -76,5 +79,14 @@ export function LogoLiquid({ collapsed = false }: { collapsed?: boolean }) {
         }}
       />
     </motion.svg>
+  );
+}
+
+export function GymLogo({ collapsed = false }: { collapsed?: boolean }) {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap align-middle text-base font-bold not-italic tracking-tight">
+      <LogoLiquid collapsed={collapsed} />
+      <span className={collapsed ? "sr-only" : undefined}>FALIZ GYM</span>
+    </span>
   );
 }

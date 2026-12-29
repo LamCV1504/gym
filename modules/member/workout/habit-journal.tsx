@@ -10,7 +10,7 @@ import {Progress} from "@/components/ui/progress";
 import {useClasses} from "../classes/hooks/use-classes";
 import {Field} from "./fields";
 import {heading} from "./goal-charts";
-import {iso,type Journal} from "./model";
+import {type Journal} from "./model";
 import {daily,fraction,units} from "./tracking";
 import type {Save} from "./use-journal";
 
@@ -55,7 +55,7 @@ export function HabitJournal({j,d,save}:{j:Journal;d:number;save:Save}){
   }}>
     <Card>
       <CardHeader>
-        <CardTitle className={heading}>{iso(d)} · {tr("Thói quen & phục hồi","Habits & recovery","習慣・回復")}</CardTitle>
+        <CardTitle className={heading}>{tr("Thói quen & phục hồi","Habits & recovery","習慣・回復")}</CardTitle>
         <CardDescription>{habits.length?
           tr("Đã ghi","Logged","記録済み")+" "+recorded.length+"/"+habits.length+" · "+tr("Đạt mục tiêu","Targets met","達成")+" "+recorded.filter(h=>h.value>=h.target).length+"/"+habits.length+" · "+tr("Tuân thủ theo kế hoạch","Plan adherence","計画達成率")+" "+(habitScore==null?"—":Math.round(habitScore*100)+"%"):
           tr("Hôm nay không có lịch thói quen. Bạn vẫn có thể ghi nhật ký.","No scheduled habits. You can still log entries.","予定なし。記録は可能です。")}</CardDescription>

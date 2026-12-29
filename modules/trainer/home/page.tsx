@@ -53,7 +53,7 @@ function DemoAttendance() {
   const stamp = (time:number)=>format(time,locale,{dateStyle:"medium"});
   return <section className="mx-auto max-w-4xl space-y-4 pb-12">
 
-    <h1 className="text-2xl font-semibold">{demoTrainer} · {tr("Điểm danh","Attendance","出欠")}</h1>
+    <h1 className="sr-only">{demoTrainer} · {tr("Điểm danh","Attendance","出欠")}</h1>
     <p className="text-sm text-muted-foreground">{tr("Demo · Chỉ dữ liệu hội viên trên thiết bị này. Xác nhận vắng hoặc PT hủy sẽ hoàn lượt.","Demo · Local member only. Absence or trainer cancellation releases the credit.","デモ・欠席、取消で利用枠を返却")}</p>
     <div className="flex flex-wrap items-center gap-2">
       <Button variant={roster?"default":"outline"} onClick={()=>{edit(null);setRoster(true);}}>{tr("Đã đăng ký","Bookings","予約")}</Button>

@@ -14,6 +14,7 @@ const trigger = "h-8 w-full min-w-0 justify-between rounded-lg border-input px-2
 const popup = "data-open:animate-none data-closed:animate-none";
 
 type DateProps = Pick<ComponentProps<"button">, "id" | "disabled" | "aria-label" | "aria-describedby" | "aria-invalid" | "ref" | "onBlur"> & {
+  placeholder?: string;
   name?: string;
   value?: string;
   defaultValue?: string;
@@ -23,7 +24,7 @@ type DateProps = Pick<ComponentProps<"button">, "id" | "disabled" | "aria-label"
   onValueChange?: (date: string) => void;
 };
 
-export function DatePicker({ name, value, defaultValue = "", min, max, required, onValueChange, ...props }: DateProps) {
+export function DatePicker({ name, value, defaultValue = "", min, max, required, onValueChange, placeholder, ...props }: DateProps) {
   const [open, setOpen] = useState(false);
   const [local, setLocal] = useState(defaultValue);
   const { locale } = useParams();
@@ -38,7 +39,9 @@ export function DatePicker({ name, value, defaultValue = "", min, max, required,
       {name && <input type="hidden" name={name} value={current} disabled={props.disabled} />}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger {...props} type="button" render={<Button variant="outline" className={trigger} />}>
-          {selected ? format(selected, "P", { locale: language }) : "—"}
+          {selected ? format(selected, "P", { locale: language }) : placeholder ? (
+            <span className="text-muted-foreground">{placeholder}</span>
+          ) : "—"}
           <CalendarDays className="size-4 text-muted-foreground" />
         </PopoverTrigger>
         <PopoverContent align="start" className={`w-auto p-0 ${popup}`}>

@@ -3,42 +3,83 @@
 import Link from "@/components/layout/member-link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Compass, Dumbbell, Home, IdCard } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  Dumbbell,
+  Home,
+  IdCard,
+} from "lucide-react";
 import { useSidebar } from "@/context/sidebar-context";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { LogoLiquid } from "@/components/layout/logo";
-import {useMember} from "@/stores/demo-member";
+import { useMember } from "@/stores/demo-member";
+import { leaveDemo } from "@/modules/portfolio/exit";
+import { GymLogo } from "@/components/layout/logo";
+import { useAuthStore } from "@/stores/auth-store";
 import { CurrentPlanCard } from "@/modules/member/components/current-plan-card";
 
 type Destination = { label: string; href: string; external?: boolean };
 type Group = { label: string; icon: typeof Home; links: Destination[] };
 
 const groups: Group[] = [
-  { label: "Workout", icon: Dumbbell, links: [
-    { label: "Goals & Phases", href: "/workout?tab=overview" },
-    { label: "Daily Journal", href: "/workout?tab=history" },
-  ] },
-  { label: "Services", icon: IdCard, links: [
-    { label: "Membership", href: "/membership" },
-    { label: "Classes", href: "/classes" },
-  ] },
-  { label: "Explore", icon: Compass, links: [
-    { label: "Exercise Library", href: "/explore" },
-    { label: "Community", href: "/feeds" },
-    { label: "About Faliz", href: "/about", external: true },
-  ] },
+  {
+    label: "Workout",
+    icon: Dumbbell,
+    links: [
+      { label: "Goals & Phases", href: "/workout?tab=overview" },
+      { label: "Daily Journal", href: "/workout?tab=history" },
+    ],
+  },
+  {
+    label: "Services",
+    icon: IdCard,
+    links: [
+      { label: "Membership", href: "/membership" },
+      { label: "Classes", href: "/classes" },
+    ],
+  },
+  {
+    label: "Explore",
+    icon: Compass,
+    links: [
+      { label: "Exercise Library", href: "/explore" },
+      { label: "Community", href: "/feeds" },
+      { label: "About Faliz", href: "/about", external: true },
+    ],
+  },
 ];
 
 const heading = "text-[11px] font-semibold uppercase tracking-[0.18em]";
-const activeStyle = "bg-linear-to-r from-primary/15 to-primary/3 text-primary-text";
-const row = cn(heading, "flex min-h-11 w-full items-center gap-3 rounded-xl text-muted-foreground transition-colors hover:bg-primary/8 hover:text-foreground");
+const activeStyle =
+  "bg-linear-to-r from-primary/15 to-primary/3 text-primary-text";
+const row = cn(
+  heading,
+  "flex min-h-11 w-full items-center gap-3 rounded-xl text-muted-foreground transition-colors hover:bg-primary/8 hover:text-foreground",
+);
 
-function MenuGroup({ group, current, prefix, collapsed }: {
-  group: Group; current: string; prefix: string; collapsed: boolean;
+function MenuGroup({
+  group,
+  current,
+  prefix,
+  collapsed,
+}: {
+  group: Group;
+  current: string;
+  prefix: string;
+  collapsed: boolean;
 }) {
-  const active = group.links.some(link => link.href === current);
+  const active = group.links.some((link) => link.href === current);
   const [expanded, setExpanded] = useState(true);
   const [open, setOpen] = useState(false);
   const [previous, setPrevious] = useState(current);
@@ -49,34 +90,73 @@ function MenuGroup({ group, current, prefix, collapsed }: {
   }
 
   const links = group.links.map(({ href, label, external }) => (
-    <Link key={href} href={prefix + href} aria-current={current === href ? "page" : undefined}
-      target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}
+    <Link
+      key={href}
+      href={prefix + href}
+      aria-current={current === href ? "page" : undefined}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
       onClick={() => setOpen(false)}
-      className={cn("flex items-center justify-between rounded-lg px-3 py-2 text-[13px] text-muted-foreground hover:bg-primary/8 hover:text-foreground",
-        current === href && activeStyle)}>
-      {label}{external && <ArrowUpRight size={14} aria-hidden="true" />}
+      className={cn(
+        "flex items-center justify-between rounded-lg px-3 py-2 text-[13px] text-muted-foreground hover:bg-primary/8 hover:text-foreground",
+        current === href && activeStyle,
+      )}
+    >
+      {label}
+      {external && <ArrowUpRight size={14} aria-hidden="true" />}
     </Link>
   ));
 
-  if (collapsed) return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger openOnHover delay={120} closeDelay={180} aria-label={group.label}
-        className={cn(row, "justify-center data-popup-open:bg-primary/10", active && activeStyle)}>
-        <group.icon size={18} />
-      </PopoverTrigger>
-      <PopoverContent side="right" align="start" sideOffset={12} className="w-48 gap-0 rounded-xl p-2">
-        <PopoverTitle className={cn(heading, "px-3 py-2 text-muted-foreground")}>{group.label}</PopoverTitle>
-        {links}
-      </PopoverContent>
-    </Popover>
-  );
+  if (collapsed)
+    return (
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          openOnHover
+          delay={120}
+          closeDelay={180}
+          aria-label={group.label}
+          className={cn(
+            row,
+            "justify-center data-popup-open:bg-primary/10",
+            active && activeStyle,
+          )}
+        >
+          <group.icon size={18} />
+        </PopoverTrigger>
+        <PopoverContent
+          side="right"
+          align="start"
+          sideOffset={12}
+          className="w-48 gap-0 rounded-xl p-2"
+        >
+          <PopoverTitle
+            className={cn(heading, "px-3 py-2 text-muted-foreground")}
+          >
+            {group.label}
+          </PopoverTitle>
+          {links}
+        </PopoverContent>
+      </Popover>
+    );
 
   return (
     <div>
-      <Button variant="custom" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
-        className={cn(row, "px-3", active && "text-primary-text")}>
-        <group.icon size={17} />{group.label}
-        <ChevronDown size={14} className={cn("ml-auto transition-transform", !expanded && "-rotate-90")} />
+      <Button
+        variant="custom"
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}
+        className={cn(row, "px-3", active && "text-primary-text")}
+      >
+        <group.icon size={17} />
+        {group.label}
+        <ChevronDown
+          size={14}
+          className={cn(
+            "ml-auto transition-transform",
+            !expanded && "-rotate-90",
+          )}
+        />
       </Button>
       {expanded && <div className="ml-7 space-y-0.5">{links}</div>}
     </div>
@@ -92,9 +172,13 @@ export function Sidebar() {
 
   const prefix = "/" + pathname.split("/")[1];
   const path = pathname.slice(prefix.length);
-  const current = path === "/workout"
-    ? params.has("history") || ["history","nutrition","habits"].includes(params.get("tab")??"") ? "/workout?tab=history" : "/workout?tab=overview"
-    : path;
+  const current =
+    path === "/workout"
+      ? params.has("history") ||
+        ["history", "nutrition", "habits"].includes(params.get("tab") ?? "")
+        ? "/workout?tab=history"
+        : "/workout?tab=overview"
+      : path;
   return (
     <aside className="sticky top-0 self-start py-4 pl-4">
       <div
@@ -112,7 +196,8 @@ export function Sidebar() {
         <div className="pointer-events-none absolute -left-10 top-0 h-full w-32 bg-[radial-gradient(circle_at_left,color-mix(in_oklab,var(--primary)_10%,transparent),transparent_70%)] blur-xl" />
 
         <Button
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={toggle}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          onClick={toggle}
           variant="ghost"
           className="text-primary-text absolute -right-3 top-6 z-20 w-7 h-7 rounded-full bg-card backdrop-blur-md shadow-lg flex items-center justify-center hover:scale-110 transition"
         >
@@ -125,21 +210,53 @@ export function Sidebar() {
             collapsed ? "justify-center" : "justify-start",
           )}
         >
-          <LogoLiquid collapsed={collapsed} />
-          {!collapsed && (
-            <span className="ml-3 font-bold text-lg text-muted-foreground">
-              Faliz Gym
-            </span>
-          )}
+          <GymLogo collapsed={collapsed} />
         </div>
 
-        <nav aria-label="Main" className="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 [scrollbar-width:thin]">
-          <Link href={prefix + "/home"} aria-label="Overview" title={collapsed ? "Overview" : undefined}
+        <nav
+          aria-label="Main"
+          className="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 [scrollbar-width:thin]"
+        >
+          {user.id.startsWith("showcase-") && (
+            <Button
+              variant="outline"
+              className="w-full"
+              title="Switch demo role"
+              onClick={() => leaveDemo(prefix.slice(1), true)}
+            >
+              {collapsed
+                ? "Demo"
+                : "Demo / " +
+                  (user.role === "admin"
+                    ? "Branch Manager"
+                    : user.role === "trainer"
+                      ? "PT"
+                      : "Member")}
+            </Button>
+          )}
+          <Link
+            href={prefix + "/home"}
+            aria-label="Home"
+            title={collapsed ? "Home" : undefined}
             aria-current={current === "/home" ? "page" : undefined}
-            className={cn(row, collapsed ? "justify-center" : "px-3", current === "/home" && activeStyle)}>
-            <Home size={17} />{!collapsed && "Overview"}
+            className={cn(
+              row,
+              collapsed ? "justify-center" : "px-3",
+              current === "/home" && activeStyle,
+            )}
+          >
+            <Home size={17} />
+            {!collapsed && "Home"}
           </Link>
-          {groups.map(group => <MenuGroup key={group.label} group={group} prefix={prefix} current={current} collapsed={collapsed} />)}
+          {groups.map((group) => (
+            <MenuGroup
+              key={group.label}
+              group={group}
+              prefix={prefix}
+              current={current}
+              collapsed={collapsed}
+            />
+          ))}
         </nav>
         {!collapsed && user.role === "member" && <CurrentPlanCard />}
       </div>

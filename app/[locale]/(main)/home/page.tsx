@@ -1,3 +1,4 @@
+import { demoRole } from "@/modules/portfolio/identity";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { LandingPage } from "@/modules/landing/landing-page";
@@ -10,7 +11,10 @@ const description =
   "Khám phá FALIZ Gym, từ tập sức mạnh, cardio và lớp nhóm đến chương trình PT 1:1. Tìm hiểu gói hội viên và điểm tập tại TP. Hồ Chí Minh.";
 
 export async function generateMetadata(): Promise<Metadata> {
-  if ((await cookies()).get("accessToken")?.value) {
+  if (
+    (await cookies()).get("accessToken")?.value ||
+    demoRole((await cookies()).get("falizDemo")?.value)
+  ) {
     return { title: "Trang hội viên | FALIZ Gym", robots: { index: false } };
   }
 
@@ -40,12 +44,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage({
-  params, searchParams,
+  params,
+  searchParams,
 }: {
-  searchParams: Promise<{demo?:string}>;
+  searchParams: Promise<{ demo?: string }>;
   params: Promise<{ locale: Locale }>;
 }) {
-  if ((await searchParams).demo === "1" || (await cookies()).get("accessToken")?.value) {
+  if (
+    (await cookies()).get("accessToken")?.value ||
+    demoRole((await cookies()).get("falizDemo")?.value)
+  ) {
     return <DashboardHome />;
   }
 

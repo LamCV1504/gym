@@ -1,17 +1,18 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { day, format } from "../schedule";
+import { DatePicker } from "@/components/ui/date-time-picker";
+import { iso, parse } from "../../workout/model";
+import { day } from "../schedule";
 import type { Translate } from "../hooks/use-classes";
 
-export function ClassCalendar({ start, locale, tr, move }: {
-  start: number; locale: string; tr: Translate; move: (offset: number) => void;
+export function ClassCalendar({ date, tr, pick }: {
+  date: number; tr: Translate; pick: (date: number) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 text-sm">
-      <Button variant="outline" size="icon" aria-label={tr("Tuần trước","Previous week","前週")} onClick={() => move(-1)}><ChevronLeft /></Button>
-      <strong className="tabular-nums">{format(start, locale, {day:"numeric",month:"short"})} – {format(start + 6 * day, locale, {day:"numeric",month:"short",year:"numeric"})}</strong>
-      <Button variant="outline" size="icon" aria-label={tr("Tuần sau","Next week","翌週")} onClick={() => move(1)}><ChevronRight /></Button>
-      <Button variant="ghost" onClick={() => move(0)}>{tr("Hôm nay","Today","今日")}</Button>
+    <div className="flex items-center gap-2 max-sm:w-full max-sm:justify-center">
+      <Button variant="outline" size="icon" aria-label={tr("Tuần trước","Previous week","前週")} onClick={() => pick(date - 7 * day)}><ChevronLeft /></Button>
+      <div><DatePicker aria-label={tr("Ngày","Date","日付")} value={iso(date)} required onValueChange={value => pick(parse(value))} /></div>
+      <Button variant="outline" size="icon" aria-label={tr("Tuần sau","Next week","翌週")} onClick={() => pick(date + 7 * day)}><ChevronRight /></Button>
     </div>
   );
 }

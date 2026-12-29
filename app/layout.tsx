@@ -2,6 +2,7 @@ import { QueryProvider } from "@/providers/query-providers";
 import { ThemeProvider } from "@/theme/theme-provider";
 import type { Metadata } from "next";
 import Inter from "next/font/local";
+import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 import { FormFeedback } from "@/components/ui/form-feedback";
 

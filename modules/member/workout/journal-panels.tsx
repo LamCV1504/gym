@@ -33,8 +33,9 @@ export function adherenceStats(j:Journal,dates:number[]){
   return {adherence,training:scores[0][0],nutrition,recovery,all,completed,due,records};
 }
 
-export function Summary({j,dates}:{j:Journal;dates:number[]}){
-  const {tr}=useClasses();
+export function Summary({j,week,today}:{j:Journal;week:number[];today:number}){
+  const {tr,locale}=useClasses();
+  const dates=week.filter(date=>date<=today);
   const {adherence,training,nutrition,recovery,all,completed,due,records}=adherenceStats(j,dates);
   const logged=tr("Ngày đã ghi","Days logged","記録日数");
   const sections=[
@@ -46,20 +47,51 @@ export function Summary({j,dates}:{j:Journal;dates:number[]}){
       detail:logged+": "+records.filter(r=>Object.values(r.values).some(v=>v!=null)).length+"/"+dates.length}
   ];
   const pct=(v:number|null)=>v==null?"—":Math.round(100*v)+"%";
-  return <Card size="sm"><CardHeader>
-    <CardTitle className={heading}>{tr("Tuân thủ trong tuần","Weekly adherence","週間達成率")} · {pct(adherence)}</CardTitle>
-    <CardDescription>{tr("Tập 40% · Dinh dưỡng 35% · Thói quen 25%. Chỉ tiêu chưa ghi được tính 0%.","Training 40% · Nutrition 35% · Habits 25%. Missing entries count as zero.","運動40%・栄養35%・習慣25%。未記録は0%。")}</CardDescription>
-  </CardHeader>
-  <CardContent className="grid gap-3 sm:grid-cols-3">
-    {sections.map(({name,icon:Icon,score,detail})=><div key={name} className="space-y-2">
-      <div className="flex items-center gap-2"><Icon size={16}/>{name}<strong>{pct(score)}</strong></div>
-      {score!=null&&<Progress value={100*score}/>}
-      <CardDescription>{detail}</CardDescription>
-    </div>)}
-  </CardContent>
-  <CardContent><CardDescription>
-    {tr("Khối lượng","Volume","総負荷")}: {dates.reduce((s,d)=>s+volume(sets(j.logs[d])),0)} kg · Cardio: {dates.reduce((s,d)=>s+(j.logs[d]?.cardio??0),0)} min · {tr("Tiêu hao","Burned","消費")}: {dates.some(d=>j.logs[d]?.burned!=null)?dates.reduce((s,d)=>s+(j.logs[d]?.burned??0),0):"—"} kcal
-  </CardDescription></CardContent></Card>;
+  const metrics = [
+    [tr("Khối lượng","Volume","総負荷"), dates.reduce((sum,d)=>sum+volume(sets(j.logs[d])),0).toLocaleString(locale), "kg"],
+    ["Cardio", dates.reduce((sum,d)=>sum+(j.logs[d]?.cardio??0),0), tr("phút","min","分")],
+    [tr("Tiêu hao","Burned","消費"), dates.some(d=>j.logs[d]?.burned!=null)
+      ? dates.reduce((sum,d)=>sum+(j.logs[d]?.burned??0),0).toLocaleString(locale) : "—", "kcal"],
+  ] as const;
+  return <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+    <figure className="min-w-0">
+      <figcaption className="flex items-center justify-between gap-2">
+        <strong className={heading}>{tr("Tuân thủ trong tuần","Weekly adherence","週間達成率")}</strong>
+        <strong className="text-2xl tabular-nums text-primary-text">{pct(adherence)}</strong>
+      </figcaption>
+      <div className="mt-2 grid grid-cols-7 gap-1 sm:gap-3">
+        {week.map(date=>{
+          const future=date>today;
+          const score=future?null:adherenceStats(j,[date]).adherence;
+          return <div key={date} className="flex flex-col items-center gap-1 text-[11px] tabular-nums"
+            title={iso(date)+" · "+pct(score)}>
+            <span className="font-medium">{pct(score)}</span>
+            <div className={`flex h-20 w-full max-w-8 items-end overflow-hidden rounded-md ${future?"border border-dashed":"bg-foreground/5"}`}>
+              {score!=null && <div className="w-full rounded-md bg-primary motion-safe:transition-[height]"
+                style={{height:Math.min(100,score*100)+"%"}}/>}
+            </div>
+            <span className={date===today?"font-bold text-primary-text":"text-muted-foreground"}>{format(date,locale,{weekday:"short"})}</span>
+          </div>;
+        })}
+      </div>
+      <CardDescription className="mt-3 text-xs">{tr("Tập 40% · Dinh dưỡng 35% · Thói quen 25%","Training 40% · Nutrition 35% · Habits 25%","運動40%・栄養35%・習慣25%")}</CardDescription>
+    </figure>
+    <div className="flex min-w-0 flex-col justify-between gap-4">
+      <div className="grid gap-3 sm:grid-cols-3">
+        {sections.map(({name,icon:Icon,score,detail})=><div key={name} className="space-y-2">
+          <div className="flex items-center gap-1.5 text-sm"><Icon size={15}/>{name}<strong className="ml-auto">{pct(score)}</strong></div>
+          <Progress value={100*(score??0)}/>
+          <CardDescription className="text-xs">{detail}</CardDescription>
+        </div>)}
+      </div>
+      <dl className="grid grid-cols-3 gap-2 rounded-xl bg-muted/60 p-3">
+        {metrics.map(([label,value,unit])=><div key={label}>
+          <dt className="text-xs text-muted-foreground">{label}</dt>
+          <dd className="mt-1 font-semibold tabular-nums sm:text-lg">{value} <span className="text-xs font-normal text-muted-foreground">{unit}</span></dd>
+        </div>)}
+      </dl>
+    </div>
+  </div>;
 }
 
 export function JournalPanel({j,d,today,pick,save,workout,tab,change,labels}:{
@@ -76,13 +108,16 @@ export function JournalPanel({j,d,today,pick,save,workout,tab,change,labels}:{
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className={heading}>{iso(week[0])} → {iso(week[6])}</CardTitle>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button size="icon" variant="outline" aria-label={tr("Tuần trước","Previous week","前週")} onClick={()=>pick(d-7*day)}><ChevronLeft/></Button>
-            <Button variant="secondary" onClick={()=>pick(today)}>{tr("Hôm nay","Today","今日")}</Button>
+            <div><DatePicker aria-label={tr("Ngày","Date","日付")} max={iso(today)} value={iso(d)} required onValueChange={date=>pick(parse(date))}/></div>
             <Button size="icon" variant="outline" aria-label={tr("Tuần sau","Next week","翌週")} disabled={week[6]>=today} onClick={()=>pick(Math.min(today,d+7*day))}><ChevronRight/></Button>
           </div>
         </div>
       </CardHeader>
+      <CardContent><Summary {...{j,week,today}}/></CardContent>
+    </Card>
+    <Card>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-7 gap-1">{week.map(date=>
           <Button key={date} className="px-1" size="sm" disabled={date>today} aria-label={iso(date)} aria-pressed={date===d}
@@ -113,14 +148,7 @@ export function JournalPanel({j,d,today,pick,save,workout,tab,change,labels}:{
         <CardDescription>{tr("✓ Hoàn thành · ◐ Đang tập / một phần · ○ Nghỉ · ◷ Có lịch · × Bỏ buổi. Hai hàng dưới là số bữa ăn và thói quen đã ghi.","✓ Done · ◐ In progress / partial · ○ Rest · ◷ Scheduled · × Missed. Numbers count logged meals and habits.","✓ 完了 · ◐ 進行中・一部 · ○ 休み · ◷ 予定 · × 未実施。数字は食事・習慣の記録数。")}</CardDescription>
       </CardContent>
     </Card>
-    <Summary j={j} dates={week.filter(date=>date<=today)}/>
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <strong>{format(d,locale,{weekday:"long",day:"numeric",month:"long"})}</strong>
-        <CardDescription>{r.phase ? r.phase.goal+" · "+tr("Tuần","Week","週")+" "+(1+Math.floor((d-r.phase.start)/day/7)):labels.free}</CardDescription>
-      </div>
-      <div><DatePicker aria-label={tr("Ngày","Date","日付")} max={iso(today)} value={iso(d)} required onValueChange={date=>pick(parse(date))}/></div>
-    </div>
+    <h2 className="text-lg font-semibold">{r.phase ? r.phase.goal+" · "+tr("Tuần","Week","週")+" "+(1+Math.floor((d-r.phase.start)/day/7)):labels.free}</h2>
     <Tabs value={tab} onValueChange={value=>change(value)}><TabsList>
       <TabsTrigger value="history">{tr("Tập luyện","Training","運動")}</TabsTrigger>
       <TabsTrigger value="nutrition">{t("home.daily.nutrition")}</TabsTrigger>

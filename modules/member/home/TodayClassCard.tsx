@@ -9,14 +9,14 @@ import { defaultLocale, locales } from "@/i18n/types";
 import { day, format, midnight, sessions, timeRange } from "../classes/schedule";
 import { useClasses } from "../classes/hooks/use-classes";
 import { useBookClass } from "../classes/hooks/use-book-classes";
-import { useAppStore } from "@/stores/app-store";
+import { useId } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function TodayClassesCard() {
+export default function TodayClassesCard({ selectedBranch: branch }: { selectedBranch: string }) {
   const { t } = useTranslation();
   const { now, tr } = useClasses();
   const { ids, account } = useBookClass();
-  const branch = useAppStore(s => s.branchName);
+  const heading = useId();
   const upcoming = now ? Array.from({ length: 7 }, (_, offset) =>
     sessions(midnight(now) + offset * day, account?.changes)
   ).flat().filter(s => s.branch === branch && s.end > now) : [];
@@ -25,12 +25,12 @@ export default function TodayClassesCard() {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">
-      <section className="flex min-h-0 flex-1 flex-col" aria-labelledby="branch-classes-heading">
+      <section className="flex min-h-0 flex-1 flex-col" aria-labelledby={heading}>
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <h3 id="branch-classes-heading" className="text-sm font-semibold text-foreground">{t("home.branch.classes", "Classes at this branch")}</h3>
+          <h3 id={heading} className="text-sm font-semibold text-foreground">{t("home.branch.classes", "Classes at this branch")}</h3>
           <Link href={`/${locale}/classes`} className="text-xs font-medium text-primary-text hover:underline">{t("home.branch.schedule", "Full schedule")}</Link>
         </div>
-        <div className="branch-class-list min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-1" role="region" aria-labelledby="branch-classes-heading" tabIndex={0}>
+        <div className="branch-class-list min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-1" role="region" aria-labelledby={heading} tabIndex={0}>
           {!now ? <Skeleton className="h-16 rounded-xl" /> : !upcoming.length && <p className="text-sm text-muted-foreground">{tr("Không có lớp trong 7 ngày tới.","No classes in the next 7 days.","今後7日間のクラスはありません。")}</p>}
           {upcoming.map((item) => (
             <div key={item.id} className="flex items-center gap-1.5 rounded-lg bg-foreground/4 px-2 py-1">

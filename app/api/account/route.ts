@@ -8,7 +8,7 @@ import {isDemoPhone} from "@/services/mock/auth.mock";
 import {sameOrigin} from "@/lib/same-origin";
 
 const phone=z.string().trim().regex(/^\+?\d{8,15}$/);
-const password=z.string().min(12).max(256);
+const password=z.string().min(6).max(256);
 const schema=z.discriminatedUnion("action",[
   z.object({action:z.literal("register"),phone,password,name:z.string().trim().min(1).max(100)}),
   z.object({action:z.literal("change"),password,current:z.string().min(1).max(256)}),

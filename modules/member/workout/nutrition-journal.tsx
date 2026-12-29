@@ -11,7 +11,7 @@ import {useClasses} from "../classes/hooks/use-classes";
 import {Field} from "./fields";
 import {EmptyArt} from "@/components/common/empty-art";
 import {heading} from "./goal-charts";
-import {iso,type Journal,type Meal} from "./model";
+import {type Journal,type Meal} from "./model";
 import {daily,energy,fraction,nutrients} from "./tracking";
 import type {Save} from "./use-journal";
 
@@ -49,7 +49,7 @@ export function NutritionJournal({j,d,save}:{j:Journal;d:number;save:Save}){
   return <>
     <Card>
       <CardHeader>
-        <CardTitle className={heading}>{iso(d)} · {t("home.daily.nutrition")}</CardTitle>
+        <CardTitle className={heading}>{t("home.daily.nutrition")}</CardTitle>
         <CardDescription>{!nutrition?tr("Chưa đặt mục tiêu","No target set","目標未設定"):training?tr("Ngày tập","Training day","運動日"):tr("Ngày nghỉ","Rest day","休養日")}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
