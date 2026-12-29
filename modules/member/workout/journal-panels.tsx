@@ -131,8 +131,8 @@ export function JournalPanel(props:JournalProps){
             </div>)}
         </div>
         <dl className="grid grid-cols-3 divide-x rounded-xl bg-linear-to-r from-foreground/[.07] to-foreground/[.035] py-3">
-          {metrics.map(([Icon,label,value,unit])=><div key={label} className="min-w-0 px-2 @sm:px-4">
-            <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          {metrics.map(([Icon,label,value,unit])=><div key={label} className="min-w-0 px-2 text-center @sm:px-4">
+            <dt className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
               <Icon size={14} className="hidden @sm:block" aria-hidden/>{label}
             </dt>
             <dd className="mt-1 text-base font-semibold tabular-nums @sm:text-xl">{value} <span className="text-xs font-normal text-muted-foreground">{unit}</span></dd>

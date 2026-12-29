@@ -1,5 +1,5 @@
 "use client";
-import {useAuthStore} from "@/stores/auth-store";
+
 import {TrainerPlans} from "@/modules/member/workout/coaching-panel";
 import { useConfirmation } from "@/components/ui/form-feedback";
 
@@ -19,21 +19,22 @@ import { useClasses } from "@/modules/member/classes/hooks/use-classes";
 import { day, format, midnight, sessions, timeRange } from "@/modules/member/classes/schedule";
 import { lookup } from "@/modules/member/classes/booking";
 
-export function TrainerHome() {
-  const demo=useAuthStore(s=>s.user?.id==="2");
+
+
+export function ClientPlans(){
   return <section className="mx-auto max-w-4xl space-y-4 pb-12">
     <TrainerPlans/>
-    {demo&&<DemoAttendance/>}
+
   </section>
 }
 
-function DemoAttendance() {
+export function DemoAttendance({attendance=false, overview=false}:{attendance?:boolean;overview?:boolean}) {
   const ask = useConfirmation();
   const { tr, now, locale } = useClasses();
   const [editing,edit] = useState<Session | "new" | null>(null);
   const [service,setService] = useState(services[0]);
   const [offset, setOffset] = useState(0);
-  const [roster, setRoster] = useState(true);
+  const [roster, setRoster] = useState(attendance);
   const [code,setCode] = useState("");
   const client = useQueryClient();
   const queryKey = ["membership",demoMember];
@@ -48,6 +49,7 @@ function DemoAttendance() {
   const date = midnight(now)+offset*day;
   const booked = Object.keys(a.bookings).sort().flatMap(id=>lookup(id,a) ?? []);
   const items = (roster ? booked : sessions(date,a.changes)).filter(s=>s.trainer===demoTrainer);
+  if(overview)return <div className="space-y-3">{!items.length && <p>No classes today.</p>}{items.map(s=><Card className="p-4" key={s.id}><strong>{timeRange(s)} ? {s.name}</strong>{s.branch} ? {s.room}</Card>)}</div>;
   const current = editing && editing !== "new" ? editing : null;
   const locked = !!current && !!(a.bookings[current.id] || a.waiting?.[current.id]);
   const stamp = (time:number)=>format(time,locale,{dateStyle:"medium"});

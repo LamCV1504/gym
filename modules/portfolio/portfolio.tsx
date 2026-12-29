@@ -1,8 +1,8 @@
-﻿"use client";
+"use client";
 
 import { createContext, useState } from "react";
 import { useParams } from "next/navigation";
-import { ArrowUpRight, Building2, Check, Dumbbell, Users, ArrowLeft } from "lucide-react";
+import { ArrowUpRight, Building2, Contact, Check, Dumbbell, Users, ArrowLeft } from "lucide-react";
 
 import { GymLogo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
@@ -20,23 +20,24 @@ export function Portfolio() {
   const {locale,tr}=useCopy();
   const options=[
     {id:"branch-manager",icon:Building2,title:tr("Quản lý chi nhánh","Branch manager","店舗マネージャー"),detail:tr("Quản lý lịch lớp, sức chứa và huấn luyện viên.","Manage classes, capacity and trainers.","クラス・定員・担当者を管理。")},
+    {id:"staff",icon:Contact,title:tr("Nhân viên","Staff","スタッフ"),detail:tr("Đón hội viên, theo dõi ca làm và xử lý yêu cầu.","Check in members, review shifts and handle requests.","受付・シフト・問い合わせ対応。")},
     {id:"pt",icon:Users,title:tr("Huấn luyện viên (PT)","Personal trainer (PT)","トレーナー (PT)"),detail:tr("Xem lịch hẹn và theo dõi tiến độ học viên.","Review appointments and track client progress.","予約と担当会員の進捗を確認。")},
     {id:"member",icon:Dumbbell,title:tr("Hội viên","Member","会員"),detail:tr("Ghi nhật ký tập luyện, xem mục tiêu và đặt lớp.","Log workouts, explore goals and book classes.","運動記録・目標・クラス予約。")},
   ];
   return <main className="mx-auto flex min-h-svh max-w-5xl flex-col justify-center gap-8 px-5 py-10">
-    <a href={`/${locale}/home`} className="self-start"><GymLogo/></a>
+    <a onClick={()=>{document.cookie="falizDemo=; Path=/; Max-Age=0; SameSite=Lax"}} href={`/${locale}/home`} className="self-start"><GymLogo/></a>
     <div>
       <p className="mb-3 text-xs font-bold uppercase tracking-widest text-primary-text">Portfolio · Demo</p>
       <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">{tr("Chọn vai trò trải nghiệm","Choose your role","役割を選択")}</h1>
       <p className="mt-3 text-muted-foreground">{tr("Khám phá FALIZ với dữ liệu mẫu, không cần tài khoản.","Explore FALIZ with sample data. No account needed.","サンプルデータで体験できます。登録は不要です。")}</p>
     </div>
-    <div className="grid gap-4 md:grid-cols-3">
-      {options.map(({id,icon:Icon,title,detail})=><a key={id} href={"/"+locale+"/home"} onClick={event=>{event.preventDefault();document.cookie="falizDemo="+id+"; Path=/; SameSite=Lax";location.assign(event.currentTarget.href)}} className="group rounded-3xl border border-border bg-card p-6 transition hover:-translate-y-1 hover:border-primary focus-visible:outline-primary">
+    <div className="grid gap-4 sm:grid-cols-2">
+      {options.map(({id,icon:Icon,title,detail})=><a key={id} href={"/"+locale+"/demo?role="+id} className="group rounded-3xl border border-border bg-card p-6 transition hover:-translate-y-1 hover:border-primary focus-visible:outline-primary">
         <div className="mb-6 flex items-center justify-between"><span className="rounded-2xl bg-primary/10 p-3 text-primary-text"><Icon/></span><ArrowUpRight className="text-muted-foreground group-hover:text-primary-text"/></div>
         <h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">{detail}</p>
       </a>)}
     </div>
-    <a className="flex items-center gap-2 self-start text-sm hover:text-primary-text" href={`/${locale}/home`}><ArrowLeft size={16}/>{tr("Trang chủ","Home","ホーム")}</a>
+    <a className="flex items-center gap-2 self-start text-sm hover:text-primary-text" onClick={()=>{document.cookie="falizDemo=; Path=/; Max-Age=0; SameSite=Lax"}} href={`/${locale}/home`}><ArrowLeft size={16}/>{tr("Trang chủ","Home","ホーム")}</a>
   </main>;
 }
 

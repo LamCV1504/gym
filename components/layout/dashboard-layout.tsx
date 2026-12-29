@@ -85,7 +85,8 @@ export function DashboardLayout({
   const route = pathname.split("/")[2];
   const headerBackdrop = useRef<HTMLDivElement>(null);
   const [breadcrumb, setBreadcrumb] = useState<HTMLDivElement | null>(null);
-  useEffect(scrollContentToTop, [pathname]);
+  const trainerTab = useSearchParams().get("pt");
+  useEffect(scrollContentToTop, [pathname, trainerTab]);
   const user = useMember();
   const profileId = useProfileStore((s) => s.profile?.id);
   const { setMode } = useTheme();
@@ -172,7 +173,7 @@ export function DashboardLayout({
                 ref={setBreadcrumb}
                 className="order-first min-w-0 flex-auto empty:hidden"
               >
-                {route !== "home" && route !== "workout" && <MemberBreadcrumb />}
+                {route !== "home" && route !== "workout" && <MemberBreadcrumb trainerTitle={route === "feeds" && user?.role === "trainer" ? "Community" : undefined} />}
               </div>
             </header>
             {/* Let the home hero extend above its card into the header space. */}

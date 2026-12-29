@@ -39,6 +39,13 @@ export function proxy(req: NextRequest) {
   }
 
   const entry = /^\/(en|vi|ja)\/demo\/?$/.test(pathname);
+  if (entry && !req.nextUrl.searchParams.has("view")) {
+    const role = demoRole(req.nextUrl.searchParams.get("role") ?? undefined);
+    if (!role) return NextResponse.next();
+    const response = NextResponse.redirect(new URL("/" + getLocale(pathname) + "/home", req.url));
+    response.cookies.set("falizDemo", role, { path: "/", sameSite: "lax" });
+    return response;
+  }
   const preview = previewScreen(pathname) && req.nextUrl.searchParams.get("demo") === "1";
   if (getLocale(pathname) && (entry || preview)) {
     const url = req.nextUrl.clone();

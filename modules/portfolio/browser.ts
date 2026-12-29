@@ -1,3 +1,5 @@
+import {trainerHandler} from "./trainer-handler";
+import {branchMenu,operations,type Operation} from "./operations";
 import { http, HttpResponse } from "msw";
 import { setupWorker } from "msw/browser";
 import { memberHandlers } from "./member-handlers";
@@ -22,6 +24,12 @@ function handlers(role:Role) {
   const blocked=new Set<string>();
   return [
     ...memberHandlers(role),
+    ...(role==="pt"?[trainerHandler()]:[]),
+    http.get("/api/portfolio/branch/:key",({params})=>{
+      const key=params.key as Operation;
+      if(!(role==="branch-manager"||role==="staff")||!branchMenu(role==="branch-manager").some(x=>x.href==="/home?branch="+key))return new HttpResponse(null,{status:403});
+      return HttpResponse.json(operations[key].slice(1));
+    }),
     http.post("/api/portfolio/chat",async ({request})=>{
       const {event,body}=await request.json() as {event:string;body:Parameters<typeof chat>[1]};
       return HttpResponse.json(chat(event,body));
@@ -73,8 +81,15 @@ function handlers(role:Role) {
 }
 
 let startup: Promise<unknown> | undefined;
+let worker: ReturnType<typeof setupWorker> | undefined;
+let activeRole: Role | undefined;
 export async function loadDemo(role:Role) {
-  startup ??= setupWorker(...handlers(role)).start({
+  worker ??= setupWorker();
+  if (role !== activeRole) {
+    worker.resetHandlers(...handlers(role));
+    activeRole = role;
+  }
+  startup ??= worker.start({
     quiet:true,onUnhandledRequest:"bypass",serviceWorker:{url:"/mockServiceWorker.js?dashboard",options:{scope:"/"}},
   });
   await startup;

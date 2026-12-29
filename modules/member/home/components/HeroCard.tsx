@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import styles from "./HeroCard.module.css";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -53,7 +54,7 @@ export default function Hero() {
       aria-label={t("home.hero.title")}
       data-surface="glass"
       data-card-variant="hero"
-      className="@container relative isolate flex w-full min-w-0 rounded-2xl text-white"
+      className={`${styles.hero} @container relative isolate flex w-full min-w-0 rounded-2xl dark:text-white`}
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-[4.75rem] bottom-0 overflow-hidden rounded-b-[inherit]">
         <Image
@@ -62,28 +63,28 @@ export default function Hero() {
           fill
           sizes="(max-width: 1280px) 100vw, 55vw"
           className={heroImage === "/member-hero-reference.png"
-            ? "origin-top-right scale-110 object-contain object-right-top mix-blend-screen [mask-image:linear-gradient(to_bottom,transparent,black_12%)]"
+            ? "origin-top-right scale-[1.24] object-contain object-right-top not-dark:content-[url('/hero-obsidian-male.png')] dark:scale-110 dark:mix-blend-screen dark:[mask-image:linear-gradient(to_bottom,transparent,black_12%)]"
             : "origin-top-right scale-[1.24] object-contain object-right-top"}
           preload
           unoptimized
         />
       </div>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] bg-black/20 [mask-image:linear-gradient(to_right,black_25%,transparent_60%)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] bg-linear-to-t from-black/25 to-transparent to-28%" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] bg-white/75 dark:bg-black/20 [mask-image:linear-gradient(to_right,black_25%,transparent_60%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] dark:bg-linear-to-t dark:from-black/25 to-transparent to-28%" />
 
       <div className="relative z-10 flex w-full flex-col justify-between gap-2 px-4 py-3 sm:px-5">
         <div className="space-y-1">
-          <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75">{t("home.hero.title")}</h2>
+          <h2 className="font-semibold text-base">{t("home.hero.title")}</h2>
           <div className="flex w-full items-center gap-[2cqw] whitespace-nowrap">
             <span className="shrink-0 text-[clamp(1.5rem,8cqw,2.5rem)] leading-none font-bold tracking-tight text-primary tabular-nums">
               {stats?new Intl.NumberFormat(i18n.language, { style: "percent" }).format(displayPercent / 100):"—"}
             </span>
-            <p title={goal} className="min-w-0 flex-1 truncate text-[clamp(0.75rem,4.6cqw,1.375rem)] font-semibold tracking-tight drop-shadow-md">{goal}</p>
+            <p title={goal} className="min-w-0 flex-1 truncate text-[clamp(0.75rem,4.6cqw,1.375rem)] font-semibold tracking-tight dark:drop-shadow-md">{goal}</p>
           </div>
         </div>
         {stats && <GoalMetrics stats={stats}/>}
         <div className="flex items-center gap-2 whitespace-nowrap @min-[30rem]:gap-3">
-          <p className="min-w-0 truncate text-sm font-normal text-white/70">
+          <p className="min-w-0 truncate text-sm font-normal text-foreground/75 dark:text-white/70">
             {stats&&t(`home.hero.motivations.${motivationKey}.0`)}
             {stats?<span className="ml-1 hidden @min-[36rem]:inline">{t("home.hero.checkInHook")}</span>:t("home.hero.checkInHook")}
           </p>

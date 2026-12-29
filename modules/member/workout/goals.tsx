@@ -7,7 +7,7 @@ import {useTranslation} from "react-i18next";
 import {usePhaseComparison} from "./analytics";
 import {GoalCharts,GoalTimeline,heading} from "./goal-charts";
 import {GradientBadge} from "@/components/common/gradient-badge";
-import {Check,ArrowUpRight,BicepsFlexed,Droplets,Ruler,Trash2,Weight} from "lucide-react";
+import {GitCompareArrows,X,ArrowUpRight,BicepsFlexed,Droplets,Pencil,Ruler,Trash2,Weight} from "lucide-react";
 import {Card,CardHeader,CardContent,CardTitle,CardDescription,CardAction} from "@/components/ui/card";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
@@ -58,6 +58,7 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
   const [comparison,setComparison]=useState<{scope:string;starts:number[]}>();
   const scope=JSON.stringify([history,goal?.id,goal?.start]);
   const comparing=comparison?.scope===scope;
+  const compareLabel=comparing?tr("Hủy so sánh","Exit comparison","比較を終了"):tr("So sánh","Compare","比較");
   const completed=phases.filter(p=>p.start<=until&&(entry||j.reviews?.[p.start])).map(p=>p.start);
   const selected=comparing?comparison.starts:completed;
   const {controls,chart}=usePhaseComparison({...j,body},canCompare?phases.filter(p=>p.start<=until&&selected.includes(p.start)):[],until);
@@ -96,7 +97,15 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
         <div className="space-y-2">
           <CardTitle className={heading}>{entry?tr("Mục tiêu đã lưu","Archived goal","過去の目標"):tr("Mục tiêu hiện tại","Current goal","現在の目標")}</CardTitle>
         <div className={groups}>
-          <span id="current-title" className={entry ? "sr-only" : "text-2xl font-semibold"}>{goal.name}</span>
+          <div className="flex min-w-0 items-center gap-2">
+            <span id="current-title" className={entry ? "sr-only" : "wrap-anywhere text-2xl font-semibold"}>{goal.name}</span>
+            {!entry&&!readOnly&&!ready&&!achieved&&(
+              <Button size="icon" variant="ghost" className="size-8 shrink-0" onClick={edit}
+                aria-label={tr("Sửa mục tiêu","Edit goal","編集")} title={tr("Sửa mục tiêu","Edit goal","編集")}>
+                <Pencil className="size-4" />
+              </Button>
+            )}
+          </div>
           <Badge variant="secondary">{readOnly?"PT · "+goal.trainerName:tr("Kế hoạch cá nhân","Personal plan","個人計画")}</Badge>
           <GradientBadge variant={entry?"success":started?"warning":"default"}>
             {entry?tr("Đã lưu","Archived","履歴"):ready?tr("Chờ xác nhận","Awaiting confirmation","確認待ち"):started?tr("Đang thực hiện","In progress","進行中"):tr("Đã lên kế hoạch","Planned","計画済み")}
@@ -105,7 +114,6 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
           {!!achieved&&<GradientBadge variant="success">{tr("Đạt chỉ tiêu","Targets met","達成")}</GradientBadge>}
         </div>
         </div>
-        {!entry&&!readOnly&&!ready&&!achieved&&<Button variant="outline" onClick={edit}>{tr("Sửa mục tiêu","Edit goal","編集")}</Button>}
         {goal.description && <p className="basis-full whitespace-pre-wrap break-words text-sm text-muted-foreground">{goal.description}</p>}
         <GoalTimeline goal={goal} until={until} archived={!!entry}/>
       </CardContent>
@@ -117,9 +125,9 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
         <Card className="min-w-0">
         <CardHeader className="flex flex-wrap items-center justify-between gap-2"><CardTitle className={heading}>{tr("Các giai đoạn","Training phases","フェーズ")} · {phases.length}</CardTitle>
           <div className="flex flex-wrap gap-2">
-            {canCompare&&<Button variant={comparing?"default":"outline"} aria-pressed={comparing}
+            {canCompare&&<Button size="icon" variant="outline" aria-label={compareLabel} title={compareLabel}
               onClick={()=>setComparison(comparing?undefined:{scope,starts:completed})}>
-              {comparing?tr("Thoát so sánh","Exit comparison","比較を終了"):tr("So sánh","Compare","比較")}
+              {comparing?<X/>:<GitCompareArrows/>}
             </Button>}
             {!entry&&!readOnly&&<Button onClick={add}>+ {remaining<0?tr("Gia hạn và thêm giai đoạn","Extend & add phase","延長して追加"):tr("Thêm giai đoạn","Add phase","追加")}</Button>}
           </div>
@@ -134,11 +142,13 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
           const score=phaseScores[i].adherence;
           const targets=[p.weight&&p.weight+" kg",p.muscle&&"SMM "+p.muscle+" kg",p.fat&&t("home.analysis.bodyFat")+" "+p.fat+"%"].filter(Boolean);
           const checked=selected.includes(p.start);
-          return <Card surface="inset" key={p.start} size="sm"
-            className={comparing?"relative "+(future?"opacity-50":checked?"ring-2 ring-inset ring-primary bg-primary/5":""):future||ended?"":"ring-1 ring-primary/40"}>
-            {comparing&&<button type="button" disabled={future} aria-pressed={checked} aria-label={p.goal+" · "+iso(p.start)}
-              className="absolute inset-0 z-10 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed"
-              onClick={()=>setComparison({scope,starts:checked?selected.filter(d=>d!==p.start):[...selected,p.start]})}/>}
+          return <div key={p.start} className={comparing?"flex items-center gap-3":"contents"}>
+            {comparing&&<input id={"compare-phase-"+p.start} type="checkbox" className="size-4 shrink-0 cursor-pointer accent-primary disabled:cursor-not-allowed"
+              disabled={future} checked={checked} aria-label={p.goal+" · "+iso(p.start)}
+              onChange={()=>setComparison({scope,starts:checked?selected.filter(d=>d!==p.start):[...selected,p.start]})}/>}
+          <Card surface="inset" size="sm"
+            className={comparing?"relative min-w-0 flex-1 "+(future?"opacity-50":checked?"ring-2 ring-inset ring-primary bg-primary/5":""):future||ended?"":"ring-1 ring-primary/40"}>
+            {comparing&&!future&&<label htmlFor={"compare-phase-"+p.start} className="absolute inset-0 z-10 cursor-pointer rounded-xl"/>}
             <CardHeader>
               <CardTitle className="flex items-baseline gap-2 break-words">
                 <span className={heading}>{String(i+1).padStart(2,"0")}</span>{p.goal}
@@ -155,14 +165,13 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
             <CardContent className="mt-auto flex items-center justify-between gap-2">
               <CardDescription>{targets.join(" · ")}</CardDescription>
               <div className="flex shrink-0 items-center gap-2">
-                {comparing&&!future&&<span aria-hidden="true" className={"flex size-5 items-center justify-center rounded border "+(checked?"bg-primary text-primary-foreground":"")}>{checked&&<Check size={14}/>}</span>}
                 <Button type="button" className="relative z-20" size="icon" variant="ghost"
                   title={tr("Xem chi tiết","View details","詳細")}
                   aria-label={tr("Xem chi tiết","View details","詳細")+" "+p.goal}
                   onClick={()=>view(p.start)}><ArrowUpRight/></Button>
               </div>
             </CardContent>
-          </Card>
+          </Card></div>
         })}</CardContent>
       {!entry&&j.draft&&!j.goalDraft&&<div className={groups}>
         <Badge variant="secondary">{tr("Bản nháp giai đoạn","Phase draft","フェーズ下書き")}</Badge>

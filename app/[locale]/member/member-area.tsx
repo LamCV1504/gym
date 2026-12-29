@@ -1,4 +1,5 @@
 "use client";
+import { GymTrainer } from "@/modules/trainer/gym-trainer";
 import { MemberBreadcrumb } from "@/components/layout/member-breadcrumb";
 import { GymLogo } from "@/components/layout/logo";
 import {useEffect,useState,type FormEvent} from "react";
@@ -7,7 +8,7 @@ import {Input} from "@/components/ui/input";
 
 type Session={id:string;title:string;startsAt:string;availableSeats:number};
 type Data={
- profile:{name:string;email:string;role:string};
+ profile:{id:string;branchId:string|null;name:string;email:string;role:string};
  membership:{status:string;package?:{name:string}}|null;
  workouts:{items:{id:string;title:string;performedAt:string;exerciseCount:number}[]}|null;
  classes:{items:Session[]}|null;
@@ -52,7 +53,7 @@ export function MemberArea({register}:{register:boolean}){
    finally{setBusy(false)}
  }
  return <main className="page-main pt-4 space-y-6">
-   <MemberBreadcrumb />
+   {data?.profile.role!=="TRAINER"&&<MemberBreadcrumb />}
    <header className="flex items-center justify-between"><b className="text-xl italic"><GymLogo /> <small className="text-primary-text not-italic text-xs"> / Local</small></b>
    {data&&<Button variant="outline" disabled={busy} onClick={()=>submit("logout")}>Sign out</Button>}</header>
    {error&&<p role="alert" className="text-destructive">{error}</p>}
@@ -65,6 +66,7 @@ export function MemberArea({register}:{register:boolean}){
      <Button disabled={busy} type="submit">{create?"Create account":"Sign in"}</Button>
      <Button type="button" variant="ghost" onClick={()=>{setCreate(!create);setError("")}}>{create?"Use existing account":"Register"}</Button>
    </form>:<>
+   {data.profile.role==="TRAINER"?<GymTrainer key={data.profile.id} profile={data.profile} expired={()=>setData(null)}/>:<>
    <section className={panel}><h1 className="text-3xl font-semibold">{data.profile.name}</h1>
     <p>{data.profile.email} · {data.profile.role}</p><p>Membership · {data.membership?.package?.name} {data.membership?.status??"Unavailable"}</p></section>
    <div className="grid gap-5 md:grid-cols-2">
@@ -84,6 +86,6 @@ export function MemberArea({register}:{register:boolean}){
      {data.classes?.items.length?data.classes.items.map(s=><p key={s.id}>{s.title} · {date(s.startsAt)} · {s.availableSeats} seats</p>):"No upcoming classes."}</section>
     <section className={panel}><h2 className="text-xl font-semibold">My bookings</h2>
      {data.bookings?.items.length?data.bookings.items.map(b=><p key={b.id}>{b.session.title} · {b.status}</p>):"No bookings."}</section>
-   </div></>}
+   </div></>}</>}
  </main>;
 }

@@ -11,7 +11,6 @@ import { Field } from "./fields";
 import { ExerciseForm, type ExerciseOptions } from "./exercise-form";
 import { applySplits, splitLabels, weeklySplits, type Split } from "./workout-splits";
 import { PlannedExercises } from "./planned-exercises";
-import { ExercisePicker } from "./exercise-picker";
 import { TargetsEditor, PlanSummary } from "./phase-panels";
 import { emptyPlan, progress, sessionTargets } from "./planning";
 import type { Phase, Targets, Row } from "./model";
@@ -94,13 +93,16 @@ export function PhaseConfig({
       return;
     change(applySplits(phase, t, next));
   }
-  function setRows(next: Row[]) {
+  function setRows(next: Row[], progression?: Pick<Phase, "exercise" | "record"> & Pick<Targets, "increase">) {
     const week = phase.week.map((r, i) => (i === weekday ? next : r));
     change({
       ...phase,
       week,
+      exercise: progression?.exercise ?? phase.exercise,
+      record: progression?.record ?? phase.record,
       targets: {
         ...t,
+        increase: progression?.increase ?? t.increase,
         autoBurn: flag("autoBurn", !!t.autoBurn?.[weekday] || !t.burn[weekday]),
         autoTime: flag("autoTime", !!t.autoTime?.[weekday] || !t.duration[weekday]),
       },
@@ -211,6 +213,7 @@ export function PhaseConfig({
               options={options}
               weight={weight}
               rows={rows}
+              progression={{ increase: t.increase, exercise: phase.exercise, record: phase.record }}
               apply={setRows}
               cancel={close}
             />
@@ -412,45 +415,6 @@ export function PhaseConfig({
             )}
           </>
         )}
-        <details>
-          <summary className="cursor-pointer">
-            {tr("Tăng tải và kỷ lục cá nhân", "Progression & PR", "増量・記録")}
-          </summary>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <Field>
-              {tr("Tăng tải mỗi tuần", "Weekly increase", "週間増量")} (kg)
-              <Input
-                type="number"
-                min={0}
-                step="any"
-                value={t.increase || ""}
-                onChange={(e) => {
-                  if (e.target.validity.valid) targets({ increase: +e.target.value });
-                }}
-              />
-            </Field>
-            <Field>
-              PR · {tr("Bài tập", "Exercise", "種目")}
-              <ExercisePicker
-                moves={options.all}
-                value={phase.exercise}
-                onChange={(exercise) => patch({ exercise })}
-              />
-            </Field>
-            <Field>
-              PR kg
-              <Input
-                type="number"
-                min={0}
-                step="any"
-                value={phase.record || ""}
-                onChange={(e) => {
-                  if (e.target.validity.valid) patch({ record: +e.target.value });
-                }}
-              />
-            </Field>
-          </div>
-        </details>
       </>
     );
   }

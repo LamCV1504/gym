@@ -1,0 +1,4 @@
+.hero:not(:global(.dark) *) {
+  background: linear-gradient(110deg, #fff, #fff8f2 50%, #ffe6cf);
+  color: var(--card-foreground);
+}

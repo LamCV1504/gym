@@ -14,8 +14,8 @@ export function scrollContentToTop() {
   document.getElementById("dashboard-content")?.scrollTo(0, 0);
 }
 
-export function MemberBreadcrumb({journal=false,detail,onBack}:{
-  journal?:boolean;detail?:string;onBack?:()=>void
+export function MemberBreadcrumb({journal=false,detail,onBack,trainerTitle}:{
+  trainerTitle?:string;journal?:boolean;detail?:string;onBack?:()=>void
 }){
   const slot = useContext(BreadcrumbSlot);
   const [,locale,route]=usePathname().split("/");
@@ -40,14 +40,21 @@ export function MemberBreadcrumb({journal=false,detail,onBack}:{
     "forgot-password": [account, tr("Quên mật khẩu","Forgot password","パスワードの再設定")],
     member: [account, tr("Hội viên","Member","会員")],
   };
+  if (trainerTitle) {
+    const group = trainerTitle === "Dashboard" ? ""
+      : trainerTitle === "My Clients" ? "Coaching"
+      : ["Community","Messages"].includes(trainerTitle) ? "Connect" : "Classes";
+    pages[route] = [group,trainerTitle];
+  }
   if (!pages[route]) return null;
   const [group, title] = pages[route];
   const breadcrumb = <nav aria-label={tr("Đường dẫn điều hướng","Breadcrumb","パンくずリスト")}>
     <CardDescription className="flex flex-wrap items-center gap-2">
-      <Link href={`/${locale}/home`}>{tr("Trang chủ","Home","ホーム")}</Link>
-      <ChevronRight size={14} aria-hidden/>
-      {group}
-      <ChevronRight size={14} aria-hidden/>
+      {!trainerTitle&&<>
+        <Link href={`/${locale}/home`}>{tr("Trang chủ","Home","ホーム")}</Link>
+        <ChevronRight size={14} aria-hidden/>
+      </>}
+      {group&&<>{group}<ChevronRight size={14} aria-hidden/></>}
       {detail&&onBack?<><Button variant="link" size="sm" onClick={onBack}>{title}</Button>
         <ChevronRight size={14} aria-hidden/></>:null}
       <strong className="min-w-0 truncate" aria-current="page">{detail||title}</strong>

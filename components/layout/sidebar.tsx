@@ -8,7 +8,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Compass,
+  Compass, CalendarDays, Users, MessagesSquare,
   Dumbbell,
   Home,
   IdCard,
@@ -26,12 +26,26 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useMember } from "@/stores/demo-member";
+import {branchMenu} from "@/modules/portfolio/operations";
 import { leaveDemo } from "@/modules/portfolio/exit";
 import { GymLogo } from "@/components/layout/logo";
 import { CurrentPlanCard } from "@/modules/member/components/current-plan-card";
 
 type Destination = { label: string; href: string; external?: boolean };
 type Group = { label: string; icon: typeof Home; links: Destination[] };
+
+const trainerGroups: Group[] = [
+  {label:"Coaching",icon:Users,links:[{label:"My Clients",href:"/home?pt=clients"}]},
+  {label:"Classes",icon:CalendarDays,links:[
+    {label:"My Schedule",href:"/home?pt=schedule"},
+    {label:"My Classes",href:"/home?pt=classes"},
+    {label:"Attendance",href:"/home?pt=attendance"},
+  ]},
+  {label:"Connect",icon:MessagesSquare,links:[
+    {label:"Community",href:"/feeds"},
+    {label:"Messages",href:"/home?pt=messages"},
+  ]},
+];
 
 const groups: Group[] = [
   {
@@ -193,15 +207,18 @@ export function Sidebar({onClose}: {onClose?: () => void}) {
   const params = useSearchParams();
   if (!user) return null;
 
+  const staff=user.id==="showcase-staff";
+  const branch=staff||user.id==="showcase-branch-manager";
+  const menu:Group[]=branch?[{label:"Operations",icon:IdCard,links:branchMenu(!staff)}]:user.role==="trainer"?trainerGroups:groups;
   const prefix = "/" + pathname.split("/")[1];
   const path = pathname.slice(prefix.length);
   const current =
-    path === "/workout"
+    branch && path==="/home" && params.get("branch")?path+"?branch="+params.get("branch"):path === "/workout"
       ? params.has("history") ||
         ["history", "nutrition", "habits"].includes(params.get("tab") ?? "")
         ? "/workout?tab=history"
         : "/workout?tab=overview"
-      : path;
+      : user.role === "trainer" && path === "/home" && params.get("pt") ? path+"?pt="+params.get("pt") : path;
   return (
     <aside className={cn("sticky top-0 self-start py-4 pl-4", !onClose && "hidden md:block")}>
       <div
@@ -244,13 +261,13 @@ export function Sidebar({onClose}: {onClose?: () => void}) {
             <Button
               variant="outline"
               className="w-full"
-              title="Exit demo"
-              onClick={() => leaveDemo(prefix.slice(1))}
+              title="Switch demo role"
+              onClick={() => leaveDemo(prefix.slice(1),true)}
             >
               {collapsed
                 ? "Demo"
                 : "Demo / " +
-                  (user.role === "admin"
+                  (staff?"Staff":user.role === "admin"
                     ? "Branch Manager"
                     : user.role === "trainer"
                       ? "PT"
@@ -269,9 +286,9 @@ export function Sidebar({onClose}: {onClose?: () => void}) {
             )}
           >
             <Home size={17} />
-            {!collapsed && "Home"}
+            {!collapsed && (staff?"Front Desk":branch||user.role==="trainer"?"Dashboard":"Home")}
           </Link>
-          {groups.map((group) => (
+          {menu.map((group) => (
             <MenuGroup
               key={group.label}
               group={group}

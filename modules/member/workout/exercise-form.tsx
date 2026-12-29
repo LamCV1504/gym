@@ -11,6 +11,8 @@ import type { Row } from "./model";
 
 export type ExerciseOptions = { all: string[]; recent: string[]; saved: string[] };
 
+type Progression = { increase: number; exercise: string; record: number };
+
 export function ExerciseForm({
   modal,
   editing,
@@ -18,6 +20,7 @@ export function ExerciseForm({
   split = "auto",
   rows,
   weight,
+  progression,
   apply,
   cancel,
 }: {
@@ -28,14 +31,19 @@ export function ExerciseForm({
   options: ExerciseOptions;
   rows: Row[];
   weight: number;
-  apply: (rows: Row[]) => void;
+  progression?: Progression;
+  apply: (rows: Row[], progression?: Progression) => void;
 }) {
   const { tr } = useClasses();
+  const [plan, setPlan] = useState(progression);
   const recommended = suggestions[split];
   const [filter, setFilter] = useState(recommended.length ? "recommended" : "all");
   const lists = { ...options, all: [...new Set([...options.all, ...recommended])], recommended };
   const first = editing ? rows[editing[0]] : undefined;
   const [name, setName] = useState(first?.name ?? "");
+  const exercise = name.trim();
+  const selectedPR = plan?.exercise === exercise ? plan : progression;
+  const record = selectedPR?.exercise === exercise ? selectedPR.record : 0;
   const [values, set] = useState({
     sets: editing?.length ?? 3, reps: first?.reps ?? 10, kg: first?.kg ?? 0,
     rest: first?.rest ?? (first ? 0 : 60), secondsPerRep: first?.secondsPerRep ?? 3,
@@ -84,7 +92,14 @@ export function ExerciseForm({
       className={modal?"flex h-full min-h-0 flex-col":""}
       onSubmit={(e) => {
         e.preventDefault();
-        if (name.trim()) apply(next);
+        if (!exercise) return;
+        // A phase has one PR. Adding another exercise without a PR must not replace it.
+        const keepPR = progression?.record && progression.exercise !== exercise && !record;
+        apply(next, plan && {
+          increase: plan.increase,
+          exercise: keepPR ? progression.exercise : exercise,
+          record: keepPR ? progression.record : record,
+        });
       }}
     >
       <div className={"grid grid-cols-2 content-start gap-3 pt-3 "+(modal?"min-h-0 flex-1 overflow-y-auto overscroll-contain p-1":"")}>
@@ -148,6 +163,40 @@ export function ExerciseForm({
           )}
         </p>
       </div>
+      {plan && (
+        <details className="col-span-2 min-w-0 border-t pt-3">
+          <summary className="cursor-pointer">
+            {tr("Tăng tải và kỷ lục cá nhân", "Progression & PR", "増量・記録")}
+          </summary>
+          <div className="mt-3 grid items-end gap-3 sm:grid-cols-2">
+            <Field>
+              {tr("Tăng tải mỗi tuần", "Weekly increase", "週間増量")} (kg)
+              <Input
+                type="number"
+                min={0}
+                step="any"
+                value={plan.increase || ""}
+                onChange={(e) => {
+                  if (e.target.validity.valid) setPlan({ ...plan, increase: +e.target.value });
+                }}
+              />
+            </Field>
+            <Field>
+              PR kg
+              <Input
+                type="number"
+                min={0}
+                step="any"
+                disabled={!exercise}
+                value={record || ""}
+                onChange={(e) => {
+                  if (e.target.validity.valid) setPlan({ ...plan, exercise, record: +e.target.value });
+                }}
+              />
+            </Field>
+          </div>
+        </details>
+      )}
       </div>
       <div className="flex shrink-0 justify-end gap-2 pt-3">
         {cancel && (

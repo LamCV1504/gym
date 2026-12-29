@@ -1,4 +1,4 @@
-export const roles = ["branch-manager", "pt", "member"] as const;
+export const roles = ["branch-manager", "staff", "pt", "member"] as const;
 export type Role = typeof roles[number];
 
 const samples: Record<Role, {name:string; branch:string; rows:[string,string,string,number,number][]}> = {
@@ -12,6 +12,7 @@ const samples: Record<Role, {name:string; branch:string; rows:[string,string,str
       ["20:00","Cycling","Vy Hồ",18,20],
     ],
   },
+  staff: { name: "Linh Tran", branch: "FALIZ · Quận 1", rows: [] },
   pt: {
     name: "An Phạm", branch: "FALIZ · Quận 1",
     rows: [

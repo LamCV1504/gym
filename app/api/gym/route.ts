@@ -5,7 +5,10 @@ import {z} from "zod";
 
 const pair=z.object({accessToken:z.string().min(1),refreshToken:z.string().min(1),expiresIn:z.number()});
 const credentials=z.object({email:z.string().trim().email().max(254),password:z.string().min(1).max(128)});
+const uuid = "[a-f0-9-]{36}";
+const allowed = new RegExp(`^(?:GET /(?:members(?:/${uuid}/(?:membership|workout-summary))?|classes/(?:managed|${uuid}/roster)|community/feed|chat/rooms/(?:trainer|branch|class|followers)(?:/${uuid}/messages)?)|POST /(?:classes(?:/${uuid}/cancel)?|community/posts|chat/rooms/(?:trainer|branch|class|followers)/${uuid}/messages)|PATCH /classes/${uuid}(?:/roster/${uuid}/attendance)?)$`);
 const action=z.discriminatedUnion("action",[
+ z.object({action:z.literal("trainer"),method:z.enum(["GET","PATCH","POST"]),path:z.string(),payload:z.record(z.string(),z.unknown()).optional(),after:z.uuid().optional()}),
  credentials.extend({action:z.literal("login")}),
  credentials.extend({action:z.literal("register"),name:z.string().trim().min(1).max(100),password:z.string().min(6).max(128)}),
  z.object({action:z.literal("logout")}),
@@ -27,8 +30,8 @@ async function handle(req:NextRequest){
    }
    return res;
  }
- function call(path:string,body?:unknown,token?:string){
-   return fetch(origin+path,{method:body?"POST":"GET",cache:"no-store",redirect:"error",
+ function call(path:string,body?:unknown,token?:string,method=body?"POST":"GET"){
+   return fetch(origin+path,{method,cache:"no-store",redirect:"error",
      signal:AbortSignal.timeout(10000),headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},
      body:body?JSON.stringify(body):undefined});
  }
@@ -63,6 +66,23 @@ async function handle(req:NextRequest){
        tokens=pair.parse(await res.json());
        return reply({ok:true});
      }
+     if(data.action==="trainer"){
+       if(!allowed.test(data.method+" "+data.path))return reply(null,400);
+       if(!access&&!await renew())return reply(null,401,true);
+       let profile=await call("/account/profile",undefined,access);
+       if(profile.status===401&&await renew())profile=await call("/account/profile",undefined,access);
+       if(!profile.ok)return reply(null,profile.status,profile.status===401);
+       if((await profile.json()).role!=="TRAINER")return reply(null,403);
+       const query=new URLSearchParams();
+       if(data.after)query.set("after",data.after);
+       if(data.path==="/classes/managed"){
+         const now=Date.now();
+         query.set("from",new Date(now-14*86400000).toISOString());
+         query.set("to",new Date(now+60*86400000).toISOString());
+       }
+       const result=await call(data.path+(query.size?"?"+query:""),data.payload,access,data.method);
+       return reply(await result.json().catch(()=>null),result.status===204?200:result.status);
+     }
      const body={performedAt:new Date().toISOString(),title:data.name,exercises:[{
        name:data.name,sets:Array.from({length:data.sets},()=>({reps:data.reps,weightKg:data.weightKg}))
      }]};
@@ -75,6 +95,8 @@ async function handle(req:NextRequest){
    let profile=await call("/account/profile",undefined,access);
    if(profile.status===401&&await renew())profile=await call("/account/profile",undefined,access);
    if(!profile.ok)return reply(null,profile.status,profile.status===401);
+   const account=await profile.json();
+   if(account.role==="TRAINER")return reply({profile:account});
    const [membership,workouts,classes,bookings]=await Promise.all(
      ["/account/membership","/workouts","/classes","/classes/bookings/me"].map(async path=>{
        const r=await call(path,undefined,access);
@@ -82,7 +104,7 @@ async function handle(req:NextRequest){
        if(!r.ok)throw Error("Service unavailable");
        return r.json();
      }));
-   return reply({profile:await profile.json(),membership,workouts,classes,bookings});
+   return reply({profile:account,membership,workouts,classes,bookings});
  }catch{return reply(null,502)}
 }
 export const GET=handle;

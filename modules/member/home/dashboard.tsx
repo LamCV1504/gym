@@ -1,11 +1,12 @@
 "use client";
 
 import { useContext } from "react";
-import { Staff, PortfolioData } from "@/modules/portfolio/portfolio";
+import {BranchDemo} from "@/modules/portfolio/branch-demo";
+import { PortfolioData } from "@/modules/portfolio/portfolio";
 
 import { demoRole } from "@/modules/portfolio/identity";
 import { MemberHome } from "@/modules/member/home/page";
-import { TrainerHome } from "@/modules/trainer/home/page";
+import { TrainerWorkspace } from "@/modules/trainer/workspace";
 import { useMember } from "@/stores/demo-member";
 
 export function DashboardHome() {
@@ -17,13 +18,13 @@ export function DashboardHome() {
   const role = user.id.startsWith("showcase-")
     ? demoRole(user.id.slice(9))
     : undefined;
-  if (data && role && role !== "member")
-    return <Staff manager={role === "branch-manager"} data={data} />;
+  if (data && (role === "branch-manager" || role==="staff"))
+    return <BranchDemo manager={role==="branch-manager"} data={data} />;
   switch (user.role) {
     case "admin":
       return <div />;
     case "trainer":
-      return <TrainerHome />;
+      return <TrainerWorkspace />;
     case "member":
       return <MemberHome />;
   }
