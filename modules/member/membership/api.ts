@@ -30,7 +30,7 @@ function get(id: string): Account {
   return account;
 }
 
-export const membershipApi: MembershipApi = {
+export const localMembership: MembershipApi = {
   async issue(id,target) {
     const actor = id.startsWith("showcase-") ? {id, role:"member"} : useAuthStore.getState().user;
     const a = get(id);
@@ -90,13 +90,13 @@ export const membershipApi: MembershipApi = {
         let expires = date + product.days * day;
         let passId = "pass-" + a.revision;
         if (product.name.startsWith("PT ")) {
-          const actor = useAuthStore.getState().user;
+          const actor = id.startsWith("showcase-") ? {id,role:"member"} : useAuthStore.getState().user;
           if (actor?.role !== "member" || actor.id !== id || !command.purchaseId || !command.trainerId)
             throw new Error("Invalid PT order");
           passId = command.purchaseId;
           const result = await coachingRequest({
             action: "purchasePT", memberId: id, pass: passId, product: product.name, id: command.trainerId,
-          });
+          }, id.startsWith("showcase-"));
           const contract = result.assignments.find(a => a.member === id && a.trainer === command.trainerId && a.expires > date);
           if (!contract) throw new Error("PT service inactive");
           expires = contract.expires;
@@ -112,4 +112,21 @@ export const membershipApi: MembershipApi = {
     localStorage.setItem(storage(id),JSON.stringify(a));
     return a;
   },
+};
+
+async function demoMembership<T>(body?: object): Promise<T> {
+  const response = await fetch("/api/portfolio/membership", {
+    cache: "no-store",
+    ...(body && { method: "POST", body: JSON.stringify(body) }),
+  });
+  if (!response.ok) throw new Error(await response.text());
+  return response.json();
+}
+
+export const membershipApi: MembershipApi = {
+  get: id => id.startsWith("showcase-") ? demoMembership<Account>() : localMembership.get(id),
+  issue: (id, target) => id.startsWith("showcase-")
+    ? demoMembership<Ticket>({ target }) : localMembership.issue(id, target),
+  execute: (id, revision, command) => id.startsWith("showcase-")
+    ? demoMembership<Account>({ revision, command }) : localMembership.execute(id, revision, command),
 };

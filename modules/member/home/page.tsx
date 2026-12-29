@@ -20,7 +20,7 @@ const WorkoutSchedule = dynamic(
   () => import("../workout/dashboard").then((m) => m.Today),
   { loading: WorkoutSkeleton },
 );
-const CurrentBranch = dynamic(() => import("./CurrentBranch"), {
+const BranchCard = dynamic(() => import("./BranchCard"), {
   loading: BranchSkeleton,
 });
 
@@ -28,7 +28,7 @@ export function MemberHome({ loading = false }: { loading?: boolean }) {
   return (
     <div
       data-member-home
-      className="mx-auto w-full max-w-7xl space-y-4 pb-8"
+      className="space-y-4 pb-8"
     >
       <div className="grid min-w-0 items-stretch gap-4 [&>section]:min-h-[30dvh] xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {loading ? <HeroSkeleton /> : <Hero />}
@@ -55,7 +55,7 @@ export function MemberHome({ loading = false }: { loading?: boolean }) {
         <div className="min-w-0 xl:col-start-1 xl:row-span-2 xl:row-start-1">
           {loading ? <WorkoutSkeleton /> : <WorkoutSchedule />}
         </div>
-        {loading ? <BranchSkeleton /> : <CurrentBranch />}
+        {loading ? <BranchSkeleton /> : <BranchCard />}
       </section>
     </div>
   );

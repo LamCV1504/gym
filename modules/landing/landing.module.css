@@ -6,7 +6,8 @@
     var(--primary),
     var(--foreground) var(--primary-text-mix)
   );
-  background: var(--background);
+  background: var(--scene) fixed;
+  background-size: 100vw 100vh;
   color: var(--foreground);
   line-height: 1.65;
 }

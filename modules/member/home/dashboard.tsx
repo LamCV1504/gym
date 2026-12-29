@@ -7,12 +7,10 @@ import { demoRole } from "@/modules/portfolio/identity";
 import { MemberHome } from "@/modules/member/home/page";
 import { TrainerHome } from "@/modules/trainer/home/page";
 import { useMember } from "@/stores/demo-member";
-import { useAuthStore } from "@/stores/auth-store";
 
 export function DashboardHome() {
-  // const user = useMember();
   const data = useContext(PortfolioData);
-  const user = useAuthStore((s) => s.user);
+  const user = useMember();
 
   if (!user) return <MemberHome loading />;
 

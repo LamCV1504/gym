@@ -1,5 +1,6 @@
 "use client";
 
+import { MemberOffers } from "./components/member-offers";
 import { PlanPass } from "../components/current-plan-card";
 import { useCoaching } from "../workout/use-coaching";
 import { counts } from "../classes/booking";
@@ -143,7 +144,7 @@ export default function Membership() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 pb-12">
+    <div className="space-y-5 pb-12">
       {success && (
         <div role="status" className="rounded-xl bg-primary/10 p-4">
           {tr(
@@ -244,30 +245,7 @@ export default function Membership() {
                 mutation.mutate(a.frozenAt ? "resume" : "freeze");
               }}
             />
-            <Card className="justify-center p-6">
-              <small className="font-semibold uppercase tracking-widest text-primary-text">
-                {tr("Dành cho bạn", "Just for you", "おすすめ")}
-              </small>
-              <strong className="text-3xl">
-                {active && a.tier !== "Trial" ? "15–30%" : "−20%"}
-              </strong>
-              <p>
-                {active && a.tier !== "Trial"
-                  ? tr(
-                      "Gia hạn giảm ít nhất 15%. Áp dụng mức cao hơn giữa ưu đãi cá nhân và thời hạn.",
-                      "Renew with at least 15% off. Best term or renewal rate applies.",
-                      "更新は15%以上割引。高い割引率を適用。",
-                    )
-                  : tr(
-                      "Giảm 20% dịch vụ mua cùng thẻ.",
-                      "20% off bundled services.",
-                      "同時購入でサービス20%引き",
-                    )}
-              </p>
-              <Button className="self-start" onClick={() => go("plans")}>
-                {tabs.plans} →
-              </Button>
-            </Card>
+            <MemberOffers account={a} now={now} locale={locale} tr={tr} />
           </div>
           <h2 className={heading}>
             {tr("Quyền lợi trong thẻ", "Included benefits", "特典")}

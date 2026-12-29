@@ -60,7 +60,7 @@ export function AccountForm({locale,action}:{locale:Locale;action:"register"|"ch
     <CardDescription>{tr("Lưu mã này ở nơi an toàn trước khi rời trang. Mã chỉ hiển thị một lần và thay thế mã cũ.","Save this code securely before leaving. It appears once and replaces the old code.","このコードは一度だけ表示され、以前のコードは無効になります。安全に保管してください。")}</CardDescription>
     {change&&<Button onClick={()=>setCode("")}>{tr("Đã lưu mã","Code saved","保存しました")}</Button>}
   </div>;
-  return <form className={register?"grid gap-4 text-sm":"space-y-4"} method="post" onSubmit={async e=>{
+  return <form className={change?"space-y-4":"grid gap-4 text-sm"} method="post" onSubmit={async e=>{
     e.preventDefault();
     if(busy)return;
     const form = e.currentTarget;
@@ -78,19 +78,23 @@ export function AccountForm({locale,action}:{locale:Locale;action:"register"|"ch
     }catch{setError(tr("Không kết nối được máy chủ.","Cannot reach server.","接続できません。"))}
     finally{setBusy(false)}
   }}>
-    {register ? <>
-      <label className="font-medium">{tr("Họ và tên","Full name","氏名")}
+    {!change ? <>
+      {register && <label className="font-medium">{tr("Họ và tên","Full name","氏名")}
         <Input className={inputStyle} name="name" autoComplete="name" required maxLength={100} pattern=".*\S.*"/>
-      </label>
+      </label>}
       <label className="font-medium">{tr("Số điện thoại","Phone number","電話番号")}
         <Input className={inputStyle} name="phone" type="tel" autoComplete="tel" pattern="[+]?[0-9]{8,15}" required/>
       </label>
-      <PasswordField name="password" locale={locale} label={t.password} hint={tr("Ít nhất 6 ký tự","At least 6 characters","6文字以上")}/>
+      {!register && <div>
+        <label className="font-medium">{tr("Mã khôi phục","Recovery code","復旧コード")}
+          <Input className={inputStyle} name="code" autoComplete="off" required pattern="[a-fA-F0-9]{32}" aria-describedby="code-help"/>
+        </label>
+        <p id="code-help" className="mt-1.5 text-pretty text-xs text-muted-foreground">{tr("Mất mã? Hãy liên hệ lễ tân phòng tập.","Lost your code? Contact the gym’s front desk.","コードを紛失した場合は受付にご相談ください。")}</p>
+      </div>}
+      <PasswordField name="password" locale={locale} label={register ? t.password : tr("Mật khẩu mới","New password","新しいパスワード")} hint={tr("Ít nhất 6 ký tự","At least 6 characters","6文字以上")}/>
       <PasswordField name="confirm" locale={locale} label={tr("Xác nhận mật khẩu","Confirm password","パスワード確認")}/>
     </> : <>
-    {change?<Field>{tr("Mật khẩu hiện tại","Current password","現在のパスワード")}<Input name="current" type="password" autoComplete="current-password" required/></Field>:
-      <Field>{tr("Số điện thoại","Phone","電話番号")}<Input name="phone" type="tel" autoComplete="username" pattern="[+]?[0-9]{8,15}" required/></Field>}
-    {action==="reset"&&<Field>{tr("Mã khôi phục","Recovery code","復旧コード")}<Input name="code" autoComplete="off" required pattern="[a-fA-F0-9]{32}"/></Field>}
+    <Field>{tr("Mật khẩu hiện tại","Current password","現在のパスワード")}<Input name="current" type="password" autoComplete="current-password" required/></Field>
     <Field>{tr("Mật khẩu mới (ít nhất 6 ký tự)","New password (6+ characters)","新しいパスワード（6文字以上）")}<Input name="password" type="password" autoComplete="new-password" minLength={6} maxLength={256} required/></Field>
     <Field>{tr("Xác nhận mật khẩu","Confirm password","パスワード確認")}<Input name="confirm" type="password" autoComplete="new-password" required/></Field>
     </>}
@@ -103,6 +107,8 @@ export function AccountForm({locale,action}:{locale:Locale;action:"register"|"ch
         <Link href={`/${locale}/login`} className="font-semibold text-primary-text hover:underline">{t.login}</Link>
       </p>
       <Link href={`/${locale}/home#branches`} className="justify-self-center text-xs text-muted-foreground hover:underline">{t.branches}</Link>
-    </> : <Button disabled={busy} type="submit">{busy?"…":title}</Button>}
+    </> : <Button disabled={busy} type="submit" variant={change ? "default" : "gradient"} className={change ? undefined : "h-11 w-full"}>
+      {busy && <LoaderCircle className="animate-spin"/>}{title}
+    </Button>}
   </form>;
 }

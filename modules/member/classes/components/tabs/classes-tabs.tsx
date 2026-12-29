@@ -74,9 +74,9 @@ export function ClassesTabs() {
 
   return (
     <div className="space-y-4 pb-8">
-      <Tabs value={tab} onValueChange={value => setTab(String(value))} className="gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList className="w-full sm:w-fit max-sm:[&>button]:px-2 max-sm:[&>button]:text-xs">
+      <Tabs value={tab} onValueChange={value => setTab(String(value))} className="gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <TabsList className="w-full p-0.5 sm:w-fit [&>button]:min-h-8 [&>button]:py-1 max-sm:[&>button]:px-2 max-sm:[&>button]:text-xs">
             <TabsTrigger value="mine">
               {tr("Lớp của tôi","My classes","予約済み")}
               {!!mine.length && <span className="rounded-full bg-foreground/10 px-1.5 text-xs tabular-nums">{mine.length}</span>}

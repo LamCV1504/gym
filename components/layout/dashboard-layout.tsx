@@ -6,7 +6,7 @@ import { useProfileStore } from "@/modules/member/profile/hooks/useProfile";
 import type { memberProfile } from "@/lib/member-profile";
 import { useTheme } from "@/theme/use-theme";
 import { useLocaleSwitcher } from "@/i18n/use-locale-switcher";
-import { Sidebar } from "@/components/layout/sidebar";
+import { MobileMenu, Sidebar } from "@/components/layout/sidebar";
 import {
   BreadcrumbSlot,
   MemberBreadcrumb,
@@ -95,6 +95,10 @@ export function DashboardLayout({
     const { profile, revision, mode, locale } = preferences;
     useProfileStore.setState({ profile, revision });
     if (session === sample) return;
+    if (session.id.startsWith("showcase-")) {
+      if (mode) initial.setMode(mode);
+      return;
+    }
     const gender = profile.gender;
     useAuthStore
       .getState()
@@ -141,6 +145,7 @@ export function DashboardLayout({
                   className="dashboard-header-background pointer-events-none absolute inset-0 -z-10 opacity-0 [mask-image:linear-gradient(black_65%,transparent)]"
                 />
               )}
+              <MobileMenu />
               <TopActions
                 notifications={
                   <BookingBell
@@ -167,9 +172,7 @@ export function DashboardLayout({
                 ref={setBreadcrumb}
                 className="order-first min-w-0 flex-auto empty:hidden"
               >
-                {["membership", "classes", "feeds", "profile"].includes(
-                  route,
-                ) && <MemberBreadcrumb />}
+                {route !== "home" && route !== "workout" && <MemberBreadcrumb />}
               </div>
             </header>
             {/* Let the home hero extend above its card into the header space. */}
@@ -188,7 +191,8 @@ export function DashboardLayout({
               }}
               className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto ${route === "home" ? "-mt-20 pt-20" : ""}`}
             >
-              <main className="pl-4 pr-22 pb-4 sm:pl-8 sm:pr-28">
+              {/* Reserve space for the fixed chat rail outside the page padding. */}
+              <main className="page-main mr-18 sm:mr-20">
                 <BreadcrumbSlot.Provider value={breadcrumb}>
                   {children}
                 </BreadcrumbSlot.Provider>

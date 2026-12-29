@@ -15,10 +15,11 @@ import { useProfileStore } from "../hooks/useProfile";
 function Photos() {
   const {tr,locale}=useClasses();
   const id=useProfileStore(s=>s.profile?.id);
+  const endpoint=id?.startsWith("showcase-")?"/api/portfolio/feeds":"/api/feeds";
   const photos=useQuery({
     queryKey:["feeds",id,"photos"],
     queryFn:async ({signal}):Promise<number[]>=>{
-      const res=await fetch("/api/feeds?myPhotos=1",{signal,cache:"no-store"});
+      const res=await fetch(endpoint+"?myPhotos=1",{signal,cache:"no-store"});
       if(!res.ok)throw Error();
       return res.json();
     },
@@ -29,7 +30,7 @@ function Photos() {
   return <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
     {photos.data.map(post=><Link key={post} href={`/${locale}/feeds?post=${post}`}
       className="relative aspect-square overflow-hidden rounded-2xl bg-muted">
-      <Image unoptimized fill src={`/api/feeds?photo=${post}`} className="object-cover transition hover:scale-105"
+      <Image unoptimized fill src={`${endpoint}?photo=${post}`} className="object-cover transition hover:scale-105"
         alt={tr("Xem bài viết","View post","投稿を見る")+" #"+post}/>
     </Link>)}
   </div>;

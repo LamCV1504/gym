@@ -6,16 +6,16 @@ import { useParams } from "next/navigation";
 import { Send } from "lucide-react";
 import { io } from "socket.io-client";
 import { useQuery, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
-import { useAuthStore } from "@/stores/auth-store";
+import { useMember } from "@/stores/demo-member";
 import type { ChatItem } from "./chat-data";
 
 type Message = { id: number; sender: string; name: string; text: string; time: number };
 type Contact = ChatItem & { latest: number | null; preview?: string; pinned: number; frequency: number; recent: number | null };
 
 export function useChatHistory() {
-  const key = useAuthStore(s => s.user?.id);
+  const key = useMember()?.id;
   const client = useQueryClient();
-  const demo=useMemo(()=>key?.startsWith("showcase-") ? demoChat(key,()=>{void client.invalidateQueries({queryKey:["chat",key]})}) : null,[key,client]);
+  const demo=useMemo(()=>key?.startsWith("showcase-") ? demoChat(()=>{void client.invalidateQueries({queryKey:["chat",key]})}) : null,[key,client]);
   const [onlineState, setConnected] = useState(false);
   const [socket] = useState(() => io(process.env.NEXT_PUBLIC_SOCKET_URL ?? "http://localhost:3001", {
     autoConnect: false, withCredentials: true, forceNew: true,

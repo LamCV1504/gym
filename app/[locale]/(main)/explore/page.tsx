@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { useClasses } from "@/modules/member/classes/hooks/use-classes";
 
 
-import { exercises } from "@/modules/member/explore/data/mockData";
+import { useQuery } from "@tanstack/react-query";
+import { useMember } from "@/stores/demo-member";
+import { exercises as library } from "@/modules/member/explore/data/mockData";
 import { Exercise } from "@/modules/member/explore/type";
 import { useState } from "react";
 
@@ -18,6 +20,19 @@ export default function ExplorePage() {
   const { tr } = useClasses();
   const [muscle, setMuscle] = useState("");
   const [gear,setGear] = useState("");
+  const demo = useMember()?.id.startsWith("showcase-");
+  const query = useQuery({
+    queryKey: ["portfolio","exercises"],
+    enabled: !!demo,
+    queryFn: async (): Promise<Exercise[]> => {
+      const response = await fetch("/api/portfolio/exercises");
+      if (!response.ok) throw new Error("Exercise library unavailable");
+      return response.json();
+    },
+  });
+  if (demo && query.isPending) return <div role="status">…</div>;
+  if (demo && query.isError) return <Button onClick={() => query.refetch()}>{tr("Thử lại","Retry","再試行")}</Button>;
+  const exercises = query.data && demo ? query.data : library;
   const equipment = [...new Set(exercises.flatMap(e => e.gear ? [e.gear] : []))];
   const muscles = [...new Set(exercises.flatMap(e => e.muscles))];
   const filtered: Exercise[] = exercises.filter((e) =>
@@ -25,7 +40,7 @@ export default function ExplorePage() {
   );
 
   return (
-    <div className="p-4">
+    <div>
       <div className="mb-4 flex items-center justify-end gap-2">
         <ListSearch value={keyword} change={setKeyword} label={tr("Tìm bài tập","Search exercises","種目を検索")} />
         <FilterMenu title={tr("Lọc bài tập","Filter exercises","種目を絞り込む")} count={Number(!!muscle)+Number(!!gear)}>

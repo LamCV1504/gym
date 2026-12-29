@@ -3,13 +3,14 @@
 import {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {Moon,Droplets,Footprints,Activity,CheckCheck} from "lucide-react";
+import {journalBody,journalFooter} from "./journal-layout";
 import {Button} from "@/components/ui/button";
-import {Card,CardContent,CardDescription,CardHeader,CardTitle} from "@/components/ui/card";
+import {CardDescription} from "@/components/ui/card";
 import {Input} from "@/components/ui/input";
 import {Progress} from "@/components/ui/progress";
 import {useClasses} from "../classes/hooks/use-classes";
 import {Field} from "./fields";
-import {heading} from "./goal-charts";
+
 import {type Journal} from "./model";
 import {daily,fraction,units} from "./tracking";
 import type {Save} from "./use-journal";
@@ -42,7 +43,7 @@ export function HabitJournal({j,d,save}:{j:Journal;d:number;save:Save}){
     setChanges({...changes,[key]:raw});
     setSaved(false);
   }
-  return <form className="space-y-4" onSubmit={e=>{
+  return <form className="flex min-h-0 flex-1 flex-col" onSubmit={e=>{
     e.preventDefault();
     if(!dirty)return;
     const next={...j.habits};
@@ -53,14 +54,12 @@ export function HabitJournal({j,d,save}:{j:Journal;d:number;save:Save}){
       setSaved(true);
     }
   }}>
-    <Card>
-      <CardHeader>
-        <CardTitle className={heading}>{tr("Thói quen & phục hồi","Habits & recovery","習慣・回復")}</CardTitle>
+    <div className={journalBody}>
         <CardDescription>{habits.length?
           tr("Đã ghi","Logged","記録済み")+" "+recorded.length+"/"+habits.length+" · "+tr("Đạt mục tiêu","Targets met","達成")+" "+recorded.filter(h=>h.value>=h.target).length+"/"+habits.length+" · "+tr("Tuân thủ theo kế hoạch","Plan adherence","計画達成率")+" "+(habitScore==null?"—":Math.round(habitScore*100)+"%"):
           tr("Hôm nay không có lịch thói quen. Bạn vẫn có thể ghi nhật ký.","No scheduled habits. You can still log entries.","予定なし。記録は可能です。")}</CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-3 sm:grid-cols-2">
+
+      <div className="grid gap-6 sm:grid-cols-2">
         {keys.map(key=>{
           const {icon:Icon,step}=presets.get(key)??{icon:CheckCheck,step:1};
           const label=Object.hasOwn(units,key)?t("home.daily."+key):key;
@@ -68,9 +67,12 @@ export function HabitJournal({j,d,save}:{j:Journal;d:number;save:Save}){
           const target=habits.find(h=>h.key===key)?.target;
           const value=values[key];
           const nextValue=Math.round(((value??0)+step)*1e6)/1e6;
-          return <Card key={key} size="sm">
-            <CardContent className="space-y-2">
-              <Field><Icon size={16}/> {label} {unit}
+          return <section key={key} className="space-y-2">
+              <Field>
+                <span className="flex items-center gap-2">
+                  <Icon size={16} className="shrink-0" aria-hidden/>
+                  <span>{label} {unit}</span>
+                </span>
                 <Input type="number" min={0} max={key==="sleep"?24:undefined} step={key==="steps"?1:"any"}
                   placeholder={missing} value={Object.hasOwn(changes,key)?changes[key]:original[key]??""}
                   onChange={e=>change(key,e.target.value)}/>
@@ -85,15 +87,14 @@ export function HabitJournal({j,d,save}:{j:Journal;d:number;save:Save}){
               {target!=null&&value!=null&&<Progress value={100*fraction(value,target)}/>}
               <CardDescription>{target==null?tr("Ngoài kế hoạch · Không tính điểm","Unscheduled · Not scored","予定外・評価対象外"):
                 value==null?missing:value>=target?tr("Đã đạt","Target met","達成"):tr("Còn thiếu","Remaining","残り")+" "+fmt.format(target-value)+" "+unit}</CardDescription>
-            </CardContent>
-          </Card>;
+            </section>;
         })}
-      </CardContent>
-      <CardContent className="flex flex-wrap items-center justify-end gap-2">
+      </div>
+    </div>
+    <footer className={journalFooter}>
         <CardDescription role="status">{dirty?tr("Chưa lưu","Unsaved","未保存"):saved?tr("Đã lưu","Saved","保存済み"):""}</CardDescription>
         {dirty&&<Button type="button" variant="outline" onClick={()=>setChanges({})}>{tr("Hoàn tác","Reset","元に戻す")}</Button>}
         <Button type="submit" disabled={!dirty}>{tr("Lưu thói quen","Save habits","習慣を保存")}</Button>
-      </CardContent>
-    </Card>
+    </footer>
   </form>;
 }

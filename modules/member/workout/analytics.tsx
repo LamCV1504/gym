@@ -1,9 +1,9 @@
 import {Select,SelectTrigger,SelectValue,SelectContent,SelectItem} from "@/components/ui/select";
 import {EmptyArt} from "@/components/common/empty-art";
 import { useId,useState } from "react";
-import { CartesianGrid, Line, ComposedChart, Area, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import type { Translate } from "../classes/hooks/use-classes";
-import { best, days, iso, scheduled, sets, volume, type Journal, type Phase } from "./model";
+import { CartesianGrid, AreaChart, Area, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {useClasses} from "../classes/hooks/use-classes";
+import { best, days, iso, sets, volume, type Journal, type Phase } from "./model";
 
 function series(journal: Journal, phase: Phase, today: number, exercise: string) {
   return days(phase.start, Math.min(today, phase.end)).map(date => {
@@ -12,8 +12,6 @@ function series(journal: Journal, phase: Phase, today: number, exercise: string)
     const matching = rows.filter(row => row.name === exercise);
     return {
       date: iso(date),
-      planned: scheduled(phase,date),
-      completed: !!log?.finished,
       volume: volume(rows),
       minutes: log?.minutes ?? 0,
       cardio: log?.cardio ?? 0,
@@ -26,13 +24,9 @@ function series(journal: Journal, phase: Phase, today: number, exercise: string)
   });
 }
 
-type Props = { journal: Journal; phase: Phase; today: number; tr: Translate; locale: string };
-
-export function Analytics({ journal, phase, today, tr }: Props) {
-  const fillId=useId().replaceAll(":","");
-  const earlier = journal.phases.filter(p => p.end < phase.start && p.end <= today);
-  const [compare, setCompare] = useState(earlier.at(-1)?.start ?? 0);
-  const previous = earlier.find(p => p.start === compare);
+export function usePhaseComparison(journal:Journal, phases:Phase[], today:number){
+  const {tr}=useClasses();
+  const id=useId().replaceAll(":","");
   const metrics = {
     volume: tr("Khối lượng tập","Volume","運動量") + " (kg)",
     minutes: tr("Thời gian","Duration","時間") + " (min)",
@@ -45,34 +39,23 @@ export function Analytics({ journal, phase, today, tr }: Props) {
   };
   const [metric, setMetric] = useState<keyof typeof metrics>("volume");
   const names = new Set<string>();
-  for (const p of previous ? [phase, previous] : [phase]) {
+  for (const p of phases) {
     for (const date of days(p.start, Math.min(p.end,today))) {
       sets(journal.logs[date]).forEach(row => names.add(row.name));
     }
   }
   const [choice, choose] = useState("");
   const exercise = names.has(choice) ? choice : [...names][0] ?? "";
-  if (today < phase.start) return <p>{tr("Bắt đầu","Starts","開始")} · {iso(phase.start)}</p>;
-  const current = series(journal, phase, today, exercise);
-  const baseline = previous ? series(journal, previous, today, exercise) : [];
-  const points = current.map((item,i) => ({
-    day: i+1, value: item[metric], prior: baseline[i]?.[metric],
-    dates: [item.date,baseline[i]?.date].filter(Boolean).join(" / "),
+  const lines=phases.map((phase,i)=>({
+    key:"phase"+i,
+    label:phase.goal+" · "+iso(phase.start),
+    color:["var(--primary)","#60a5fa","#34d399","#c084fc"][i]??`hsl(${i*137.5%360} 75% 60%)`,
+    rows:series(journal,phase,today,exercise)
   }));
-  const noComparison=tr("Không so sánh","No comparison","比較なし");
-  const selectedLabel = tr("Đang chọn","Selected","選択中");
-  const previousLabel = tr("Đối chiếu","Comparison","比較");
-  return <section className="min-w-0 space-y-4">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <Select value={String(compare)} onValueChange={v=>{if(v!==null)setCompare(Number(v))}}>
-        <SelectTrigger aria-label={previousLabel}><SelectValue>{previous?previousLabel+": "+previous.goal+" · "+iso(previous.start):noComparison}</SelectValue></SelectTrigger>
-        <SelectContent>
-        <SelectItem value="0">{noComparison}</SelectItem>
-        {earlier.map(p=><SelectItem key={p.start} value={String(p.start)}>{previousLabel}: {p.goal} · {iso(p.start)}</SelectItem>)}
-      </SelectContent></Select>
-    </div>
-    <div>
-      <div className="flex flex-wrap items-center gap-3">
+  const points=Array.from({length:Math.max(0,...lines.map(l=>l.rows.length))},(_,i)=>({
+    day:i+1,...Object.fromEntries(lines.map(l=>[l.key,l.rows[i]?.[metric]]))
+  }));
+  const controls=<div className="grid min-w-0 gap-2">
         <Select value={metric} onValueChange={v=>{if(v)setMetric(v as keyof typeof metrics)}}>
           <SelectTrigger aria-label={tr("Chỉ số","Metric","指標")}><SelectValue>{metrics[metric]}</SelectValue></SelectTrigger>
           <SelectContent>
@@ -84,25 +67,76 @@ export function Analytics({ journal, phase, today, tr }: Props) {
             <SelectContent>
             {[...names].map(n=><SelectItem key={n} value={n}>{n}</SelectItem>)}
           </SelectContent></Select>}
-        <span className="text-sm text-primary-text">● {selectedLabel}</span>
-        {previous && <span className="text-sm text-muted-foreground">┄ {previousLabel}</span>}
-      </div>
-      {points.some(p=>p.value!=null || p.prior!=null) ?
-        <div className="mt-4 h-60 text-xs">
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={points} margin={{top:10,right:14}}>
-              <defs><linearGradient id={fillId} x1="0" x2="0" y1="0" y2="1"><stop stopColor="var(--primary)" stopOpacity={0.45}/><stop offset="1" stopColor="var(--primary)" stopOpacity={0}/></linearGradient></defs>
-              <CartesianGrid vertical={false} stroke="var(--border)"/>
-              <XAxis dataKey="day" tickLine={false} minTickGap={18}/>
-              <YAxis width={52} axisLine={false} tickLine={false}/>
-              <Tooltip labelFormatter={label=>points[Number(label)-1]?.dates} contentStyle={{background:"var(--card)",borderRadius:12}}/>
-              {previous && <Line type="monotone" connectNulls dataKey="prior" name={previousLabel} stroke="var(--muted-foreground)" strokeDasharray="5 4" isAnimationActive={false}/>}
-              <Area type="monotone" connectNulls fill={"url(#"+fillId+")"} dataKey="value" name={selectedLabel} stroke="var(--primary)" strokeWidth={3} isAnimationActive={false}/>
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div> : <EmptyArt text={tr("Chưa có số liệu","No measurements","データなし")}/>}
+  </div>;
+  const chart=<section className="min-w-0 space-y-3">
+    <p className="text-sm font-medium">{metrics[metric]}{(metric==="strength"||metric==="reps")&&exercise?" · "+exercise:""}</p>
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      {lines.map(l=><span key={l.key}><span style={{color:l.color}}>●</span> {l.label}</span>)}
     </div>
+    {
+      !lines.some(l=>l.rows.some(r=>r[metric]!=null))?<EmptyArt text={tr("Chưa có số liệu","No measurements","データなし")}/>:
+      <div className="h-72 text-xs">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={points} margin={{top:10,right:14}}>
+            <defs>{lines.map(l=><linearGradient key={l.key} id={id+l.key} x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor={l.color} stopOpacity={0.38}/><stop offset="1" stopColor={l.color} stopOpacity={0}/>
+            </linearGradient>)}</defs>
+            <CartesianGrid vertical={false} stroke="var(--border)"/>
+            <XAxis dataKey="day" tickLine={false} minTickGap={18}/>
+            <YAxis width={52} axisLine={false} tickLine={false}/>
+            <Tooltip labelFormatter={day=>tr("Ngày ","Day ","日 ")+day} contentStyle={{background:"var(--card)",borderRadius:12}}/>
+            {lines.map(l=><Area key={l.key} dataKey={l.key} name={l.label} type="monotone" connectNulls
+              stroke={l.color} strokeWidth={2} dot={l.rows.filter(r=>r[metric]!=null).length===1}
+              fill={"url(#"+id+l.key+")"} isAnimationActive={false}/>)}
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>}
   </section>;
+  return {controls,chart};
 }
 
-
+export function ExerciseTrend({j,phase,today,exercises,metric}:{metric:"volume"|"reps"|"sets"|"best";j:Journal;phase:Phase;today:number;exercises:{name:string;color:string}[]}){
+  const {tr}=useClasses();
+  const gradientId=useId().replaceAll(":","");
+  if(!exercises.length)return <EmptyArt text={tr("Chưa có bài tập trong kế hoạch.","No exercises planned for this phase.","予定種目がありません。")}/>;
+  const series=exercises.map(({name,color},i)=>({
+    name,color,key:"exercise"+i,
+    total:null as number|null
+  }));
+  const points=days(phase.start,phase.end).map((d,i)=>{
+    const logged=d<=today?sets(j.logs[d]).filter(row=>!row.skipped):[];
+    const values:Record<string,number|null>={};
+    for(const item of series){
+      const rows=logged.filter(row=>row.name===item.name);
+      if(rows.length){
+        const prior=item.total??0;
+        item.total=metric==="best"?Math.max(prior,best(rows,item.name)):prior+(
+          metric==="volume"?volume(rows):metric==="sets"?rows.length:rows.reduce((n,row)=>n+row.reps,0)
+        );
+      }
+      values[item.key]=rows.length?item.total:null;
+    }
+    return {day:i+1,date:iso(d),...values};
+  });
+  const unit=metric==="volume"||metric==="best"?" kg":"";
+  return <section className="min-w-0">
+    {series.some(item=>item.total!=null)?<div className="h-80 text-xs">
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={points} margin={{top:12,right:24}}>
+          <defs>
+            {series.map(item=><linearGradient key={item.key} id={gradientId+item.key} x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor={item.color} stopOpacity={0.38}/>
+              <stop offset="100%" stopColor={item.color} stopOpacity={0}/>
+            </linearGradient>)}
+          </defs>
+          <CartesianGrid vertical={false} stroke="var(--border)"/>
+          <XAxis dataKey="day" tickFormatter={v=>tr("Ngày ","Day ","日 ")+v} tickLine={false} minTickGap={14}/>
+          <YAxis width={55} tickLine={false} axisLine={false}/>
+          <Tooltip labelFormatter={v=>points[Number(v)-1]?.date} contentStyle={{background:"var(--card)",borderRadius:12}}/>
+          {series.map(item=><Area key={item.key} type="monotone" connectNulls fill={`url(#${gradientId+item.key})`} fillOpacity={1} name={item.name} dataKey={item.key}
+            unit={unit} stroke={item.color} strokeWidth={2.5} dot={{r:3,fill:item.color,stroke:"var(--card)",strokeWidth:1.5}} isAnimationActive={false}/>)}
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>:<EmptyArt text={tr("Chưa ghi nhận set nào.","No sets logged yet.","記録されたセットがありません。")}/>}
+  </section>;
+}

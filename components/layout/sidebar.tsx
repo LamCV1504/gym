@@ -12,9 +12,12 @@ import {
   Dumbbell,
   Home,
   IdCard,
+  Menu,
+  X,
 } from "lucide-react";
 import { useSidebar } from "@/context/sidebar-context";
 import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -22,11 +25,9 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { LogoLiquid } from "@/components/layout/logo";
 import { useMember } from "@/stores/demo-member";
 import { leaveDemo } from "@/modules/portfolio/exit";
 import { GymLogo } from "@/components/layout/logo";
-import { useAuthStore } from "@/stores/auth-store";
 import { CurrentPlanCard } from "@/modules/member/components/current-plan-card";
 
 type Destination = { label: string; href: string; external?: boolean };
@@ -163,9 +164,31 @@ function MenuGroup({
   );
 }
 
-export function Sidebar() {
+export function MobileMenu() {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  return (
+    <>
+      <Button variant="ghost" size="icon" className="order-first md:hidden"
+        aria-label="Menu" aria-expanded={open} onClick={() => setOpen(true)}>
+        <Menu />
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="inset-y-0 left-0 pr-4" onClick={event => {
+          if (event.target instanceof Element && event.target.closest("a")) close();
+        }}>
+          <DialogTitle className="sr-only">Menu</DialogTitle>
+          <Sidebar onClose={close} />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+export function Sidebar({onClose}: {onClose?: () => void}) {
   const user = useMember();
-  const { collapsed, toggle } = useSidebar();
+  const { collapsed: compact, toggle } = useSidebar();
+  const collapsed = !onClose && compact;
   const pathname = usePathname();
   const params = useSearchParams();
   if (!user) return null;
@@ -180,7 +203,7 @@ export function Sidebar() {
         : "/workout?tab=overview"
       : path;
   return (
-    <aside className="sticky top-0 self-start py-4 pl-4">
+    <aside className={cn("sticky top-0 self-start py-4 pl-4", !onClose && "hidden md:block")}>
       <div
         data-surface="glass"
         className={cn(
@@ -196,12 +219,12 @@ export function Sidebar() {
         <div className="pointer-events-none absolute -left-10 top-0 h-full w-32 bg-[radial-gradient(circle_at_left,color-mix(in_oklab,var(--primary)_10%,transparent),transparent_70%)] blur-xl" />
 
         <Button
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          onClick={toggle}
+          aria-label={onClose ? "Close menu" : collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          onClick={onClose ?? toggle}
           variant="ghost"
           className="text-primary-text absolute -right-3 top-6 z-20 w-7 h-7 rounded-full bg-card backdrop-blur-md shadow-lg flex items-center justify-center hover:scale-110 transition"
         >
-          {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+          {onClose ? <X size={14} /> : collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </Button>
 
         <div
@@ -221,8 +244,8 @@ export function Sidebar() {
             <Button
               variant="outline"
               className="w-full"
-              title="Switch demo role"
-              onClick={() => leaveDemo(prefix.slice(1), true)}
+              title="Exit demo"
+              onClick={() => leaveDemo(prefix.slice(1))}
             >
               {collapsed
                 ? "Demo"

@@ -12,6 +12,7 @@ import type { Row } from "./model";
 export type ExerciseOptions = { all: string[]; recent: string[]; saved: string[] };
 
 export function ExerciseForm({
+  modal,
   editing,
   options,
   split = "auto",
@@ -20,6 +21,7 @@ export function ExerciseForm({
   apply,
   cancel,
 }: {
+  modal?: boolean;
   split?: Split;
   editing?: number[];
   cancel?: () => void;
@@ -79,12 +81,13 @@ export function ExerciseForm({
   }
   return (
     <form
-      className="grid grid-cols-2 gap-3 pt-3"
+      className={modal?"flex h-full min-h-0 flex-col":""}
       onSubmit={(e) => {
         e.preventDefault();
         if (name.trim()) apply(next);
       }}
     >
+      <div className={"grid grid-cols-2 content-start gap-3 pt-3 "+(modal?"min-h-0 flex-1 overflow-y-auto overscroll-contain p-1":"")}>
       <Tabs className="col-span-2 min-w-0" value={filter} onValueChange={setFilter}>
         <TabsList>
           {recommended.length > 0 && (
@@ -145,7 +148,8 @@ export function ExerciseForm({
           )}
         </p>
       </div>
-      <div className="col-span-2 flex justify-end gap-2">
+      </div>
+      <div className="flex shrink-0 justify-end gap-2 pt-3">
         {cancel && (
           <Button type="button" variant="ghost" onClick={cancel}>
             {tr("Hủy", "Cancel", "キャンセル")}

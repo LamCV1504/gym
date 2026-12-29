@@ -6,7 +6,7 @@ import {useMember} from "@/stores/demo-member";
 import type {Locale} from "@/i18n/types";
 
 export async function saveProfile(id:string,body:object){
-  return fetch("/api/profile",{method:"PATCH",headers:{"Content-Type":"application/json","X-Member-Id":id},body:JSON.stringify(body)});
+  return fetch(id.startsWith("showcase-") ? "/api/portfolio/profile" : "/api/profile",{method:"PATCH",headers:{"Content-Type":"application/json","X-Member-Id":id},body:JSON.stringify(body)});
 }
 
 export function usePreferences(){
@@ -14,7 +14,7 @@ export function usePreferences(){
   const {mode,setMode}=useTheme();
   const id=useMember()?.id;
   async function apply(body:object,update:()=>void){
-    if(id?.startsWith("member-")){
+    if(id?.startsWith("member-") || id?.startsWith("showcase-")){
       const res=await saveProfile(id,body).catch(()=>null);
       if(!res?.ok){
         toast.error(currentLocale==="vi"?"Không lưu được cài đặt. Vui lòng thử lại.":currentLocale==="ja"?"設定を保存できませんでした。":"Could not save settings. Please retry.");

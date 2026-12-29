@@ -6,6 +6,12 @@ import {demoJournal} from "./demo";
 import { midnight } from "../classes/schedule";
 import { workoutApi, type Journal } from "./model";
 
+async function loadDemoJournal(): Promise<Journal> {
+  const response = await fetch("/api/portfolio/workout", {cache:"no-store"});
+  if (!response.ok) throw new Error("Demo workout unavailable");
+  return response.json();
+}
+
 export function useJournal(home=false){
   const {key,now,tr,locale}=useClasses();
   const id=key.replace(":classes:",":workout:");
@@ -13,7 +19,16 @@ export function useJournal(home=false){
   const preview=id==="faliz:workout:v1:showcase";
   const today=midnight(now);
   const queryKey=preview?["preview",id,today]:["workout",id];
-  const {data,error}=useQuery({queryKey,enabled:!!id&&(!preview||!!now),staleTime:preview?Infinity:0,queryFn:()=>preview?demoJournal(today):workoutApi.get(id)});
+  const {data,error}=useQuery({
+    queryKey,
+    enabled:!!id && (!preview || !!now),
+    staleTime:preview ? Infinity : 0,
+    queryFn:()=>{
+      if(preview)return demoJournal(today);
+      if(id.startsWith("faliz:workout:v1:showcase-"))return loadDemoJournal();
+      return workoutApi.get(id);
+    },
+  });
   useEffect(()=>{
     if(!id)return;
     function sync(event:StorageEvent){

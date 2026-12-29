@@ -9,14 +9,13 @@ import { useProfileStore } from "@/modules/member/profile/hooks/useProfile";
 import { GoalMetrics } from "./StatsSection/StatsOverview";
 import { GymCheckIn } from "../../classes/components/check-in";
 
-import Link from "@/components/layout/member-link";
 import {useJournal} from "../../workout/use-journal";
 import {goalStats} from "../../workout/tracking";
 export default function Hero() {
 
-  const {data,today,locale,tr}=useJournal(true);
+  const {data,today,tr}=useJournal(true);
   const stats=data&&goalStats(data,today);
-  const goal=data?.goal?.name??tr("Thiết lập mục tiêu","Set your goal","目標を設定");
+  const goal=data?.goal?.name??tr("Chưa có mục tiêu","No goal yet","目標未設定");
   const currentProgress=stats?.progress??0;
   const accountGender = useMember()?.gender;
   const profileGender = useProfileStore((state) => state.profile?.gender);
@@ -74,7 +73,7 @@ export default function Hero() {
 
       <div className="relative z-10 flex w-full flex-col justify-between gap-2 px-4 py-3 sm:px-5">
         <div className="space-y-1">
-          <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75"><Link href={"/"+locale+"/workout?tab=overview"}>{t("home.hero.title")}</Link></h2>
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75">{t("home.hero.title")}</h2>
           <div className="flex w-full items-center gap-[2cqw] whitespace-nowrap">
             <span className="shrink-0 text-[clamp(1.5rem,8cqw,2.5rem)] leading-none font-bold tracking-tight text-primary tabular-nums">
               {stats?new Intl.NumberFormat(i18n.language, { style: "percent" }).format(displayPercent / 100):"—"}
@@ -82,7 +81,7 @@ export default function Hero() {
             <p title={goal} className="min-w-0 flex-1 truncate text-[clamp(0.75rem,4.6cqw,1.375rem)] font-semibold tracking-tight drop-shadow-md">{goal}</p>
           </div>
         </div>
-        {stats?<GoalMetrics stats={stats}/>:<Link href={"/"+locale+"/workout?tab=overview"}>Goals &amp; Phases →</Link>}
+        {stats && <GoalMetrics stats={stats}/>}
         <div className="flex items-center gap-2 whitespace-nowrap @min-[30rem]:gap-3">
           <p className="min-w-0 truncate text-sm font-normal text-white/70">
             {stats&&t(`home.hero.motivations.${motivationKey}.0`)}

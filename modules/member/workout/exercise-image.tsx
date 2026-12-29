@@ -8,6 +8,7 @@ import { exercises } from "../explore/data/mockData";
 import { ExerciseThumbnail, type ExerciseKey } from "../home/components/ExerciseThumbnail";
 
 const thumbnails = new Map<string, ExerciseKey>([
+  ["deadlift","deadlift"], ["romanian deadlift","deadlift"],
   ["squat", "squat"], ["leg press", "legPress"], ["lunges", "lunges"],
   ["leg curl", "legCurl"], ["calf raise", "calfRaise"], ["hip thrust", "hipThrust"],
   ["bench press","benchPress"], ["incline dumbbell press","inclinePress"],

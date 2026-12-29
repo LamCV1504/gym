@@ -15,7 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyArt } from "@/components/common/empty-art";
 import { useConfirmation } from "@/components/ui/form-feedback";
 import { useClasses } from "../../classes/hooks/use-classes";
-import { useAuthStore } from "@/stores/auth-store";
+import { useMember } from "@/stores/demo-member";
 import { useMomentInbox } from "../../home/FloatingMoments";
 import { resize } from "../../resize-photo";
 
@@ -25,7 +25,7 @@ type Post = Comment & {
 };
 
 export function FeedList({ mine = false }: { mine?: boolean }) {
-  const user = useAuthStore(s => s.user);
+  const user = useMember();
   return user ? <MemberFeed key={user.id} user={user} mine={mine} /> : <Skeleton className="h-40" />;
 }
 
@@ -72,7 +72,7 @@ function MemberFeed({ user, mine }: { user: {id:string;name:string;avatar:string
   const remove = tr("Xóa bài viết","Delete post","投稿を削除");
   const share = tr("Sao chép liên kết","Copy link","リンクをコピー");
   const prompt = tr("Chia sẻ buổi tập với cộng đồng…","Share your workout with the community…","トレーニングを共有…");
-  return <div className="mx-auto max-w-xl space-y-4 pb-8">
+  return <div className="space-y-4 pb-8">
     {target ? <Link className="text-sm text-primary-text" href={`/${locale}/feeds`}>← {tr("Bảng tin","Feed","フィード")}</Link> :
       <Card className="gap-3 p-4">
         <div className="flex gap-3">

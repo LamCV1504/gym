@@ -41,3 +41,6 @@ pnpm-lock.yaml
 *.tsbuildinfo
 next-env.d.ts
 /.workout-data/
+
+# Local OCR assets copied from dependencies by Next.js
+/public/ocr/

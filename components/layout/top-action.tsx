@@ -37,8 +37,7 @@ export function TopActions({
   notifications: React.ReactNode;
   messages: React.ReactNode;
 }) {
-  // const user = useMember();
-  const user = useAuthStore((state) => state.user);
+  const user = useMember();
   const { query: membership } = useMembership();
   const logout = useAuthStore((state) => state.logout);
   const [avatarFailed, setAvatarFailed] = useState(false);

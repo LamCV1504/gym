@@ -4,9 +4,10 @@ import { useConfirmation } from "@/components/ui/form-feedback";
 import {useState} from "react";
 import {MemberBreadcrumb, scrollContentToTop} from "@/components/layout/member-breadcrumb";
 import {useTranslation} from "react-i18next";
+import {usePhaseComparison} from "./analytics";
 import {GoalCharts,GoalTimeline,heading} from "./goal-charts";
 import {GradientBadge} from "@/components/common/gradient-badge";
-import {ArrowUpRight,BicepsFlexed,Droplets,Ruler,Trash2,Weight} from "lucide-react";
+import {Check,ArrowUpRight,BicepsFlexed,Droplets,Ruler,Trash2,Weight} from "lucide-react";
 import {Card,CardHeader,CardContent,CardTitle,CardDescription,CardAction} from "@/components/ui/card";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
@@ -52,7 +53,14 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
   const readOnly=goal?.source==="TRAINER";
   const until=entry?.closed??today;
   const phases=entry?j.phases.filter(p=>entry.starts.includes(p.start)):activePhases(j);
+  const canCompare=phases.filter(p=>p.start<=until).length>=2;
   const body=entry?.review?.body??j.body;
+  const [comparison,setComparison]=useState<{scope:string;starts:number[]}>();
+  const scope=JSON.stringify([history,goal?.id,goal?.start]);
+  const comparing=comparison?.scope===scope;
+  const completed=phases.filter(p=>p.start<=until&&(entry||j.reviews?.[p.start])).map(p=>p.start);
+  const selected=comparing?comparison.starts:completed;
+  const {controls,chart}=usePhaseComparison({...j,body},canCompare?phases.filter(p=>p.start<=until&&selected.includes(p.start)):[],until);
   const stats=goalStats({...j,body,goal},until);
   const achieved=stats?.metrics.length&&stats.metrics.every(m=>m.ratio===1);
   const dates=phases.flatMap(p=>days(p.start,Math.min(until,p.end)));
@@ -97,6 +105,7 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
           {!!achieved&&<GradientBadge variant="success">{tr("Đạt chỉ tiêu","Targets met","達成")}</GradientBadge>}
         </div>
         </div>
+        {!entry&&!readOnly&&!ready&&!achieved&&<Button variant="outline" onClick={edit}>{tr("Sửa mục tiêu","Edit goal","編集")}</Button>}
         {goal.description && <p className="basis-full whitespace-pre-wrap break-words text-sm text-muted-foreground">{goal.description}</p>}
         <GoalTimeline goal={goal} until={until} archived={!!entry}/>
       </CardContent>
@@ -104,35 +113,54 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
       <CardContent className="grid auto-rows-fr gap-3 2xl:grid-cols-3">
         <GoalCharts j={{...j,body}} {...{goal,until,phaseScores,latest}} progress={stats.metrics.length?stats.progress:null} scores={{...overall,adherence}} empty={<EmptyArt text={tr("Cần ít nhất hai lần đo để xem xu hướng.","Two measurements needed.","測定が2回必要です")}/>}/>
       </CardContent>
-      <CardContent><Card>
-        <CardHeader><CardTitle className={heading}>{tr("Các giai đoạn","Training phases","フェーズ")} · {phases.length}</CardTitle>
-          <CardAction>{!entry&&!readOnly&&<Button onClick={add}>+ {remaining<0?tr("Gia hạn và thêm giai đoạn","Extend & add phase","延長して追加"):tr("Thêm giai đoạn","Add phase","追加")}</Button>}</CardAction>
+      <CardContent className={canCompare?"grid min-w-0 gap-4 lg:grid-cols-[minmax(18rem,34%)_minmax(0,1fr)]":undefined}>
+        <Card className="min-w-0">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-2"><CardTitle className={heading}>{tr("Các giai đoạn","Training phases","フェーズ")} · {phases.length}</CardTitle>
+          <div className="flex flex-wrap gap-2">
+            {canCompare&&<Button variant={comparing?"default":"outline"} aria-pressed={comparing}
+              onClick={()=>setComparison(comparing?undefined:{scope,starts:completed})}>
+              {comparing?tr("Thoát so sánh","Exit comparison","比較を終了"):tr("So sánh","Compare","比較")}
+            </Button>}
+            {!entry&&!readOnly&&<Button onClick={add}>+ {remaining<0?tr("Gia hạn và thêm giai đoạn","Extend & add phase","延長して追加"):tr("Thêm giai đoạn","Add phase","追加")}</Button>}
+          </div>
         </CardHeader>
+        {canCompare&&comparing&&<CardContent>{controls}</CardContent>}
             {!phases.length&&<EmptyArt text={tr("Thêm giai đoạn đầu tiên để lên lịch tập.","Add a first phase to plan your training.","最初のフェーズを追加してください")}/>}
-        <CardContent className={grid}>{phases.map((p,i)=>{
+        <CardContent className={canCompare?"branch-class-list grid auto-rows-max content-start min-w-0 gap-3 overflow-y-auto max-h-[22rem] py-1":grid}>{phases.map((p,i)=>{
           const scheduledDays=days(p.start,p.end).filter(d=>scheduled(p,d));
           const count=scheduledDays.filter(d=>d<=until&&j.logs[d]?.finished).length;
           const future=p.start>until,ended=!!j.reviews?.[p.start]||!!entry;
           const state=future?tr("Sắp tới","Upcoming","予定"):ended?tr("Đã kết thúc","Ended","終了"):p.end<until?tr("Quá hạn","Overdue","期限切れ"):p.start<=until||p.startedAt||count?tr("Đang tập","Active","進行中"):tr("Đã lên kế hoạch","Planned","計画済み");
           const score=phaseScores[i].adherence;
           const targets=[p.weight&&p.weight+" kg",p.muscle&&"SMM "+p.muscle+" kg",p.fat&&t("home.analysis.bodyFat")+" "+p.fat+"%"].filter(Boolean);
+          const checked=selected.includes(p.start);
           return <Card surface="inset" key={p.start} size="sm"
-            className={future||ended?"":"ring-1 ring-primary/40"}>
+            className={comparing?"relative "+(future?"opacity-50":checked?"ring-2 ring-inset ring-primary bg-primary/5":""):future||ended?"":"ring-1 ring-primary/40"}>
+            {comparing&&<button type="button" disabled={future} aria-pressed={checked} aria-label={p.goal+" · "+iso(p.start)}
+              className="absolute inset-0 z-10 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed"
+              onClick={()=>setComparison({scope,starts:checked?selected.filter(d=>d!==p.start):[...selected,p.start]})}/>}
             <CardHeader>
-              <CardDescription>{String(i+1).padStart(2,"0")}</CardDescription>
+              <CardTitle className="flex items-baseline gap-2 break-words">
+                <span className={heading}>{String(i+1).padStart(2,"0")}</span>{p.goal}
+              </CardTitle>
               <CardAction><GradientBadge variant={future?"default":ended?"success":"warning"}>{state}</GradientBadge></CardAction>
             </CardHeader>
             <CardContent className="space-y-2">
-              <CardTitle className={heading}>{p.goal}</CardTitle>
               <CardDescription>{iso(p.start)} → {iso(p.end)}</CardDescription>
             </CardContent>
             <CardContent className="space-y-2">
               <p>{count}/{scheduledDays.length} {tr("buổi tập","sessions","回")} · {tr("Tuân thủ","Adherence","達成率")} {score==null?"—":Math.round(score*100)+"%"}</p>
               <Progress value={100*count/(scheduledDays.length||1)}/>
             </CardContent>
-            <CardContent><CardDescription>{targets.join(" · ")}</CardDescription></CardContent>
-            <CardContent className="mt-auto flex flex-wrap justify-end gap-2">
-              <Button size="icon" variant="ghost" aria-label={tr("Xem chi tiết","View details","詳細")+" "+p.goal} onClick={()=>view(p.start)}><ArrowUpRight/></Button>
+            <CardContent className="mt-auto flex items-center justify-between gap-2">
+              <CardDescription>{targets.join(" · ")}</CardDescription>
+              <div className="flex shrink-0 items-center gap-2">
+                {comparing&&!future&&<span aria-hidden="true" className={"flex size-5 items-center justify-center rounded border "+(checked?"bg-primary text-primary-foreground":"")}>{checked&&<Check size={14}/>}</span>}
+                <Button type="button" className="relative z-20" size="icon" variant="ghost"
+                  title={tr("Xem chi tiết","View details","詳細")}
+                  aria-label={tr("Xem chi tiết","View details","詳細")+" "+p.goal}
+                  onClick={()=>view(p.start)}><ArrowUpRight/></Button>
+              </div>
             </CardContent>
           </Card>
         })}</CardContent>
@@ -141,7 +169,15 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
         {j.draft.goal}
         <Button variant="outline" onClick={()=>resume()}>{tr("Tiếp tục","Resume","再開")}</Button>
       </div>}
-      </Card></CardContent>
+        </Card>
+        {canCompare&&<Card className="min-w-0">
+          <CardHeader><CardTitle className={heading}>{tr("So sánh giai đoạn","Phase comparison","フェーズ比較")}</CardTitle></CardHeader>
+          <CardContent className="min-w-0">
+            {selected.length?chart:<EmptyArt text={comparing?tr("Chọn giai đoạn ở danh sách bên trái.","Select phases from the list.","一覧から選択してください。"):tr("Chưa có giai đoạn hoàn thành. Nhấn So sánh để chọn.","No completed phases yet. Use Compare to select phases.","終了したフェーズがありません。")}/>}
+            {selected.length===1&&<CardDescription className="mt-2">{comparing?tr("Chọn ít nhất hai giai đoạn để so sánh.","Select at least two phases to compare.","比較するフェーズを2つ以上選択してください。"):tr("Mặc định hiển thị các giai đoạn đã kết thúc.","Completed phases are shown by default.","終了したフェーズを表示しています。")}</CardDescription>}
+          </CardContent>
+        </Card>}
+      </CardContent>
       {(entry||(!readOnly&&ready))&&<CardContent>
         <Card size="sm">
           <CardHeader>
@@ -175,9 +211,9 @@ export function Goals({coaching,j,today,save,create,edit,add,resume,view,grid,gr
           </CardContent>
         </Card>
       </CardContent>}
-      <CardContent className="flex flex-wrap justify-end gap-2">
-        {entry?<Button variant="outline" onClick={()=>show(undefined)}>← {tr("Hiện tại","Current","現在")}</Button>:!readOnly&&<Button variant="outline" onClick={edit}>{tr("Sửa mục tiêu","Edit goal","編集")}</Button>}
-      </CardContent>
+      {entry&&<CardContent className="flex justify-end">
+        <Button variant="outline" onClick={()=>show(undefined)}>← {tr("Hiện tại","Current","現在")}</Button>
+      </CardContent>}
     </Card>}
     {!entry&&<Card role="region" aria-labelledby="others-title">
       <CardHeader className="flex flex-wrap items-center justify-between gap-2">

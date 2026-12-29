@@ -1,6 +1,8 @@
 import { http, HttpResponse } from "msw";
 import { setupWorker } from "msw/browser";
-import { sample, type Role } from "./data";
+import { memberHandlers } from "./member-handlers";
+import { createDemoChat } from "./chat";
+import { type Role } from "./data";
 import { demoUser } from "./identity";
 
 function handlers(role:Role) {
@@ -8,9 +10,10 @@ function handlers(role:Role) {
   const now=Date.now();
   const posts=["5 km · 28:42 🏃","Squat 80 kg × 8 💪","Yoga · 07:00 🧘"].map((text,i)=>({
     id:i+1,text,name:[user.name,"Mai Anh","Huy Lê"][i],created:now-(i+1)*3600000,mine:Number(!i),
-    likes:12-i,liked:0,photo:0,comments:[{id:1,name:"Linh",text:"🔥🔥"}],
+    likes:12-i,liked:0,photo:1,comments:[{id:1,name:"Linh",text:"🔥🔥"}],
   }));
-  const photos=new Map<number,string>();
+  const photos=new Map<number,string>([[1,"/gym1.jpg"],[2,"/inboy.jpg"],[3,"/log-in-background.jpg"]]);
+  const chat=createDemoChat(user.id);
   const stories=["Morning Yoga","Body Pump"].map((kind,i)=>({
     id:String(i+1),author:"coach"+i,name:["Mai Anh","Huy Lê"][i],kind,created:now-i*600000,
     avatar:"/avatar"+(i+1)+".jpg",photo:["/gym1.jpg","/inboy.jpg"][i],caption:kind+" · FALIZ",
@@ -18,11 +21,17 @@ function handlers(role:Role) {
   }));
   const blocked=new Set<string>();
   return [
-    http.get("/api/portfolio/account",()=>HttpResponse.json(sample(role))),
+    ...memberHandlers(role),
+    http.post("/api/portfolio/chat",async ({request})=>{
+      const {event,body}=await request.json() as {event:string;body:Parameters<typeof chat>[1]};
+      return HttpResponse.json(chat(event,body));
+    }),
     http.get("/api/portfolio/feeds",({request})=>{
       const q=new URL(request.url).searchParams;
+      if(q.has("myPhotos"))return HttpResponse.json(posts.filter(p=>p.mine && p.photo).map(p=>p.id));
       const photo=photos.get(Number(q.get("photo")));
       if(photo)return fetch(photo);
+      if(q.has("photo"))return new HttpResponse(null,{status:404});
       return HttpResponse.json(posts.filter(p=>(!q.has("mine")||p.mine)&&(!q.has("post")||p.id===Number(q.get("post")))));
     }),
     http.post("/api/portfolio/feeds",async({request})=>{

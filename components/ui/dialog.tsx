@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog as Primitive } from "@base-ui/react/dialog";
+import { X } from "lucide-react";
 import { Button } from "./button";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +26,10 @@ export function DialogHeader({ title, closeLabel, onClose }: {
   return (
     <div className="flex shrink-0 items-center justify-between gap-2">
       <DialogTitle className="min-w-0 font-semibold">{title}</DialogTitle>
-      <Button variant="ghost" size="sm" onClick={onClose}>{closeLabel}</Button>
+      <Button type="button" variant="ghost" size="icon" className="rounded-full"
+        aria-label={closeLabel} title={closeLabel} onClick={onClose}>
+        <X aria-hidden="true" />
+      </Button>
     </div>
   );
 }

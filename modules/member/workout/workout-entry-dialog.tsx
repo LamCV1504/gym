@@ -9,12 +9,13 @@ import type { Log, Row } from "./model";
 
 type Props = {
   tr: Translate;
+  secondary: boolean;
   log: Log;
   patch: (values: Partial<Log>) => boolean;
   add: (rows: Row[], apply: (rows: Row[]) => void) => ReactNode;
 };
 
-export function WorkoutEntryDialog({ tr, log, patch, add }: Props) {
+export function WorkoutEntryDialog({ tr, log, patch, add, secondary }: Props) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const title = tr("Thêm bài tập", "Add exercise", "種目を追加");
@@ -31,6 +32,7 @@ export function WorkoutEntryDialog({ tr, log, patch, add }: Props) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <Button
+        variant={secondary ? "outline" : "default"}
         onClick={() => {
           setError("");
           setOpen(true);
@@ -38,18 +40,18 @@ export function WorkoutEntryDialog({ tr, log, patch, add }: Props) {
       >
         + {title}
       </Button>
-      <DialogContent className="left-1/2 top-1/2 max-h-[90dvh] w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 space-y-4 rounded-2xl border p-5">
+      <DialogContent className="left-1/2 top-1/2 flex h-[min(40rem,90dvh)] flex-col overflow-hidden w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl p-5">
         <DialogHeader title={tr("Ghi buổi tập", "Log workout", "トレーニング記録")}
           closeLabel={tr("Đóng", "Close", "閉じる")} onClose={() => setOpen(false)} />
-        <Tabs defaultValue="exercise" onValueChange={() => setError("")}>
+        <Tabs className="min-h-0 flex-1" defaultValue="exercise" onValueChange={() => setError("")}>
           <TabsList>
             <TabsTrigger value="exercise">{title}</TabsTrigger>
             <TabsTrigger value="duration">{duration}</TabsTrigger>
           </TabsList>
-          <TabsContent value="exercise">{add(log.rows, (rows) => save({ rows }))}</TabsContent>
-          <TabsContent value="duration">
+          <TabsContent className="min-h-0" value="exercise">{add(log.rows, (rows) => save({ rows }))}</TabsContent>
+          <TabsContent className="min-h-0" value="duration">
             <form
-              className="space-y-4 pt-3"
+              className="flex h-full min-h-0 flex-col gap-3"
               onSubmit={(event) => {
                 event.preventDefault();
                 const data = new FormData(event.currentTarget);
@@ -73,6 +75,7 @@ export function WorkoutEntryDialog({ tr, log, patch, add }: Props) {
                 });
               }}
             >
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-1 pt-3">
               {(["minutes", "cardio", "burned"] as const).map((key) => (
                 <Field key={key} className="text-sm">
                   {key === "minutes"
@@ -89,17 +92,18 @@ export function WorkoutEntryDialog({ tr, log, patch, add }: Props) {
                   />
                 </Field>
               ))}
-              <Button type="submit" className="w-full">
-                {tr("Lưu", "Save", "保存")}
-              </Button>
-            </form>
-          </TabsContent>
-        </Tabs>
+              </div>
         {error && (
           <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         )}
+              <Button type="submit" className="shrink-0 self-end">
+                {tr("Lưu", "Save", "保存")}
+              </Button>
+            </form>
+          </TabsContent>
+        </Tabs>
       </DialogContent>
     </Dialog>
   );

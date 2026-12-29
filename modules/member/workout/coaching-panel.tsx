@@ -1,4 +1,5 @@
 "use client";
+import { useMember } from "@/stores/demo-member";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -214,6 +215,7 @@ export function MemberCoaching({
 }
 
 export function ShareJournal({ j, record, today }: { j: Journal; record: CoachingPlan; today: number }) {
+  const demo = useMember()?.id.startsWith("showcase-");
   const [error, fail] = useState(false);
   const content = JSON.stringify(observations(j, record.approved!, today));
   useEffect(() => {
@@ -224,12 +226,12 @@ export function ShareJournal({ j, record, today }: { j: Journal; record: Coachin
         id: record.id,
         version: record.version,
         actuals: JSON.parse(content),
-      })
+      }, demo)
         .then(() => fail(false))
         .catch(() => fail(true));
     }, 350);
     return () => clearTimeout(timer);
-  }, [content, record.id, record.version]);
+  }, [content, record.id, record.version, demo]);
   return error ? <p role="alert">Chưa đồng bộ được nhật ký với PT.</p> : null;
 }
 

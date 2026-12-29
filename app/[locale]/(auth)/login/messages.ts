@@ -24,7 +24,7 @@ export const messages = {
     "googleUnavailable": "Google sign-in is not configured.",
     "invalidEmail": "Enter a valid email address.",
     "recovery": "Password recovery",
-    "recoveryInfo": "Enter your saved recovery code. If lost, contact your branch.",
+    "recoveryInfo": "Enter your phone number and recovery code.",
     "registerInfo": "Create an account using your phone number.",
     "branches": "Find a branch",
     "back": "Back to login"
@@ -54,7 +54,7 @@ export const messages = {
     "googleUnavailable": "Chưa cấu hình đăng nhập bằng Google.",
     "invalidEmail": "Nhập địa chỉ email hợp lệ.",
     "recovery": "Khôi phục mật khẩu",
-    "recoveryInfo": "Nhập mã khôi phục đã lưu. Nếu mất mã, hãy liên hệ lễ tân tại chi nhánh.",
+    "recoveryInfo": "Nhập số điện thoại và mã khôi phục.",
     "registerInfo": "Tạo tài khoản bằng số điện thoại của bạn.",
     "branches": "Tìm chi nhánh",
     "back": "Quay lại đăng nhập"
@@ -84,7 +84,7 @@ export const messages = {
     "googleUnavailable": "Google ログインは設定されていません。",
     "invalidEmail": "有効なメールアドレスを入力してください。",
     "recovery": "パスワードの再設定",
-    "recoveryInfo": "復旧コードを入力してください。紛失した場合は受付にご相談ください。",
+    "recoveryInfo": "電話番号と復旧コードを入力してください。",
     "registerInfo": "電話番号でアカウントを作成します。",
     "branches": "店舗を探す",
     "back": "ログインに戻る"

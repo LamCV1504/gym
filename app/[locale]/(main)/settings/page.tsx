@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import {AccountForm} from "@/components/account-form";
-import {useAuthStore} from "@/stores/auth-store";
+import {useMember} from "@/stores/demo-member";
 import { locales } from "@/i18n/types";
 import {usePreferences} from "@/modules/member/profile/hooks/use-preferences";
 
@@ -16,10 +16,10 @@ const labels = {
 export default function SettingsPage() {
   const {currentLocale,changeLocale,mode,setMode}=usePreferences();
   const t = labels[currentLocale];
-  const personal=useAuthStore(s=>s.user?.id.startsWith("member-"));
+  const personal=useMember()?.id.startsWith("member-");
 
   return (
-    <section className="mx-auto max-w-2xl space-y-6 rounded-2xl bg-card/80 p-6">
+    <section className="space-y-6 rounded-2xl bg-card/80 p-6">
       <h1 className="sr-only">{t.title}</h1>
       <fieldset className="flex flex-wrap gap-2">
         <legend className="mb-2 text-sm text-muted-foreground">{t.language}</legend>

@@ -6,7 +6,6 @@ import { Fragment } from "react";
 import { CalendarCheck2, Trophy, Flame } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useMember } from "@/stores/demo-member";
-import Link from "@/components/layout/member-link";
 import type {CheckIn,HeatmapDay} from "./streak-mock";
 import {useJournal} from "../../../workout/use-journal";
 import {useMembership} from "../../../membership/use-membership";
@@ -30,7 +29,7 @@ function primaryShade(intensity: number) {
 export function StreakCard() {
   const { t, i18n } = useTranslation();
   const registeredAt = useMember()?.registeredAt ?? "";
-  const {data,today,locale:language}=useJournal(true);
+  const {data,today}=useJournal(true);
   const {query}=useMembership();
   const byDay=new Map<string,CheckIn>();
   for(const visit of query.data?.visits??[]){
@@ -132,11 +131,9 @@ export function StreakCard() {
 
               return (
                 <Hint key={day.key} text={details}>
-                  <Link href={"/"+language+"/workout?tab=history&date="+day.key}
-                    prefetch={false} aria-disabled={day.key>iso(today)} tabIndex={day.key>iso(today)?-1:0}
-                    onClick={event=>{if(day.key>iso(today))event.preventDefault()}}
+                  <span role="img"
                     aria-label={details}
-                    className="h-[clamp(0.5rem,1.3dvh,1rem)] w-full rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="h-[clamp(0.5rem,1.3dvh,1rem)] w-full rounded-[3px]"
                     style={{ backgroundColor: primaryShade(day.checkIn ? intensity : 6) }}
                   />
                 </Hint>

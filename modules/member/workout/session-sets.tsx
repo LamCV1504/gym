@@ -34,8 +34,8 @@ function RestClock({timer,stop,extend}:{timer:Timer;stop:()=>void;extend:()=>voi
   </div>;
 }
 
-export function SessionSets({log,targets,prior,live,update}:{
-  log:Log;targets:Row[];prior:(Row&{date:number})[];live:boolean;update:(rows:Row[])=>boolean
+export function SessionSets({flat,log,targets,prior,live,update}:{
+  flat:boolean;log:Log;targets:Row[];prior:(Row&{date:number})[];live:boolean;update:(rows:Row[])=>boolean
 }){
   const {tr}=useClasses();
   const [timer,setTimer]=useState<Timer>();
@@ -59,8 +59,9 @@ export function SessionSets({log,targets,prior,live,update}:{
     const history=sessions.get(name);
     const completed=indices.filter(i=>log.rows[i].done && !log.rows[i].skipped).length;
     const percent=Math.round(100*completed/indices.length);
-    return <Card key={name} surface="inset" size="sm" role="group" aria-label={name}
-      className="min-w-0 gap-3 border border-border px-3 sm:px-4">
+    const Group=flat?"section":Card;
+    return <Group key={name} {...(flat?{}:{surface:"inset" as const,size:"sm" as const})} role="group" aria-label={name}
+      className={flat?"flex min-w-0 flex-col gap-3":"min-w-0 gap-3 border border-border px-3 sm:px-4"}>
       <details className="group/exercise">
         <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
           <ExerciseImage name={name}/>
@@ -130,6 +131,6 @@ export function SessionSets({log,targets,prior,live,update}:{
       })}
       </div>
       </details>
-    </Card>;
+    </Group>;
   })}</div>;
 }

@@ -8,7 +8,6 @@ import {
   StretchHorizontal,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import Link from "@/components/layout/member-link";
 import { useJournal } from "../../workout/use-journal";
 import {
   daily,

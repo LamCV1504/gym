@@ -1,4 +1,5 @@
 "use client";
+import { MemberBreadcrumb } from "@/components/layout/member-breadcrumb";
 import { GymLogo } from "@/components/layout/logo";
 import {useEffect,useState,type FormEvent} from "react";
 import {Button} from "@/components/ui/button";
@@ -50,7 +51,8 @@ export function MemberArea({register}:{register:boolean}){
    }catch(e){setError(e instanceof Error?e.message:"Request failed.")}
    finally{setBusy(false)}
  }
- return <main className="w-full max-w-5xl mx-auto px-5 py-10 space-y-6">
+ return <main className="page-main pt-4 space-y-6">
+   <MemberBreadcrumb />
    <header className="flex items-center justify-between"><b className="text-xl italic"><GymLogo /> <small className="text-primary-text not-italic text-xs"> / Local</small></b>
    {data&&<Button variant="outline" disabled={busy} onClick={()=>submit("logout")}>Sign out</Button>}</header>
    {error&&<p role="alert" className="text-destructive">{error}</p>}

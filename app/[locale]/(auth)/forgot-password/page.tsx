@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import {AccountForm} from "@/components/account-form";
 import { redirect } from "next/navigation";
@@ -13,10 +14,9 @@ export default async function Page({ params }: { params: Promise<{ locale: Local
   return (
     <AuthCard title={t.recovery} description={t.recoveryInfo}>
       <AccountForm action="reset" locale={locale}/>
-      <div className="flex flex-col items-center gap-4 text-primary-text underline">
-        <Link href={`/${locale}/home#branches`}>{t.branches}</Link>
-        <Link href={`/${locale}/login`}>{t.back}</Link>
-      </div>
+      <Link href={`/${locale}/login`} className="mt-5 flex items-center justify-center gap-2 text-sm font-semibold text-primary-text hover:underline">
+        <ArrowLeft size={16} aria-hidden />{t.back}
+      </Link>
     </AuthCard>
   );
 }

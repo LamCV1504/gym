@@ -3,6 +3,23 @@
 @import "shadcn/tailwind.css";
 @import "./materials.css";
 
+@utility page-main {
+  @apply px-4 pb-4 sm:px-8;
+}
+
+.page-main:has([data-weekly-journal]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.page-main > :has(> [data-weekly-journal]) {
+  display: flex;
+  flex-direction: column;
+  flex: auto;
+  padding-bottom: 0;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -204,11 +221,35 @@
   }
 
   .branch-class-list {
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--primary) 48%, transparent) transparent;
+    --list-thumb: color-mix(in oklab, var(--background) 83%, var(--foreground));
   }
 
-  .branch-class-list:is(:hover, :focus-visible) {
-    scrollbar-color: var(--primary) transparent;
+  @supports selector(::-webkit-scrollbar) {
+    .branch-class-list::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+
+    .branch-class-list::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    .branch-class-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .branch-class-list::-webkit-scrollbar-thumb {
+      background: var(--list-thumb);
+      border-radius: 999px;
+    }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    .branch-class-list {
+      scrollbar-width: thin;
+      scrollbar-color: var(--list-thumb) transparent;
+    }
   }
 }

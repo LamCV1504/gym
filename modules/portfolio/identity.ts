@@ -10,7 +10,7 @@ export function demoUser(role:Role):User {
     id:"showcase-"+role, name:sample(role).name,
     role:role==="pt"?"trainer":role==="branch-manager"?"admin":"member",
     phone:{member:"0900000001",pt:"0900000002","branch-manager":"0900000003"}[role],
-    avatar:role==="member"?"/avatar.png":role==="pt"?"/avatar1.jpg":"/avatar2.jpg",
+    avatar:role==="member"?"/avatar2.jpg":role==="pt"?"/avatar1.jpg":"/avatar2.jpg",
     gender:"male", registeredAt:"2025-01-01",
   };
 }

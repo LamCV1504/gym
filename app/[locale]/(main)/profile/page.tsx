@@ -42,7 +42,7 @@ export default function ProfilePage(){
     ["arm",tr("Tay","Arm","腕")+" (cm)"],
     ["thigh",tr("Đùi","Thigh","太もも")+" (cm)"]
   ] as const;
-  return <div className="mx-auto max-w-6xl space-y-5 pb-8">
+  return <div className="space-y-5 pb-8">
     <Card className="flex-row flex-wrap items-center gap-4 px-5">
       <Avatar className="size-20 text-xl [&_img]:object-cover" src={profile.avatar || undefined} name={profile.name}/>
       <div className="min-w-0 flex-1 basis-44 space-y-1">
@@ -52,7 +52,7 @@ export default function ProfilePage(){
         </div>
         <CardDescription className="break-words">{[profile.phone,profile.email].filter(Boolean).join(" · ")}</CardDescription>
       </div>
-      {profile.id.startsWith("member-") && <Button variant="outline" onClick={()=>{
+      {(profile.id.startsWith("member-") || profile.id.startsWith("showcase-")) && <Button variant="outline" onClick={()=>{
         setAvatar(profile.avatar?.startsWith("data:image/jpeg;base64,") ? profile.avatar : "");
         edit(true);notify("");
       }}><Pencil/>{title}</Button>}
@@ -76,10 +76,11 @@ export default function ProfilePage(){
           if(!res.ok)throw Error();
           const saved=await res.json();
           const user=useAuthStore.getState().user;
-          if(user?.id!==profile.id)return;
+          const demo=profile.id.startsWith("showcase-");
+          if(!demo && user?.id!==profile.id)return;
           useProfileStore.setState({profile:saved.profile,revision:saved.revision});
           const gender=saved.profile.gender;
-          useAuthStore.getState().setUser({...user,avatar:saved.profile.avatar,name:saved.profile.name,gender:gender==="male"||gender==="female"?gender:undefined});
+          if(!demo && user) useAuthStore.getState().setUser({...user,avatar:saved.profile.avatar,name:saved.profile.name,gender:gender==="male"||gender==="female"?gender:undefined});
           edit(false);notify(tr("Đã lưu hồ sơ.","Profile saved.","保存しました。"));
         }catch{notify(tr("Không lưu được hồ sơ.","Could not save profile.","保存できません。"))}
         finally{pending(false)}

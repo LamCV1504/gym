@@ -38,19 +38,22 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (/^\/(en|vi|ja)\/demo\/?$/.test(pathname)) {
-    const view = req.nextUrl.searchParams.get("view");
-    const screen = view === "workout" || view === "classes" ? view : "home";
-    return NextResponse.redirect(
-      new URL(`/${getLocale(pathname)}/${screen}?demo=1`, req.url),
-    );
-  }
-  if (
-    getLocale(pathname) &&
-    previewScreen(pathname) &&
-    req.nextUrl.searchParams.get("demo") === "1"
-  ) {
-    return NextResponse.next();
+  const entry = /^\/(en|vi|ja)\/demo\/?$/.test(pathname);
+  const preview = previewScreen(pathname) && req.nextUrl.searchParams.get("demo") === "1";
+  if (getLocale(pathname) && (entry || preview)) {
+    const url = req.nextUrl.clone();
+    if (entry) {
+      const view = url.searchParams.get("view");
+      const screen = view === "workout" || view === "classes" ? view : "home";
+      url.pathname = "/" + getLocale(pathname) + "/" + screen;
+      url.searchParams.delete("view");
+    }
+    url.searchParams.delete("demo");
+    const response = NextResponse.redirect(url);
+    if (!sessionUser(req.cookies.get("accessToken")?.value)) {
+      response.cookies.set("falizDemo", "member", { path: "/", sameSite: "lax" });
+    }
+    return response;
   }
   if (
     localGym() &&

@@ -3,8 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMember } from "@/stores/demo-member";
 import type { CoachingData, Command } from "./coaching";
 
-export async function coachingRequest(command?: Command): Promise<CoachingData> {
-  const response = await fetch("/api/coaching", {
+export async function coachingRequest(command?: Command, demo = false): Promise<CoachingData> {
+  const response = await fetch(demo ? "/api/portfolio/coaching" : "/api/coaching", {
     cache: "no-store",
     ...(command
       ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(command) }
@@ -21,22 +21,22 @@ export function useCoaching() {
   const queryKey = ["coaching", user?.role, user?.id];
   const query = useQuery({
     queryKey,
-    queryFn: () => coachingRequest(),
-    enabled: !!user && !demo,
+    queryFn: () => coachingRequest(undefined, demo),
+    enabled: !!user,
     refetchInterval: 15000,
     retry: 1,
   });
   const mutation = useMutation({
-    mutationFn: (action: Command) => coachingRequest(action),
+    mutationFn: (action: Command) => coachingRequest(action, demo),
     onSuccess: (data) => client.setQueryData(queryKey, data),
     onError: () => client.invalidateQueries({ queryKey }),
   });
   return {
-    data: demo ? {plans:[], assignments:[]} as CoachingData : query.data,
-    loading: !demo && query.isPending,
+    data: query.data,
+    loading: query.isPending,
     error: mutation.error?.message ?? query.error?.message,
     pending: mutation.isPending,
-    run: async (cmd: Command) => demo ? null : mutation.mutateAsync(cmd).catch(() => null),
+    run: async (cmd: Command) => mutation.mutateAsync(cmd).catch(() => null),
   };
 }
 export type Coaching = ReturnType<typeof useCoaching>;
